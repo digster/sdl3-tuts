@@ -1,5 +1,12 @@
-#
 .DS_Store
+
+# Python tooling
+.venv/
+__pycache__/
+.pytest_cache/
+
+# Locally built dependencies for tools/check_code.py
+.deps/
 
 # Playwright MCP test artifacts (screenshots, snapshots, console logs)
 .playwright-mcp/

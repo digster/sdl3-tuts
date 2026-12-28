@@ -1,0 +1,11 @@
+# Native libraries for tools/check_code.py: SDL3, software Vulkan and its validation
+# layers. Create with:  micromamba create -f tools/environment.yml
+name: sdl3-recipes
+channels: [conda-forge]
+dependencies:
+  - sdl3=3.4
+  - glslang
+  - libvulkan-loader
+  - mesa-lavapipe
+  - spirv-cross            # to build SDL_shadercross
+  - vulkan-validation-layers
