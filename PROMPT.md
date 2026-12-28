@@ -132,3 +132,16 @@ Analysis only; no pages changed. Compiled and ran the listings for the first tim
 3.4.8, software Vulkan, bgfx at three dates) and audited the site in a real browser. Full
 findings with line numbers are in `memory/2026-12-28.md`; the recurring traps are in the new
 `LEARNINGS.md`. Added an empty `CLAUDE.md`.
+
+---
+
+## 2026-12-28 (follow-up)
+
+> Okay, work on everything.
+
+Fixed every finding from the analysis. **bgfx:** ported to API 178 with complete listings and
+shader files, plus the winding, picking, SSAO, compute and crash fixes. **3D:** runs on Linux
+and Windows through SPIR-V twins; fixed 09, 13 and 30. **2D:** 02, 06, 14, 15, 25 and the missing
+`dt` clamps. **Site:** links to the template, dark mode, contrast, copy buttons, screenshots,
+metadata. **Tooling:** every listing is compiled and run in CI. Details in
+`memory/2026-12-28.md`.
