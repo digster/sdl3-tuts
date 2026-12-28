@@ -121,3 +121,14 @@ reflection pass now discards real-world `y < 0` geometry (`clipBelow` uniform +
 into the mirror; lowered the cubes so they bob through the surface and the clip does
 visible work. Verified structurally (28/31/28, links, escaping, Prism order, chains) plus
 a browser spot-check.
+
+---
+
+## 2026-12-28
+
+> Do an in-depth analysis for any improvements.
+
+Analysis only; no pages changed. Compiled and ran the listings for the first time (SDL
+3.4.8, software Vulkan, bgfx at three dates) and audited the site in a real browser. Full
+findings with line numbers are in `memory/2026-12-28.md`; the recurring traps are in the new
+`LEARNINGS.md`. Added an empty `CLAUDE.md`.
