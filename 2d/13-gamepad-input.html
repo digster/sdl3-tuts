@@ -4,18 +4,34 @@
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <title>13 · Gamepad Input — 2D Track — SDL3 Recipes</title>
+    <meta name="description" content="Drive a sprite with a real controller. Open gamepads as they&#x27;re plugged in, read sticks and triggers, and handle the dead zone so the thing doesn&#x27;t drift.">
+    <link rel="canonical" href="https://digster.github.io/sdl3-tuts/2d/13-gamepad-input.html">
+    <link rel="icon" href="../favicon.svg" type="image/svg+xml">
+    <meta property="og:type" content="article">
+    <meta property="og:site_name" content="SDL3 Recipes">
+    <meta property="og:title" content="13 · Gamepad Input — 2D Track — SDL3 Recipes">
+    <meta property="og:description" content="Drive a sprite with a real controller. Open gamepads as they&#x27;re plugged in, read sticks and triggers, and handle the dead zone so the thing doesn&#x27;t drift.">
+    <meta property="og:url" content="https://digster.github.io/sdl3-tuts/2d/13-gamepad-input.html">
+    <meta property="og:image" content="https://digster.github.io/sdl3-tuts/2d/img/13.webp">
+    <meta name="twitter:card" content="summary_large_image">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/prism/1.30.0/themes/prism-tomorrow.min.css" integrity="sha384-wFjoQjtV1y5jVHbt0p35Ui8aV8GVpEZkyF99OXWqP/eNJDU93D3Ugxkoyh6Y2I4A" crossorigin="anonymous">
     <link rel="stylesheet" href="../style.css">
-    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/themes/prism-tomorrow.min.css">
+    <script defer src="https://cdnjs.cloudflare.com/ajax/libs/prism/1.30.0/prism.min.js" integrity="sha384-xAgN7OCsK5s0d3G18tqRYrxy8hWsPA14E26TMh7Mi9ZM09vaz4EA0DBTl+80F5yC" crossorigin="anonymous"></script>
+    <script defer src="https://cdnjs.cloudflare.com/ajax/libs/prism/1.30.0/components/prism-c.min.js" integrity="sha384-gaD4ncierlmWk42Z3BmTp37/z+Dqt8V4Wf74UjTvFeo+M+SgnEI6Ysd98pWhksQv" crossorigin="anonymous"></script>
+    <script defer src="https://cdnjs.cloudflare.com/ajax/libs/prism/1.30.0/components/prism-cpp.min.js" integrity="sha384-NiOrAquf32LSG3Vuig99LKS03EZPUuM8a51NOp+XXsqx08hUVo3wbNWALY7K/2J8" crossorigin="anonymous"></script>
+    <script defer src="../site.js"></script>
 </head>
 <body>
 
-<nav class="topnav">
+<a class="skip-link" href="#main">Skip to content</a>
+
+<nav class="topnav" aria-label="Breadcrumb">
     <a href="../index.html">SDL3 Recipes</a> ›
     <a href="index.html">2D Track</a> ›
     <span>13. Gamepad Input</span>
 </nav>
 
-<main>
+<main id="main">
 
 <header class="recipe-header">
     <span class="badge badge-intermediate">Intermediate</span>
@@ -25,10 +41,14 @@
         plugged in, read sticks and triggers, and handle the dead zone so the
         thing doesn't drift.
     </p>
+    <p class="jump"><a href="#complete-listing">Jump to the complete listing</a></p>
+    <figure class="shot">
+        <img src="img/13.webp" width="640" height="400" alt="A blue square in the middle of the window, with a red marker in the corner showing that no gamepad is connected.">
+    </figure>
 </header>
 
 <section>
-    <h2>What you'll learn</h2>
+    <h2 id="what-youll-learn">What you'll learn</h2>
     <ul>
         <li>The difference between a <em>joystick</em> and a <em>gamepad</em>, and why you almost always want the gamepad layer.</li>
         <li>Hot-plugging: opening a controller on <code>SDL_EVENT_GAMEPAD_ADDED</code> and dropping it on <code>SDL_EVENT_GAMEPAD_REMOVED</code>.</li>
@@ -38,7 +58,7 @@
 </section>
 
 <section>
-    <h2>Prerequisites</h2>
+    <h2 id="prerequisites">Prerequisites</h2>
     <p>
         <a href="03-handling-input.html">Recipe 03 — Handling Input</a> for the
         event loop, and <a href="04-delta-time.html">recipe 04</a> for the
@@ -47,9 +67,9 @@
 </section>
 
 <section>
-    <h2>Walkthrough</h2>
+    <h2 id="walkthrough">Walkthrough</h2>
 
-    <h3>Gamepad, not joystick</h3>
+    <h3 id="gamepad-not-joystick">Gamepad, not joystick</h3>
     <p>
         SDL exposes controllers at two levels. The raw <strong>joystick</strong>
         API gives you whatever axes and buttons the hardware reports, in no
@@ -67,7 +87,7 @@
 <pre><code class="language-cpp">if (!SDL_Init(SDL_INIT_VIDEO | SDL_INIT_GAMEPAD)) { /* ... */ }
 </code></pre>
 
-    <h3>Opening on hot-plug</h3>
+    <h3 id="opening-on-hot-plug">Opening on hot-plug</h3>
     <p>
         When a pad appears, SDL posts <code>SDL_EVENT_GAMEPAD_ADDED</code> with
         the new instance id in <code>e-&gt;gdevice.which</code>. Open it with
@@ -92,7 +112,7 @@ case SDL_EVENT_GAMEPAD_REMOVED: {
 }
 </code></pre>
 
-    <h3>The dead zone</h3>
+    <h3 id="the-dead-zone">The dead zone</h3>
     <p>
         Analog sticks never rest at exactly zero — let go and
         <code>SDL_GetGamepadAxis</code> still reports a few hundred units of
@@ -113,7 +133,7 @@ static float axis_norm(Sint16 raw)
 }
 </code></pre>
 
-    <h3>Polled axes, edge-triggered buttons</h3>
+    <h3 id="polled-axes-edge-triggered-buttons">Polled axes, edge-triggered buttons</h3>
     <p>
         Two styles, and you want both. <strong>Axes</strong> are continuous —
         poll them every frame in <code>SDL_AppIterate</code> with
@@ -138,7 +158,7 @@ st-&gt;y += dy * SPEED * dt;
 </section>
 
 <section>
-    <h2>Complete listing</h2>
+    <h2 id="complete-listing">Complete listing</h2>
     <p>
         Plug in a controller: the left stick moves the square, the right trigger
         grows it, and the south button (A / Cross) recolours it. No controller?
@@ -229,7 +249,7 @@ SDL_AppResult SDL_AppIterate(void *appstate)
 {
     AppState *st = static_cast&lt;AppState *&gt;(appstate);
     Uint64 now = SDL_GetTicksNS();
-    float dt = (now - st-&gt;last_ns) / 1.0e9f;
+    float dt = SDL_min((now - st-&gt;last_ns) / 1.0e9f, 0.05f);   // clamp: see recipe 04
     st-&gt;last_ns = now;
 
     const float SPEED = 320.0f;     // pixels per second at full stick
@@ -249,8 +269,8 @@ SDL_AppResult SDL_AppIterate(void *appstate)
     // Keep the sprite on-screen.
     int w = 640, h = 400;
     SDL_GetRenderOutputSize(st-&gt;renderer, &amp;w, &amp;h);
-    if (st-&gt;x &lt; 0) st-&gt;x = 0; if (st-&gt;x &gt; w) st-&gt;x = (float)w;
-    if (st-&gt;y &lt; 0) st-&gt;y = 0; if (st-&gt;y &gt; h) st-&gt;y = (float)h;
+    st-&gt;x = SDL_clamp(st-&gt;x, 0.0f, (float)w);
+    st-&gt;y = SDL_clamp(st-&gt;y, 0.0f, (float)h);
 
     gfx::clear(st-&gt;renderer, 18, 20, 30);
 
@@ -281,7 +301,7 @@ void SDL_AppQuit(void *appstate, SDL_AppResult)
 </section>
 
 <section>
-    <h2>Try it yourself</h2>
+    <h2 id="try-it-yourself">Try it yourself</h2>
     <ol>
         <li>Add rumble on the south button: <code>SDL_RumbleGamepad(st-&gt;pad, 0xC000, 0xC000, 200)</code> for a 200 ms buzz.</li>
         <li>Support a second player. Drop the "first one wins" guard, store an array of open pads keyed by <code>SDL_JoystickID</code>, and give each its own sprite.</li>
@@ -290,7 +310,7 @@ void SDL_AppQuit(void *appstate, SDL_AppResult)
     </ol>
 </section>
 
-<nav class="footnav">
+<nav class="footnav" aria-label="Recipes">
     <a href="12-mini-game-pong.html">← 12. Mini Game: Pong</a>
     <a href="index.html">Index</a>
     <a href="14-music-and-mixing.html">Next: Music &amp; Mixing →</a>
@@ -302,8 +322,5 @@ void SDL_AppQuit(void *appstate, SDL_AppResult)
     <a href="../index.html">SDL3 Recipes</a> · <a href="index.html">2D Track</a> · Recipe 13
 </footer>
 
-<script src="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/prism.min.js"></script>
-<script src="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/components/prism-c.min.js"></script>
-<script src="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/components/prism-cpp.min.js"></script>
 </body>
 </html>

@@ -4,18 +4,34 @@
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <title>29 · Frustum Culling — 3D Track — SDL3 Recipes</title>
+    <meta name="description" content="Don&#x27;t draw what the camera can&#x27;t see. Extract the six planes of the view frustum straight from the view-projection matrix, test each object&#x27;s bounding box against them, and re-upload only the…">
+    <link rel="canonical" href="https://digster.github.io/sdl3-tuts/3d/29-frustum-culling.html">
+    <link rel="icon" href="../favicon.svg" type="image/svg+xml">
+    <meta property="og:type" content="article">
+    <meta property="og:site_name" content="SDL3 Recipes">
+    <meta property="og:title" content="29 · Frustum Culling — 3D Track — SDL3 Recipes">
+    <meta property="og:description" content="Don&#x27;t draw what the camera can&#x27;t see. Extract the six planes of the view frustum straight from the view-projection matrix, test each object&#x27;s bounding box against them, and re-upload only the…">
+    <meta property="og:url" content="https://digster.github.io/sdl3-tuts/3d/29-frustum-culling.html">
+    <meta property="og:image" content="https://digster.github.io/sdl3-tuts/3d/img/29.webp">
+    <meta name="twitter:card" content="summary_large_image">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/prism/1.30.0/themes/prism-tomorrow.min.css" integrity="sha384-wFjoQjtV1y5jVHbt0p35Ui8aV8GVpEZkyF99OXWqP/eNJDU93D3Ugxkoyh6Y2I4A" crossorigin="anonymous">
     <link rel="stylesheet" href="../style.css">
-    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/themes/prism-tomorrow.min.css">
+    <script defer src="https://cdnjs.cloudflare.com/ajax/libs/prism/1.30.0/prism.min.js" integrity="sha384-xAgN7OCsK5s0d3G18tqRYrxy8hWsPA14E26TMh7Mi9ZM09vaz4EA0DBTl+80F5yC" crossorigin="anonymous"></script>
+    <script defer src="https://cdnjs.cloudflare.com/ajax/libs/prism/1.30.0/components/prism-c.min.js" integrity="sha384-gaD4ncierlmWk42Z3BmTp37/z+Dqt8V4Wf74UjTvFeo+M+SgnEI6Ysd98pWhksQv" crossorigin="anonymous"></script>
+    <script defer src="https://cdnjs.cloudflare.com/ajax/libs/prism/1.30.0/components/prism-cpp.min.js" integrity="sha384-NiOrAquf32LSG3Vuig99LKS03EZPUuM8a51NOp+XXsqx08hUVo3wbNWALY7K/2J8" crossorigin="anonymous"></script>
+    <script defer src="../site.js"></script>
 </head>
 <body>
 
-<nav class="topnav">
+<a class="skip-link" href="#main">Skip to content</a>
+
+<nav class="topnav" aria-label="Breadcrumb">
     <a href="../index.html">SDL3 Recipes</a> ›
     <a href="index.html">3D Track</a> ›
     <span>29. Frustum Culling</span>
 </nav>
 
-<main>
+<main id="main">
 
 <header class="recipe-header">
     <span class="badge badge-advanced">Advanced</span>
@@ -26,10 +42,14 @@
         bounding box against them, and re-upload only the survivors to the instance
         buffer — the CPU side of scaling to big scenes.
     </p>
+    <p class="jump"><a href="#complete-listing">Jump to the complete listing</a></p>
+    <figure class="shot">
+        <img src="img/29.webp" width="900" height="640" alt="A grid of cubes seen from above, of which only a wedge-shaped group inside the camera’s view is drawn.">
+    </figure>
 </header>
 
 <section>
-    <h2>What you'll learn</h2>
+    <h2 id="what-youll-learn">What you'll learn</h2>
     <ul>
         <li>Extracting the six frustum planes from a view-projection matrix (Gribb–Hartmann).</li>
         <li>The fast AABB-vs-plane "positive vertex" visibility test.</li>
@@ -39,7 +59,7 @@
 </section>
 
 <section>
-    <h2>Prerequisites</h2>
+    <h2 id="prerequisites">Prerequisites</h2>
     <p>
         <a href="18-instanced-rendering.html">Recipe 18 — Instanced Rendering</a>
         for the per-instance vertex buffer and single instanced draw, and
@@ -49,9 +69,9 @@
 </section>
 
 <section>
-    <h2>Walkthrough</h2>
+    <h2 id="walkthrough">Walkthrough</h2>
 
-    <h3>Six planes from one matrix</h3>
+    <h3 id="six-planes-from-one-matrix">Six planes from one matrix</h3>
     <p>
         A point is inside clip space when <code>−w ≤ x ≤ w</code> (and the same for
         y, z). Since the clip coordinate is a <em>row</em> of the view-projection
@@ -79,7 +99,7 @@ static void extract_planes(const float *m, Plane p[6]) {
 }
 </code></pre>
 
-    <h3>The positive-vertex test</h3>
+    <h3 id="the-positive-vertex-test">The positive-vertex test</h3>
     <p>
         A box is <em>outside</em> a plane only if even its most-positive corner
         (the AABB vertex furthest along the plane normal) is behind the plane. Test
@@ -99,7 +119,7 @@ static void extract_planes(const float *m, Plane p[6]) {
 }
 </code></pre>
 
-    <h3>Rebuild the instance list</h3>
+    <h3 id="rebuild-the-instance-list">Rebuild the instance list</h3>
     <p>
         Each frame, walk every object, keep the visible ones, and copy their
         per-instance records into a dynamic vertex buffer. The draw then issues a
@@ -123,7 +143,7 @@ SDL_DrawGPUIndexedPrimitives(pass, 36, (Uint32)visible.size(), 0, 0, 0);
 </section>
 
 <section>
-    <h2>Complete listing</h2>
+    <h2 id="complete-listing">Complete listing</h2>
     <p>
         A large grid of cubes. The scene is viewed from a high, pulled-back camera,
         but culled against a narrower frustum that slowly rotates — so you can see
@@ -234,10 +254,36 @@ struct AppState {
 };
 
 static SDL_AppResult fail(const char *w){ SDL_Log("%s: %s", w, SDL_GetError()); return SDL_APP_FAILURE; }
-static SDL_GPUShader *make_shader(SDL_GPUDevice *d, const char *src, SDL_GPUShaderStage s, const char *e, Uint32 ubo, Uint32 samplers){
-    SDL_GPUShaderCreateInfo i{}; i.code=(const Uint8*)src; i.code_size=std::strlen(src);
-    i.entrypoint=e; i.format=SDL_GPU_SHADERFORMAT_MSL; i.stage=s; i.num_uniform_buffers=ubo; i.num_samplers=samplers;
-    return SDL_CreateGPUShader(d,&amp;i);
+// SPIR-V twin of a shader, for every backend except Metal. The files come from
+// this site's shaders.zip, unzipped in the project root (recipe 02 explains).
+static void *load_spirv(const char *entry, size_t *size)
+{
+    char path[64];
+    SDL_snprintf(path, sizeof(path), "shaders/3d/29/%s.spv", entry);
+    void *data = SDL_LoadFile(path, size);
+    if (!data) SDL_Log("missing %s - unzip shaders.zip in the project root", path);
+    return data;
+}
+
+// Metal compiles the MSL string at runtime; other backends take the SPIR-V twin.
+static SDL_GPUShader *make_shader(SDL_GPUDevice *dev, const char *msl, SDL_GPUShaderStage stage,
+                                  const char *entry, Uint32 ubo = 0, Uint32 samplers = 0)
+{
+    SDL_GPUShaderCreateInfo i{};
+    i.stage = stage; i.num_uniform_buffers = ubo; i.num_samplers = samplers;
+    void *spv = nullptr;
+    if (SDL_GetGPUShaderFormats(dev) &amp; SDL_GPU_SHADERFORMAT_MSL) {
+        i.format = SDL_GPU_SHADERFORMAT_MSL;   i.entrypoint = entry;
+        i.code = (const Uint8 *)msl;           i.code_size = SDL_strlen(msl);
+    } else {
+        spv = load_spirv(entry, &amp;i.code_size);
+        if (!spv) return nullptr;
+        i.format = SDL_GPU_SHADERFORMAT_SPIRV; i.entrypoint = "main";
+        i.code = (const Uint8 *)spv;
+    }
+    SDL_GPUShader *shader = SDL_CreateGPUShader(dev, &amp;i);
+    SDL_free(spv);
+    return shader;
 }
 static void upload_buffer(SDL_GPUDevice *dev, SDL_GPUBuffer *dst, const void *src, Uint32 size, bool cycle){
     if (size == 0) return;
@@ -265,9 +311,10 @@ SDL_AppResult SDL_AppInit(void **appstate, int, char *[])
     SDL_SetAppMetadata("Frustum Culling", "1.0", "com.example.sdl3.frustum");
     if (!SDL_Init(SDL_INIT_VIDEO)) return fail("init");
     AppState *st = new AppState(); *appstate = st;
-    st-&gt;device = SDL_CreateGPUDevice(SDL_GPU_SHADERFORMAT_MSL, true, nullptr);
-    st-&gt;window = SDL_CreateWindow("Frustum Culling", 900, 640, SDL_WINDOW_RESIZABLE);
-    SDL_ClaimWindowForGPUDevice(st-&gt;device, st-&gt;window);
+    st-&gt;device = SDL_CreateGPUDevice(SDL_GPU_SHADERFORMAT_MSL | SDL_GPU_SHADERFORMAT_SPIRV, true, nullptr);
+    if (!st-&gt;device) return fail("CreateGPUDevice");
+    st-&gt;window = SDL_CreateWindow("Frustum Culling", 900, 640, SDL_WINDOW_RESIZABLE | SDL_WINDOW_HIGH_PIXEL_DENSITY);
+    if (!st-&gt;window || !SDL_ClaimWindowForGPUDevice(st-&gt;device, st-&gt;window)) return fail("window");
 
     // Build the static world; each cube keeps its centre for the AABB test.
     st-&gt;world.reserve(MAX_INST);
@@ -289,6 +336,7 @@ SDL_AppResult SDL_AppInit(void **appstate, int, char *[])
 
     SDL_GPUShader *vs=make_shader(st-&gt;device,kVS,SDL_GPU_SHADERSTAGE_VERTEX,  "vs",1,0);
     SDL_GPUShader *fs=make_shader(st-&gt;device,kFS,SDL_GPU_SHADERSTAGE_FRAGMENT,"fs",0,0);
+    if (!vs || !fs) return fail("shader");
     SDL_GPUVertexBufferDescription vb[2]{};
     vb[0].slot=0; vb[0].pitch=sizeof(Vertex);   vb[0].input_rate=SDL_GPU_VERTEXINPUTRATE_VERTEX;
     vb[1].slot=1; vb[1].pitch=sizeof(Instance); vb[1].input_rate=SDL_GPU_VERTEXINPUTRATE_INSTANCE;
@@ -403,7 +451,7 @@ void SDL_AppQuit(void *appstate, SDL_AppResult)
 </section>
 
 <section>
-    <h2>Try it yourself</h2>
+    <h2 id="try-it-yourself">Try it yourself</h2>
     <ol>
         <li>Use the culling frustum <em>as</em> the view: cull and render from one camera, and the cubes just vanish at the screen edge as intended.</li>
         <li>Switch to a bounding <strong>sphere</strong> test — one dot product and a radius per plane, cheaper than the corner selection.</li>
@@ -412,7 +460,7 @@ void SDL_AppQuit(void *appstate, SDL_AppResult)
     </ol>
 </section>
 
-<nav class="footnav">
+<nav class="footnav" aria-label="Recipes">
     <a href="28-terrain-and-fog.html">← 28. Procedural Terrain &amp; Fog</a>
     <a href="index.html">Index</a>
     <a href="30-cascaded-shadow-maps.html">Next: Cascaded Shadow Maps →</a>
@@ -424,8 +472,5 @@ void SDL_AppQuit(void *appstate, SDL_AppResult)
     <a href="../index.html">SDL3 Recipes</a> · <a href="index.html">3D Track</a> · Recipe 29
 </footer>
 
-<script src="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/prism.min.js"></script>
-<script src="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/components/prism-c.min.js"></script>
-<script src="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/components/prism-cpp.min.js"></script>
 </body>
 </html>

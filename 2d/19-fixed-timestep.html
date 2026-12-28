@@ -4,18 +4,34 @@
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <title>19 · Fixed Timestep — 2D Track — SDL3 Recipes</title>
+    <meta name="description" content="Make your physics deterministic and frame-rate independent with an accumulator loop — a constant simulation step, run as many times as the elapsed time demands, and rendered with smooth interpolation…">
+    <link rel="canonical" href="https://digster.github.io/sdl3-tuts/2d/19-fixed-timestep.html">
+    <link rel="icon" href="../favicon.svg" type="image/svg+xml">
+    <meta property="og:type" content="article">
+    <meta property="og:site_name" content="SDL3 Recipes">
+    <meta property="og:title" content="19 · Fixed Timestep — 2D Track — SDL3 Recipes">
+    <meta property="og:description" content="Make your physics deterministic and frame-rate independent with an accumulator loop — a constant simulation step, run as many times as the elapsed time demands, and rendered with smooth interpolation…">
+    <meta property="og:url" content="https://digster.github.io/sdl3-tuts/2d/19-fixed-timestep.html">
+    <meta property="og:image" content="https://digster.github.io/sdl3-tuts/2d/img/19.webp">
+    <meta name="twitter:card" content="summary_large_image">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/prism/1.30.0/themes/prism-tomorrow.min.css" integrity="sha384-wFjoQjtV1y5jVHbt0p35Ui8aV8GVpEZkyF99OXWqP/eNJDU93D3Ugxkoyh6Y2I4A" crossorigin="anonymous">
     <link rel="stylesheet" href="../style.css">
-    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/themes/prism-tomorrow.min.css">
+    <script defer src="https://cdnjs.cloudflare.com/ajax/libs/prism/1.30.0/prism.min.js" integrity="sha384-xAgN7OCsK5s0d3G18tqRYrxy8hWsPA14E26TMh7Mi9ZM09vaz4EA0DBTl+80F5yC" crossorigin="anonymous"></script>
+    <script defer src="https://cdnjs.cloudflare.com/ajax/libs/prism/1.30.0/components/prism-c.min.js" integrity="sha384-gaD4ncierlmWk42Z3BmTp37/z+Dqt8V4Wf74UjTvFeo+M+SgnEI6Ysd98pWhksQv" crossorigin="anonymous"></script>
+    <script defer src="https://cdnjs.cloudflare.com/ajax/libs/prism/1.30.0/components/prism-cpp.min.js" integrity="sha384-NiOrAquf32LSG3Vuig99LKS03EZPUuM8a51NOp+XXsqx08hUVo3wbNWALY7K/2J8" crossorigin="anonymous"></script>
+    <script defer src="../site.js"></script>
 </head>
 <body>
 
-<nav class="topnav">
+<a class="skip-link" href="#main">Skip to content</a>
+
+<nav class="topnav" aria-label="Breadcrumb">
     <a href="../index.html">SDL3 Recipes</a> ›
     <a href="index.html">2D Track</a> ›
     <span>19. Fixed Timestep</span>
 </nav>
 
-<main>
+<main id="main">
 
 <header class="recipe-header">
     <span class="badge badge-intermediate">Intermediate</span>
@@ -25,10 +41,14 @@
         accumulator loop — a constant simulation step, run as many times as the
         elapsed time demands, and rendered with smooth interpolation in between.
     </p>
+    <p class="jump"><a href="#complete-listing">Jump to the complete listing</a></p>
+    <figure class="shot">
+        <img src="img/19.webp" width="800" height="500" alt="Three coloured balls bouncing in step across a dark window.">
+    </figure>
 </header>
 
 <section>
-    <h2>What you'll learn</h2>
+    <h2 id="what-youll-learn">What you'll learn</h2>
     <ul>
         <li>Why integrating raw variable delta time makes physics behave differently at 30, 60 and 144 fps.</li>
         <li>The <strong>accumulator</strong> pattern: bank real elapsed time, spend it in fixed-size steps.</li>
@@ -38,7 +58,7 @@
 </section>
 
 <section>
-    <h2>Prerequisites</h2>
+    <h2 id="prerequisites">Prerequisites</h2>
     <p>
         <a href="04-delta-time.html">Recipe 04 — Delta Time &amp; Movement</a>.
         This recipe is the principled upgrade to the variable-dt loop you've used
@@ -47,9 +67,9 @@
 </section>
 
 <section>
-    <h2>Walkthrough</h2>
+    <h2 id="walkthrough">Walkthrough</h2>
 
-    <h3>The problem with raw delta time</h3>
+    <h3 id="the-problem-with-raw-delta-time">The problem with raw delta time</h3>
     <p>
         Every recipe so far multiplied velocity by <code>dt</code> and added it to
         position. That's fine for simple motion, but the moment physics gets
@@ -67,7 +87,7 @@
 <pre><code class="language-cpp">const double STEP = 1.0 / 120.0;   // simulate at a fixed 120 Hz
 </code></pre>
 
-    <h3>The accumulator loop</h3>
+    <h3 id="the-accumulator-loop">The accumulator loop</h3>
     <p>
         Each frame, measure the real elapsed time and add it to an
         <code>accumulator</code>. Then, while the accumulator holds at least one
@@ -91,7 +111,7 @@ while (st-&gt;accum &gt;= STEP) {
 }
 </code></pre>
 
-    <h3>Render the in-between with a lerp</h3>
+    <h3 id="render-the-in-between-with-a-lerp">Render the in-between with a lerp</h3>
     <p>
         After the loop, the accumulator holds a leftover fraction of a step —
         time that hasn't been simulated yet. If you draw <code>curr</code>
@@ -112,7 +132,7 @@ float ry = st-&gt;prev.y + (st-&gt;curr.y - st-&gt;prev.y) * (float)alpha;
         discrete jumps.
     </p>
 
-    <h3>Why clamp?</h3>
+    <h3 id="why-clamp">Why clamp?</h3>
     <p>
         Drop a breakpoint, drag the window, or hit a hitch and one frame might
         report half a second. Bank that unclamped and the while-loop owes 60
@@ -132,7 +152,7 @@ float ry = st-&gt;prev.y + (st-&gt;curr.y - st-&gt;prev.y) * (float)alpha;
 </section>
 
 <section>
-    <h2>Complete listing</h2>
+    <h2 id="complete-listing">Complete listing</h2>
     <p>
         Three balls bounce inside the window, simulated at a fixed 120 Hz and
         drawn at interpolated positions so motion stays silky at any refresh
@@ -259,7 +279,7 @@ void SDL_AppQuit(void *appstate, SDL_AppResult)
 </section>
 
 <section>
-    <h2>Try it yourself</h2>
+    <h2 id="try-it-yourself">Try it yourself</h2>
     <ol>
         <li>Add slow-motion: scale the elapsed time you feed the accumulator (<code>st-&gt;accum += frame * 0.3</code>) and the whole simulation eases off — the step rate is untouched, only how fast you spend time changes.</li>
         <li>Delete the clamp and stall a frame (drag the window, or <code>SDL_Delay(800)</code> once). Log the step count and watch it balloon — that runaway is the spiral of death the clamp prevents.</li>
@@ -268,7 +288,7 @@ void SDL_AppQuit(void *appstate, SDL_AppResult)
     </ol>
 </section>
 
-<nav class="footnav">
+<nav class="footnav" aria-label="Recipes">
     <a href="18-sprite-transforms.html">← 18. Sprite Rotation &amp; Flip</a>
     <a href="index.html">Index</a>
     <a href="20-blend-modes-and-lighting.html">Next: Blend Modes &amp; 2D Lighting →</a>
@@ -280,8 +300,5 @@ void SDL_AppQuit(void *appstate, SDL_AppResult)
     <a href="../index.html">SDL3 Recipes</a> · <a href="index.html">2D Track</a> · Recipe 19
 </footer>
 
-<script src="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/prism.min.js"></script>
-<script src="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/components/prism-c.min.js"></script>
-<script src="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/components/prism-cpp.min.js"></script>
 </body>
 </html>

@@ -4,18 +4,34 @@
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <title>06 · Sprite Animation — 2D Track — SDL3 Recipes</title>
+    <meta name="description" content="One texture, many frames. Build a sprite sheet in code, then march through it on a timer to animate.">
+    <link rel="canonical" href="https://digster.github.io/sdl3-tuts/2d/06-sprite-animation.html">
+    <link rel="icon" href="../favicon.svg" type="image/svg+xml">
+    <meta property="og:type" content="article">
+    <meta property="og:site_name" content="SDL3 Recipes">
+    <meta property="og:title" content="06 · Sprite Animation — 2D Track — SDL3 Recipes">
+    <meta property="og:description" content="One texture, many frames. Build a sprite sheet in code, then march through it on a timer to animate.">
+    <meta property="og:url" content="https://digster.github.io/sdl3-tuts/2d/06-sprite-animation.html">
+    <meta property="og:image" content="https://digster.github.io/sdl3-tuts/2d/img/06.webp">
+    <meta name="twitter:card" content="summary_large_image">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/prism/1.30.0/themes/prism-tomorrow.min.css" integrity="sha384-wFjoQjtV1y5jVHbt0p35Ui8aV8GVpEZkyF99OXWqP/eNJDU93D3Ugxkoyh6Y2I4A" crossorigin="anonymous">
     <link rel="stylesheet" href="../style.css">
-    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/themes/prism-tomorrow.min.css">
+    <script defer src="https://cdnjs.cloudflare.com/ajax/libs/prism/1.30.0/prism.min.js" integrity="sha384-xAgN7OCsK5s0d3G18tqRYrxy8hWsPA14E26TMh7Mi9ZM09vaz4EA0DBTl+80F5yC" crossorigin="anonymous"></script>
+    <script defer src="https://cdnjs.cloudflare.com/ajax/libs/prism/1.30.0/components/prism-c.min.js" integrity="sha384-gaD4ncierlmWk42Z3BmTp37/z+Dqt8V4Wf74UjTvFeo+M+SgnEI6Ysd98pWhksQv" crossorigin="anonymous"></script>
+    <script defer src="https://cdnjs.cloudflare.com/ajax/libs/prism/1.30.0/components/prism-cpp.min.js" integrity="sha384-NiOrAquf32LSG3Vuig99LKS03EZPUuM8a51NOp+XXsqx08hUVo3wbNWALY7K/2J8" crossorigin="anonymous"></script>
+    <script defer src="../site.js"></script>
 </head>
 <body>
 
-<nav class="topnav">
+<a class="skip-link" href="#main">Skip to content</a>
+
+<nav class="topnav" aria-label="Breadcrumb">
     <a href="../index.html">SDL3 Recipes</a> ›
     <a href="index.html">2D Track</a> ›
     <span>06. Sprite Animation</span>
 </nav>
 
-<main>
+<main id="main">
 
 <header class="recipe-header">
     <span class="badge badge-intermediate">Intermediate</span>
@@ -24,10 +40,14 @@
         One texture, many frames. Build a sprite sheet in code, then march
         through it on a timer to animate.
     </p>
+    <p class="jump"><a href="#complete-listing">Jump to the complete listing</a></p>
+    <figure class="shot">
+        <img src="img/06.webp" width="800" height="600" alt="A sprite sheet of eight yellow circles that grow and shrink along the top, with the current frame drawn larger below.">
+    </figure>
 </header>
 
 <section>
-    <h2>What you'll learn</h2>
+    <h2 id="what-youll-learn">What you'll learn</h2>
     <ul>
         <li>The "sprite sheet" idea — one texture holding a grid of frames.</li>
         <li>Picking a frame with a moving <code>src</code> rect.</li>
@@ -37,14 +57,14 @@
 </section>
 
 <section>
-    <h2>Prerequisites</h2>
+    <h2 id="prerequisites">Prerequisites</h2>
     <p><a href="05-loading-textures.html">Recipe 05 — Loading Textures</a> and the delta-time pattern from recipe 04.</p>
 </section>
 
 <section>
-    <h2>Walkthrough</h2>
+    <h2 id="walkthrough">Walkthrough</h2>
 
-    <h3>What a sprite sheet looks like</h3>
+    <h3 id="what-a-sprite-sheet-looks-like">What a sprite sheet looks like</h3>
     <p>
         A sprite sheet is a grid: N frames laid out side by side in one image.
         If each frame is 32×32 and there are 8 frames in a row, the sheet is
@@ -53,7 +73,7 @@
         region of the texture, then advancing <code>i</code> on a timer.
     </p>
 
-    <h3>State</h3>
+    <h3 id="state">State</h3>
 <pre><code class="language-cpp">struct AppState {
     SDL_Window   *window   = nullptr;
     SDL_Renderer *renderer = nullptr;
@@ -70,10 +90,10 @@
 };
 </code></pre>
 
-    <h3>Advancing the frame</h3>
+    <h3 id="advancing-the-frame">Advancing the frame</h3>
 <pre><code class="language-cpp">// Each call to SDL_AppIterate:
 Uint64 now_ns = SDL_GetTicksNS();
-float dt = (now_ns - st-&gt;prev_ns) / 1.0e9f;
+float dt = SDL_min((now_ns - st-&gt;prev_ns) / 1.0e9f, 0.05f);   // clamp: see recipe 04
 st-&gt;prev_ns = now_ns;
 
 st-&gt;frame_t += dt;
@@ -88,7 +108,7 @@ while (st-&gt;frame_t &gt;= st-&gt;frame_dur) {
         rather than slowing the animation down. Frame-rate independent.
     </p>
 
-    <h3>Drawing the current frame</h3>
+    <h3 id="drawing-the-current-frame">Drawing the current frame</h3>
 <pre><code class="language-cpp">SDL_FRect src = {
     static_cast&lt;float&gt;(st-&gt;frame_i * st-&gt;frame_w),
     0.0f,
@@ -107,7 +127,7 @@ SDL_RenderTexture(st-&gt;renderer, st-&gt;sheet, &amp;src, &amp;dst);
 </section>
 
 <section>
-    <h2>Complete listing</h2>
+    <h2 id="complete-listing">Complete listing</h2>
     <p>Builds an 8-frame "pulsing dot" sheet in code so the recipe runs with no asset files.</p>
 <pre><code class="language-cpp">/*
  * 06-sprite-animation.cpp — a procedurally-built 8-frame "pulsing dot"
@@ -117,6 +137,8 @@ SDL_RenderTexture(st-&gt;renderer, st-&gt;sheet, &amp;src, &amp;dst);
 #include &lt;SDL3/SDL.h&gt;
 #include &lt;SDL3/SDL_main.h&gt;
 #include "gfx.hpp"
+
+#include &lt;cmath&gt;     // std::abs
 
 struct AppState {
     SDL_Window   *window   = nullptr;
@@ -188,7 +210,7 @@ SDL_AppResult SDL_AppIterate(void *appstate)
     AppState *st = static_cast&lt;AppState *&gt;(appstate);
 
     Uint64 now_ns = SDL_GetTicksNS();
-    float dt = (now_ns - st-&gt;prev_ns) / 1.0e9f;
+    float dt = SDL_min((now_ns - st-&gt;prev_ns) / 1.0e9f, 0.05f);   // clamp: see recipe 04
     st-&gt;prev_ns = now_ns;
 
     st-&gt;frame_t += dt;
@@ -229,7 +251,7 @@ void SDL_AppQuit(void *appstate, SDL_AppResult)
 </section>
 
 <section>
-    <h2>Try it yourself</h2>
+    <h2 id="try-it-yourself">Try it yourself</h2>
     <ol>
         <li>Halve <code>frame_dur</code> to <code>0.05f</code> — animation runs twice as fast without changing anything else.</li>
         <li>Swap the loop logic for ping-pong: keep a <code>dir = +1</code>, flip it at the ends.</li>
@@ -238,7 +260,7 @@ void SDL_AppQuit(void *appstate, SDL_AppResult)
     </ol>
 </section>
 
-<nav class="footnav">
+<nav class="footnav" aria-label="Recipes">
     <a href="05-loading-textures.html">← 05. Loading Textures</a>
     <a href="index.html">Index</a>
     <a href="07-collision-detection.html">Next: Collision Detection →</a>
@@ -250,8 +272,5 @@ void SDL_AppQuit(void *appstate, SDL_AppResult)
     <a href="../index.html">SDL3 Recipes</a> · <a href="index.html">2D Track</a> · Recipe 06
 </footer>
 
-<script src="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/prism.min.js"></script>
-<script src="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/components/prism-c.min.js"></script>
-<script src="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/components/prism-cpp.min.js"></script>
 </body>
 </html>

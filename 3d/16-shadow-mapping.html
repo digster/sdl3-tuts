@@ -4,18 +4,34 @@
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <title>16 · Shadow Mapping — 3D Track — SDL3 Recipes</title>
+    <meta name="description" content="Real cast shadows. Render the scene&#x27;s depth from the light&#x27;s point of view, then in the main pass ask.">
+    <link rel="canonical" href="https://digster.github.io/sdl3-tuts/3d/16-shadow-mapping.html">
+    <link rel="icon" href="../favicon.svg" type="image/svg+xml">
+    <meta property="og:type" content="article">
+    <meta property="og:site_name" content="SDL3 Recipes">
+    <meta property="og:title" content="16 · Shadow Mapping — 3D Track — SDL3 Recipes">
+    <meta property="og:description" content="Real cast shadows. Render the scene&#x27;s depth from the light&#x27;s point of view, then in the main pass ask.">
+    <meta property="og:url" content="https://digster.github.io/sdl3-tuts/3d/16-shadow-mapping.html">
+    <meta property="og:image" content="https://digster.github.io/sdl3-tuts/3d/img/16.webp">
+    <meta name="twitter:card" content="summary_large_image">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/prism/1.30.0/themes/prism-tomorrow.min.css" integrity="sha384-wFjoQjtV1y5jVHbt0p35Ui8aV8GVpEZkyF99OXWqP/eNJDU93D3Ugxkoyh6Y2I4A" crossorigin="anonymous">
     <link rel="stylesheet" href="../style.css">
-    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/themes/prism-tomorrow.min.css">
+    <script defer src="https://cdnjs.cloudflare.com/ajax/libs/prism/1.30.0/prism.min.js" integrity="sha384-xAgN7OCsK5s0d3G18tqRYrxy8hWsPA14E26TMh7Mi9ZM09vaz4EA0DBTl+80F5yC" crossorigin="anonymous"></script>
+    <script defer src="https://cdnjs.cloudflare.com/ajax/libs/prism/1.30.0/components/prism-c.min.js" integrity="sha384-gaD4ncierlmWk42Z3BmTp37/z+Dqt8V4Wf74UjTvFeo+M+SgnEI6Ysd98pWhksQv" crossorigin="anonymous"></script>
+    <script defer src="https://cdnjs.cloudflare.com/ajax/libs/prism/1.30.0/components/prism-cpp.min.js" integrity="sha384-NiOrAquf32LSG3Vuig99LKS03EZPUuM8a51NOp+XXsqx08hUVo3wbNWALY7K/2J8" crossorigin="anonymous"></script>
+    <script defer src="../site.js"></script>
 </head>
 <body>
 
-<nav class="topnav">
+<a class="skip-link" href="#main">Skip to content</a>
+
+<nav class="topnav" aria-label="Breadcrumb">
     <a href="../index.html">SDL3 Recipes</a> ›
     <a href="index.html">3D Track</a> ›
     <span>16. Shadow Mapping</span>
 </nav>
 
-<main>
+<main id="main">
 
 <header class="recipe-header">
     <span class="badge badge-advanced">Advanced</span>
@@ -25,10 +41,14 @@
         view, then in the main pass ask: is this pixel further from the light
         than the nearest thing the light could see? If so, it's in shadow.
     </p>
+    <p class="jump"><a href="#complete-listing">Jump to the complete listing</a></p>
+    <figure class="shot">
+        <img src="img/16.webp" width="800" height="600" alt="A brown cube hovering over a grey floor and casting a shadow on it.">
+    </figure>
 </header>
 
 <section>
-    <h2>What you'll learn</h2>
+    <h2 id="what-youll-learn">What you'll learn</h2>
     <ul>
         <li>The two-pass shadow-map algorithm: a depth pass from the light, then a lit pass that samples it.</li>
         <li>Rendering depth-only into a sampleable depth texture (no colour target).</li>
@@ -38,7 +58,7 @@
 </section>
 
 <section>
-    <h2>Prerequisites</h2>
+    <h2 id="prerequisites">Prerequisites</h2>
     <p>
         <a href="07-depth-testing.html">Recipe 07</a> for depth buffers,
         <a href="09-phong-lighting.html">recipe 09</a> for diffuse lighting, and
@@ -48,9 +68,9 @@
 </section>
 
 <section>
-    <h2>Walkthrough</h2>
+    <h2 id="walkthrough">Walkthrough</h2>
 
-    <h3>The core idea</h3>
+    <h3 id="the-core-idea">The core idea</h3>
     <p>
         A shadow map is a depth buffer rendered <em>from the light</em>. It
         records, for every direction the light looks, the distance to the closest
@@ -61,7 +81,7 @@
         shadow.
     </p>
 
-    <h3>Pass 1 — depth from the light</h3>
+    <h3 id="pass-1-depth-from-the-light">Pass 1 — depth from the light</h3>
     <p>
         We need a depth texture we can later <em>sample</em>, so it gets both
         usage flags. The pass has no colour target at all — just the depth — and
@@ -81,7 +101,7 @@ st-&gt;shadow = SDL_CreateGPUTexture(st-&gt;device, &amp;ti);
         projection (directional lights are parallel, so no perspective).
     </p>
 
-    <h3>Pass 2 — compare in the lit shader</h3>
+    <h3 id="pass-2-compare-in-the-lit-shader">Pass 2 — compare in the lit shader</h3>
 <pre><code class="language-cpp">static const char *kMainFS = R"msl(
 #include &lt;metal_stdlib&gt;
 using namespace metal;
@@ -114,7 +134,7 @@ fragment float4 mainFS(VSOut in [[stage_in]], constant FBO &amp;u [[buffer(0)]],
 </section>
 
 <section>
-    <h2>Complete listing</h2>
+    <h2 id="complete-listing">Complete listing</h2>
     <p>
         A cube hovering over a ground plane, lit by a light that orbits overhead.
         Watch the cube's shadow sweep across the floor — that's pass 1's depth
@@ -227,10 +247,36 @@ struct AppState {
 };
 
 static SDL_AppResult fail(const char *w){ SDL_Log("%s: %s", w, SDL_GetError()); return SDL_APP_FAILURE; }
-static SDL_GPUShader *make_shader(SDL_GPUDevice *d, const char *src, SDL_GPUShaderStage s, const char *e, Uint32 ubo, Uint32 samplers){
-    SDL_GPUShaderCreateInfo i{}; i.code=(const Uint8*)src; i.code_size=std::strlen(src);
-    i.entrypoint=e; i.format=SDL_GPU_SHADERFORMAT_MSL; i.stage=s; i.num_uniform_buffers=ubo; i.num_samplers=samplers;
-    return SDL_CreateGPUShader(d,&amp;i);
+// SPIR-V twin of a shader, for every backend except Metal. The files come from
+// this site's shaders.zip, unzipped in the project root (recipe 02 explains).
+static void *load_spirv(const char *entry, size_t *size)
+{
+    char path[64];
+    SDL_snprintf(path, sizeof(path), "shaders/3d/16/%s.spv", entry);
+    void *data = SDL_LoadFile(path, size);
+    if (!data) SDL_Log("missing %s - unzip shaders.zip in the project root", path);
+    return data;
+}
+
+// Metal compiles the MSL string at runtime; other backends take the SPIR-V twin.
+static SDL_GPUShader *make_shader(SDL_GPUDevice *dev, const char *msl, SDL_GPUShaderStage stage,
+                                  const char *entry, Uint32 ubo = 0, Uint32 samplers = 0)
+{
+    SDL_GPUShaderCreateInfo i{};
+    i.stage = stage; i.num_uniform_buffers = ubo; i.num_samplers = samplers;
+    void *spv = nullptr;
+    if (SDL_GetGPUShaderFormats(dev) &amp; SDL_GPU_SHADERFORMAT_MSL) {
+        i.format = SDL_GPU_SHADERFORMAT_MSL;   i.entrypoint = entry;
+        i.code = (const Uint8 *)msl;           i.code_size = SDL_strlen(msl);
+    } else {
+        spv = load_spirv(entry, &amp;i.code_size);
+        if (!spv) return nullptr;
+        i.format = SDL_GPU_SHADERFORMAT_SPIRV; i.entrypoint = "main";
+        i.code = (const Uint8 *)spv;
+    }
+    SDL_GPUShader *shader = SDL_CreateGPUShader(dev, &amp;i);
+    SDL_free(spv);
+    return shader;
 }
 static void upload_buffer(SDL_GPUDevice *dev, SDL_GPUBuffer *dst, const void *src, Uint32 size){
     SDL_GPUTransferBufferCreateInfo tbi{}; tbi.usage=SDL_GPU_TRANSFERBUFFERUSAGE_UPLOAD; tbi.size=size;
@@ -259,6 +305,7 @@ static SDL_GPUGraphicsPipeline *build_pipeline(AppState *st, bool depthOnly, SDL
     const char *fsrc = depthOnly ? kShadowFS : kMainFS;
     SDL_GPUShader *vs=make_shader(st-&gt;device,vsrc,SDL_GPU_SHADERSTAGE_VERTEX, depthOnly?"shadowVS":"mainVS", 1, 0);
     SDL_GPUShader *fs=make_shader(st-&gt;device,fsrc,SDL_GPU_SHADERSTAGE_FRAGMENT, depthOnly?"shadowFS":"mainFS", depthOnly?0u:1u, depthOnly?0u:1u);
+    if (!vs || !fs) return nullptr;
 
     SDL_GPUVertexBufferDescription vb{}; vb.slot=0; vb.pitch=sizeof(Vertex); vb.input_rate=SDL_GPU_VERTEXINPUTRATE_VERTEX;
     SDL_GPUVertexAttribute a[2]{};
@@ -283,9 +330,10 @@ SDL_AppResult SDL_AppInit(void **appstate, int, char *[])
     SDL_SetAppMetadata("Shadow Mapping", "1.0", "com.example.sdl3.shadow");
     if (!SDL_Init(SDL_INIT_VIDEO)) return fail("init");
     AppState *st = new AppState(); *appstate = st;
-    st-&gt;device = SDL_CreateGPUDevice(SDL_GPU_SHADERFORMAT_MSL, true, nullptr);
-    st-&gt;window = SDL_CreateWindow("Shadow Mapping", 800, 600, SDL_WINDOW_RESIZABLE);
-    SDL_ClaimWindowForGPUDevice(st-&gt;device, st-&gt;window);
+    st-&gt;device = SDL_CreateGPUDevice(SDL_GPU_SHADERFORMAT_MSL | SDL_GPU_SHADERFORMAT_SPIRV, true, nullptr);
+    if (!st-&gt;device) return fail("CreateGPUDevice");
+    st-&gt;window = SDL_CreateWindow("Shadow Mapping", 800, 600, SDL_WINDOW_RESIZABLE | SDL_WINDOW_HIGH_PIXEL_DENSITY);
+    if (!st-&gt;window || !SDL_ClaimWindowForGPUDevice(st-&gt;device, st-&gt;window)) return fail("window");
 
     st-&gt;cv = make_buf(st-&gt;device, SDL_GPU_BUFFERUSAGE_VERTEX, kCube,   sizeof(kCube));
     st-&gt;ci = make_buf(st-&gt;device, SDL_GPU_BUFFERUSAGE_INDEX,  kIdx,    sizeof(kIdx));
@@ -418,7 +466,7 @@ void SDL_AppQuit(void *appstate, SDL_AppResult)
 </section>
 
 <section>
-    <h2>Try it yourself</h2>
+    <h2 id="try-it-yourself">Try it yourself</h2>
     <ol>
         <li>Visualise the shadow map: add a small fullscreen-corner pass that samples it and shows the depth as greyscale (recipe 12's fullscreen triangle).</li>
         <li>Soften the edges with PCF — sample the map at a 3×3 grid of offsets and average the lit/shadowed results.</li>
@@ -427,7 +475,7 @@ void SDL_AppQuit(void *appstate, SDL_AppResult)
     </ol>
 </section>
 
-<nav class="footnav">
+<nav class="footnav" aria-label="Recipes">
     <a href="15-normal-mapping.html">← 15. Normal Mapping</a>
     <a href="index.html">Index</a>
     <a href="17-compute-shaders.html">Next: Compute Shaders →</a>
@@ -439,8 +487,5 @@ void SDL_AppQuit(void *appstate, SDL_AppResult)
     <a href="../index.html">SDL3 Recipes</a> · <a href="index.html">3D Track</a> · Recipe 16
 </footer>
 
-<script src="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/prism.min.js"></script>
-<script src="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/components/prism-c.min.js"></script>
-<script src="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/components/prism-cpp.min.js"></script>
 </body>
 </html>

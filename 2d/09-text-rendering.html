@@ -4,18 +4,34 @@
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <title>09 · Text Rendering — 2D Track — SDL3 Recipes</title>
+    <meta name="description" content="Draw text without pulling in SDL_ttf. A 5×7 bitmap font in code is all you need for HUDs, scores, debug labels.">
+    <link rel="canonical" href="https://digster.github.io/sdl3-tuts/2d/09-text-rendering.html">
+    <link rel="icon" href="../favicon.svg" type="image/svg+xml">
+    <meta property="og:type" content="article">
+    <meta property="og:site_name" content="SDL3 Recipes">
+    <meta property="og:title" content="09 · Text Rendering — 2D Track — SDL3 Recipes">
+    <meta property="og:description" content="Draw text without pulling in SDL_ttf. A 5×7 bitmap font in code is all you need for HUDs, scores, debug labels.">
+    <meta property="og:url" content="https://digster.github.io/sdl3-tuts/2d/09-text-rendering.html">
+    <meta property="og:image" content="https://digster.github.io/sdl3-tuts/2d/img/09.webp">
+    <meta name="twitter:card" content="summary_large_image">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/prism/1.30.0/themes/prism-tomorrow.min.css" integrity="sha384-wFjoQjtV1y5jVHbt0p35Ui8aV8GVpEZkyF99OXWqP/eNJDU93D3Ugxkoyh6Y2I4A" crossorigin="anonymous">
     <link rel="stylesheet" href="../style.css">
-    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/themes/prism-tomorrow.min.css">
+    <script defer src="https://cdnjs.cloudflare.com/ajax/libs/prism/1.30.0/prism.min.js" integrity="sha384-xAgN7OCsK5s0d3G18tqRYrxy8hWsPA14E26TMh7Mi9ZM09vaz4EA0DBTl+80F5yC" crossorigin="anonymous"></script>
+    <script defer src="https://cdnjs.cloudflare.com/ajax/libs/prism/1.30.0/components/prism-c.min.js" integrity="sha384-gaD4ncierlmWk42Z3BmTp37/z+Dqt8V4Wf74UjTvFeo+M+SgnEI6Ysd98pWhksQv" crossorigin="anonymous"></script>
+    <script defer src="https://cdnjs.cloudflare.com/ajax/libs/prism/1.30.0/components/prism-cpp.min.js" integrity="sha384-NiOrAquf32LSG3Vuig99LKS03EZPUuM8a51NOp+XXsqx08hUVo3wbNWALY7K/2J8" crossorigin="anonymous"></script>
+    <script defer src="../site.js"></script>
 </head>
 <body>
 
-<nav class="topnav">
+<a class="skip-link" href="#main">Skip to content</a>
+
+<nav class="topnav" aria-label="Breadcrumb">
     <a href="../index.html">SDL3 Recipes</a> ›
     <a href="index.html">2D Track</a> ›
     <span>09. Text Rendering</span>
 </nav>
 
-<main>
+<main id="main">
 
 <header class="recipe-header">
     <span class="badge badge-intermediate">Intermediate</span>
@@ -24,10 +40,14 @@
         Draw text without pulling in <code>SDL_ttf</code>. A 5×7 bitmap font in
         code is all you need for HUDs, scores, debug labels.
     </p>
+    <p class="jump"><a href="#complete-listing">Jump to the complete listing</a></p>
+    <figure class="shot">
+        <img src="img/09.webp" width="800" height="400" alt="Pixel text reading “SDL3 RECIPES”, “PRESS SPACE TO SCORE.” and “SCORE: 3”.">
+    </figure>
 </header>
 
 <section>
-    <h2>What you'll learn</h2>
+    <h2 id="what-youll-learn">What you'll learn</h2>
     <ul>
         <li>The bitmap-font idea: each character is a small grid of on/off pixels.</li>
         <li>How to turn an ASCII letter into a rectangle of <code>gfx::point</code> calls.</li>
@@ -36,12 +56,12 @@
 </section>
 
 <section>
-    <h2>Prerequisites</h2>
+    <h2 id="prerequisites">Prerequisites</h2>
     <p><a href="02-drawing-primitives.html">Recipe 02 — Drawing Primitives</a>.</p>
 </section>
 
 <section>
-    <h2>Walkthrough</h2>
+    <h2 id="walkthrough">Walkthrough</h2>
 
     <p>
         SDL3 ships no text-drawing API; you either pull in
@@ -51,7 +71,7 @@
         cell size — for HUDs and debug overlays, it's plenty.
     </p>
 
-    <h3>Encoding a glyph</h3>
+    <h3 id="encoding-a-glyph">Encoding a glyph</h3>
     <p>
         Each character is a 5×7 grid; we encode it as 7 rows, each row a 5-bit
         mask. Bit set = filled pixel. The capital letter <code>A</code>:
@@ -74,7 +94,7 @@ static const Uint8 GLYPH_A[7] = { 0b01110, 0b10001, 0b10001, 0b11111,
         listing stays scannable.
     </p>
 
-    <h3>Drawing one glyph</h3>
+    <h3 id="drawing-one-glyph">Drawing one glyph</h3>
 <pre><code class="language-cpp">static void draw_glyph(SDL_Renderer *r, const Uint8 rows[7],
                        float x, float y, float scale)
 {
@@ -92,7 +112,7 @@ static const Uint8 GLYPH_A[7] = { 0b01110, 0b10001, 0b10001, 0b11111,
         renders crisply at any integer scale — a built-in zoom.
     </p>
 
-    <h3>A string</h3>
+    <h3 id="a-string">A string</h3>
 <pre><code class="language-cpp">static void draw_text(SDL_Renderer *r, const char *s,
                       float x, float y, float scale)
 {
@@ -115,7 +135,7 @@ static const Uint8 GLYPH_A[7] = { 0b01110, 0b10001, 0b10001, 0b11111,
 </section>
 
 <section>
-    <h2>Complete listing</h2>
+    <h2 id="complete-listing">Complete listing</h2>
 <pre><code class="language-cpp">/*
  * 09-text-rendering.cpp — a 5x7 bitmap font, drawn with gfx::fill_rect.
  */
@@ -274,7 +294,7 @@ void SDL_AppQuit(void *appstate, SDL_AppResult)
 </section>
 
 <section>
-    <h2>Try it yourself</h2>
+    <h2 id="try-it-yourself">Try it yourself</h2>
     <ol>
         <li>Add lowercase letters by defining their own glyphs (don't reuse the uppercase shapes).</li>
         <li>Turn the glyph table into a real sprite-sheet texture (recipe 05) — one upload, one <code>SDL_RenderTexture</code> per character. Much faster than thousands of <code>fill_rect</code> calls when you have lots of text.</li>
@@ -283,7 +303,7 @@ void SDL_AppQuit(void *appstate, SDL_AppResult)
     </ol>
 </section>
 
-<nav class="footnav">
+<nav class="footnav" aria-label="Recipes">
     <a href="08-audio-basics.html">← 08. Audio Basics</a>
     <a href="index.html">Index</a>
     <a href="10-tilemap-rendering.html">Next: Tilemap Rendering →</a>
@@ -295,8 +315,5 @@ void SDL_AppQuit(void *appstate, SDL_AppResult)
     <a href="../index.html">SDL3 Recipes</a> · <a href="index.html">2D Track</a> · Recipe 09
 </footer>
 
-<script src="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/prism.min.js"></script>
-<script src="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/components/prism-c.min.js"></script>
-<script src="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/components/prism-cpp.min.js"></script>
 </body>
 </html>

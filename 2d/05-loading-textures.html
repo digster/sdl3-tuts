@@ -4,18 +4,34 @@
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <title>05 · Loading Textures — 2D Track — SDL3 Recipes</title>
+    <meta name="description" content="From shapes to images. Load a BMP, upload it to the GPU as a texture, and draw it — with the source/destination rect distinction explained.">
+    <link rel="canonical" href="https://digster.github.io/sdl3-tuts/2d/05-loading-textures.html">
+    <link rel="icon" href="../favicon.svg" type="image/svg+xml">
+    <meta property="og:type" content="article">
+    <meta property="og:site_name" content="SDL3 Recipes">
+    <meta property="og:title" content="05 · Loading Textures — 2D Track — SDL3 Recipes">
+    <meta property="og:description" content="From shapes to images. Load a BMP, upload it to the GPU as a texture, and draw it — with the source/destination rect distinction explained.">
+    <meta property="og:url" content="https://digster.github.io/sdl3-tuts/2d/05-loading-textures.html">
+    <meta property="og:image" content="https://digster.github.io/sdl3-tuts/2d/img/05.webp">
+    <meta name="twitter:card" content="summary_large_image">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/prism/1.30.0/themes/prism-tomorrow.min.css" integrity="sha384-wFjoQjtV1y5jVHbt0p35Ui8aV8GVpEZkyF99OXWqP/eNJDU93D3Ugxkoyh6Y2I4A" crossorigin="anonymous">
     <link rel="stylesheet" href="../style.css">
-    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/themes/prism-tomorrow.min.css">
+    <script defer src="https://cdnjs.cloudflare.com/ajax/libs/prism/1.30.0/prism.min.js" integrity="sha384-xAgN7OCsK5s0d3G18tqRYrxy8hWsPA14E26TMh7Mi9ZM09vaz4EA0DBTl+80F5yC" crossorigin="anonymous"></script>
+    <script defer src="https://cdnjs.cloudflare.com/ajax/libs/prism/1.30.0/components/prism-c.min.js" integrity="sha384-gaD4ncierlmWk42Z3BmTp37/z+Dqt8V4Wf74UjTvFeo+M+SgnEI6Ysd98pWhksQv" crossorigin="anonymous"></script>
+    <script defer src="https://cdnjs.cloudflare.com/ajax/libs/prism/1.30.0/components/prism-cpp.min.js" integrity="sha384-NiOrAquf32LSG3Vuig99LKS03EZPUuM8a51NOp+XXsqx08hUVo3wbNWALY7K/2J8" crossorigin="anonymous"></script>
+    <script defer src="../site.js"></script>
 </head>
 <body>
 
-<nav class="topnav">
+<a class="skip-link" href="#main">Skip to content</a>
+
+<nav class="topnav" aria-label="Breadcrumb">
     <a href="../index.html">SDL3 Recipes</a> ›
     <a href="index.html">2D Track</a> ›
     <span>05. Loading Textures</span>
 </nav>
 
-<main>
+<main id="main">
 
 <header class="recipe-header">
     <span class="badge badge-intermediate">Intermediate</span>
@@ -24,10 +40,14 @@
         From shapes to images. Load a BMP, upload it to the GPU as a texture,
         and draw it — with the source/destination rect distinction explained.
     </p>
+    <p class="jump"><a href="#complete-listing">Jump to the complete listing</a></p>
+    <figure class="shot">
+        <img src="img/05.webp" width="800" height="600" alt="The same checkerboard texture drawn three times: at its own size, enlarged, and cropped to one corner.">
+    </figure>
 </header>
 
 <section>
-    <h2>What you'll learn</h2>
+    <h2 id="what-youll-learn">What you'll learn</h2>
     <ul>
         <li>What an <code>SDL_Surface</code> is vs an <code>SDL_Texture</code>, and why both exist.</li>
         <li>How to load a BMP with <code>SDL_LoadBMP</code> and upload it with <code>SDL_CreateTextureFromSurface</code>.</li>
@@ -37,14 +57,14 @@
 </section>
 
 <section>
-    <h2>Prerequisites</h2>
+    <h2 id="prerequisites">Prerequisites</h2>
     <p><a href="04-delta-time.html">Recipe 04 — Delta Time &amp; Movement</a>.</p>
 </section>
 
 <section>
-    <h2>Walkthrough</h2>
+    <h2 id="walkthrough">Walkthrough</h2>
 
-    <h3>Surfaces and textures</h3>
+    <h3 id="surfaces-and-textures">Surfaces and textures</h3>
     <p>
         An <code>SDL_Surface</code> is a CPU-side pixel buffer — plain RAM you
         can poke. An <code>SDL_Texture</code> is the GPU-side equivalent —
@@ -59,7 +79,7 @@
         sprites to BMP or pull in <code>SDL_image</code> later for PNG/JPG.
     </p>
 
-    <h3>Loading at startup</h3>
+    <h3 id="loading-at-startup">Loading at startup</h3>
 <pre><code class="language-cpp">// Inside SDL_AppInit, after creating the renderer.
 SDL_Surface *surf = SDL_LoadBMP("assets/player.bmp");
 if (!surf) {
@@ -81,7 +101,7 @@ if (!st-&gt;player_tex) {
 SDL_GetTextureSize(st-&gt;player_tex, &amp;st-&gt;player_w, &amp;st-&gt;player_h);
 </code></pre>
 
-    <h3>Drawing the texture</h3>
+    <h3 id="drawing-the-texture">Drawing the texture</h3>
     <p>
         <code>SDL_RenderTexture</code> takes three rects: the source (which part
         of the texture to sample), the destination (where on screen, including
@@ -101,7 +121,7 @@ SDL_FRect dst3 = { 600, 150, 32, 32 };
 SDL_RenderTexture(st-&gt;renderer, st-&gt;player_tex, &amp;src, &amp;dst3);
 </code></pre>
 
-    <h3>Clean up</h3>
+    <h3 id="clean-up">Clean up</h3>
     <p>
         In <code>SDL_AppQuit</code>, free the texture before destroying the
         renderer (textures belong to a specific renderer):
@@ -120,7 +140,7 @@ SDL_DestroyWindow(st-&gt;window);
 </section>
 
 <section>
-    <h2>Complete listing</h2>
+    <h2 id="complete-listing">Complete listing</h2>
     <p>This version builds a 64×64 checkerboard surface in code, then uploads it — no asset file needed.</p>
 <pre><code class="language-cpp">/*
  * 05-loading-textures.cpp — a procedurally-built checker texture,
@@ -223,7 +243,7 @@ void SDL_AppQuit(void *appstate, SDL_AppResult)
 </section>
 
 <section>
-    <h2>Try it yourself</h2>
+    <h2 id="try-it-yourself">Try it yourself</h2>
     <ol>
         <li>Save a 64×64 BMP to <code>assets/sprite.bmp</code> (relative to where the binary runs) and replace <code>make_checker</code> with <code>SDL_LoadBMP</code>.</li>
         <li>Try <code>SDL_SetTextureScaleMode(st-&gt;tex, SDL_SCALEMODE_LINEAR)</code> — the upscaled checker now blurs instead of staying crisp. <code>SDL_SCALEMODE_NEAREST</code> (the default) is what you want for pixel art.</li>
@@ -232,7 +252,7 @@ void SDL_AppQuit(void *appstate, SDL_AppResult)
     </ol>
 </section>
 
-<nav class="footnav">
+<nav class="footnav" aria-label="Recipes">
     <a href="04-delta-time.html">← 04. Delta Time</a>
     <a href="index.html">Index</a>
     <a href="06-sprite-animation.html">Next: Sprite Animation →</a>
@@ -244,8 +264,5 @@ void SDL_AppQuit(void *appstate, SDL_AppResult)
     <a href="../index.html">SDL3 Recipes</a> · <a href="index.html">2D Track</a> · Recipe 05
 </footer>
 
-<script src="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/prism.min.js"></script>
-<script src="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/components/prism-c.min.js"></script>
-<script src="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/components/prism-cpp.min.js"></script>
 </body>
 </html>

@@ -4,18 +4,34 @@
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <title>26 · A* Pathfinding — 2D Track — SDL3 Recipes</title>
+    <meta name="description" content="Find the shortest route across a tile grid. A* expands the frontier in best-first order using a binary-heap priority queue and a Manhattan heuristic, then an agent walks the path you click for it…">
+    <link rel="canonical" href="https://digster.github.io/sdl3-tuts/2d/26-astar-pathfinding.html">
+    <link rel="icon" href="../favicon.svg" type="image/svg+xml">
+    <meta property="og:type" content="article">
+    <meta property="og:site_name" content="SDL3 Recipes">
+    <meta property="og:title" content="26 · A* Pathfinding — 2D Track — SDL3 Recipes">
+    <meta property="og:description" content="Find the shortest route across a tile grid. A* expands the frontier in best-first order using a binary-heap priority queue and a Manhattan heuristic, then an agent walks the path you click for it…">
+    <meta property="og:url" content="https://digster.github.io/sdl3-tuts/2d/26-astar-pathfinding.html">
+    <meta property="og:image" content="https://digster.github.io/sdl3-tuts/2d/img/26.webp">
+    <meta name="twitter:card" content="summary_large_image">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/prism/1.30.0/themes/prism-tomorrow.min.css" integrity="sha384-wFjoQjtV1y5jVHbt0p35Ui8aV8GVpEZkyF99OXWqP/eNJDU93D3Ugxkoyh6Y2I4A" crossorigin="anonymous">
     <link rel="stylesheet" href="../style.css">
-    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/themes/prism-tomorrow.min.css">
+    <script defer src="https://cdnjs.cloudflare.com/ajax/libs/prism/1.30.0/prism.min.js" integrity="sha384-xAgN7OCsK5s0d3G18tqRYrxy8hWsPA14E26TMh7Mi9ZM09vaz4EA0DBTl+80F5yC" crossorigin="anonymous"></script>
+    <script defer src="https://cdnjs.cloudflare.com/ajax/libs/prism/1.30.0/components/prism-c.min.js" integrity="sha384-gaD4ncierlmWk42Z3BmTp37/z+Dqt8V4Wf74UjTvFeo+M+SgnEI6Ysd98pWhksQv" crossorigin="anonymous"></script>
+    <script defer src="https://cdnjs.cloudflare.com/ajax/libs/prism/1.30.0/components/prism-cpp.min.js" integrity="sha384-NiOrAquf32LSG3Vuig99LKS03EZPUuM8a51NOp+XXsqx08hUVo3wbNWALY7K/2J8" crossorigin="anonymous"></script>
+    <script defer src="../site.js"></script>
 </head>
 <body>
 
-<nav class="topnav">
+<a class="skip-link" href="#main">Skip to content</a>
+
+<nav class="topnav" aria-label="Breadcrumb">
     <a href="../index.html">SDL3 Recipes</a> ›
     <a href="index.html">2D Track</a> ›
     <span>26. A* Pathfinding</span>
 </nav>
 
-<main>
+<main id="main">
 
 <header class="recipe-header">
     <span class="badge badge-intermediate">Intermediate</span>
@@ -26,10 +42,14 @@
         heuristic, then an agent walks the path you click for it — around every
         wall in the way.
     </p>
+    <p class="jump"><a href="#complete-listing">Jump to the complete listing</a></p>
+    <figure class="shot">
+        <img src="img/26.webp" width="768" height="512" alt="A grid with walls and a dotted yellow path leading a green agent around them to its target.">
+    </figure>
 </header>
 
 <section>
-    <h2>What you'll learn</h2>
+    <h2 id="what-youll-learn">What you'll learn</h2>
     <ul>
         <li>The A* loop: <code>f = g + h</code>, the open set, the closed set, and how the heuristic steers it.</li>
         <li>A compact <strong>binary heap</strong> as the open-set priority queue — no external containers.</li>
@@ -39,7 +59,7 @@
 </section>
 
 <section>
-    <h2>Prerequisites</h2>
+    <h2 id="prerequisites">Prerequisites</h2>
     <p>
         <a href="10-tilemap-rendering.html">Recipe 10 — Tilemap Rendering</a> for
         the grid and tile-to-pixel mapping, and
@@ -49,9 +69,9 @@
 </section>
 
 <section>
-    <h2>Walkthrough</h2>
+    <h2 id="walkthrough">Walkthrough</h2>
 
-    <h3>A* in one sentence</h3>
+    <h3 id="a-in-one-sentence">A* in one sentence</h3>
     <p>
         Dijkstra explores outward in every direction equally; A* biases the search
         toward the goal by adding a <strong>heuristic</strong> estimate of the
@@ -66,7 +86,7 @@
 }
 </code></pre>
 
-    <h3>A binary heap for the open set</h3>
+    <h3 id="a-binary-heap-for-the-open-set">A binary heap for the open set</h3>
     <p>
         The open set must repeatedly yield its minimum-<code>f</code> node, so it's
         a min-heap keyed on <code>f</code>. A flat array with the standard
@@ -96,7 +116,7 @@ struct Heap { std::vector&lt;HeapItem&gt; a;
 };
 </code></pre>
 
-    <h3>The search</h3>
+    <h3 id="the-search">The search</h3>
     <p>
         Each cell stores its best-known <code>g</code> and the neighbour it came
         from. Popping a node, we relax its four orthogonal neighbours: if we can
@@ -134,7 +154,7 @@ struct Heap { std::vector&lt;HeapItem&gt; a;
 </section>
 
 <section>
-    <h2>Complete listing</h2>
+    <h2 id="complete-listing">Complete listing</h2>
     <p>
         A grid of walls with a green agent. <strong>Left-click</strong> a floor
         tile to send it there — A* plans around the walls, the path is drawn in
@@ -282,7 +302,7 @@ SDL_AppResult SDL_AppIterate(void *appstate)
 {
     AppState *st = static_cast&lt;AppState *&gt;(appstate);
     Uint64 now = SDL_GetTicksNS();
-    float dt = (now - st-&gt;last_ns) / 1.0e9f;
+    float dt = SDL_min((now - st-&gt;last_ns) / 1.0e9f, 0.05f);   // clamp: see recipe 04
     st-&gt;last_ns = now;
 
     // Walk toward the next waypoint at a constant speed.
@@ -334,7 +354,7 @@ void SDL_AppQuit(void *appstate, SDL_AppResult)
 </section>
 
 <section>
-    <h2>Try it yourself</h2>
+    <h2 id="try-it-yourself">Try it yourself</h2>
     <ol>
         <li>Weighted terrain: give tiles a movement cost (mud = 3, road = 1) and add it instead of the flat <code>+1</code>. A* now prefers cheap ground.</li>
         <li>Allow diagonal moves (8 neighbours) and switch the heuristic to octile distance — watch paths cut corners.</li>
@@ -343,7 +363,7 @@ void SDL_AppQuit(void *appstate, SDL_AppResult)
     </ol>
 </section>
 
-<nav class="footnav">
+<nav class="footnav" aria-label="Recipes">
     <a href="25-streaming-textures.html">← 25. Streaming Textures &amp; Pixel Effects</a>
     <a href="index.html">Index</a>
     <a href="27-spatial-hashing.html">Next: Spatial Hashing →</a>
@@ -355,8 +375,5 @@ void SDL_AppQuit(void *appstate, SDL_AppResult)
     <a href="../index.html">SDL3 Recipes</a> · <a href="index.html">2D Track</a> · Recipe 26
 </footer>
 
-<script src="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/prism.min.js"></script>
-<script src="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/components/prism-c.min.js"></script>
-<script src="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/components/prism-cpp.min.js"></script>
 </body>
 </html>

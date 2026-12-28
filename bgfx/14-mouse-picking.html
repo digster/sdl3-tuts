@@ -4,18 +4,36 @@
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <title>14 · Mouse Picking — bgfx Track — SDL3 Recipes</title>
+    <meta name="description" content="Click a 3D object. Turn the 2D cursor into a world-space ray, test it against the scene, and light up whatever it hits — the maths behind every editor and strategy game.">
+    <link rel="canonical" href="https://digster.github.io/sdl3-tuts/bgfx/14-mouse-picking.html">
+    <link rel="icon" href="../favicon.svg" type="image/svg+xml">
+    <meta property="og:type" content="article">
+    <meta property="og:site_name" content="SDL3 Recipes">
+    <meta property="og:title" content="14 · Mouse Picking — bgfx Track — SDL3 Recipes">
+    <meta property="og:description" content="Click a 3D object. Turn the 2D cursor into a world-space ray, test it against the scene, and light up whatever it hits — the maths behind every editor and strategy game.">
+    <meta property="og:url" content="https://digster.github.io/sdl3-tuts/bgfx/14-mouse-picking.html">
+    <meta property="og:image" content="https://digster.github.io/sdl3-tuts/bgfx/img/14.webp">
+    <meta name="twitter:card" content="summary_large_image">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/prism/1.30.0/themes/prism-tomorrow.min.css" integrity="sha384-wFjoQjtV1y5jVHbt0p35Ui8aV8GVpEZkyF99OXWqP/eNJDU93D3Ugxkoyh6Y2I4A" crossorigin="anonymous">
     <link rel="stylesheet" href="../style.css">
-    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/themes/prism-tomorrow.min.css">
+    <script defer src="https://cdnjs.cloudflare.com/ajax/libs/prism/1.30.0/prism.min.js" integrity="sha384-xAgN7OCsK5s0d3G18tqRYrxy8hWsPA14E26TMh7Mi9ZM09vaz4EA0DBTl+80F5yC" crossorigin="anonymous"></script>
+    <script defer src="https://cdnjs.cloudflare.com/ajax/libs/prism/1.30.0/components/prism-c.min.js" integrity="sha384-gaD4ncierlmWk42Z3BmTp37/z+Dqt8V4Wf74UjTvFeo+M+SgnEI6Ysd98pWhksQv" crossorigin="anonymous"></script>
+    <script defer src="https://cdnjs.cloudflare.com/ajax/libs/prism/1.30.0/components/prism-cpp.min.js" integrity="sha384-NiOrAquf32LSG3Vuig99LKS03EZPUuM8a51NOp+XXsqx08hUVo3wbNWALY7K/2J8" crossorigin="anonymous"></script>
+    <script defer src="https://cdnjs.cloudflare.com/ajax/libs/prism/1.30.0/components/prism-glsl.min.js" integrity="sha384-pVTxhwiBtNI5Ft7QtXG/tusDcSM4EdV8GKzHytqK5M+rMWbpPRCvDGqjoF70fa21" crossorigin="anonymous"></script>
+    <script defer src="https://cdnjs.cloudflare.com/ajax/libs/prism/1.30.0/components/prism-bash.min.js" integrity="sha384-9WmlN8ABpoFSSHvBGGjhvB3E/D8UkNB9HpLJjBQFC2VSQsM1odiQDv4NbEo+7l15" crossorigin="anonymous"></script>
+    <script defer src="../site.js"></script>
 </head>
 <body>
 
-<nav class="topnav">
+<a class="skip-link" href="#main">Skip to content</a>
+
+<nav class="topnav" aria-label="Breadcrumb">
     <a href="../index.html">SDL3 Recipes</a> ›
     <a href="index.html">bgfx Track</a> ›
     <span>14. Mouse Picking</span>
 </nav>
 
-<main>
+<main id="main">
 
 <header class="recipe-header">
     <span class="badge badge-advanced">Advanced</span>
@@ -25,10 +43,14 @@
         against the scene, and light up whatever it hits — the maths behind
         every editor and strategy game.
     </p>
+    <p class="jump"><a href="#complete-listing">Jump to the complete listing</a></p>
+    <figure class="shot">
+        <img src="img/14.webp" width="960" height="540" alt="A five by five grid of cubes with the one under the mouse cursor highlighted in yellow.">
+    </figure>
 </header>
 
 <section>
-    <h2>What you'll learn</h2>
+    <h2 id="what-youll-learn">What you'll learn</h2>
     <ul>
         <li>Unprojecting a screen pixel into a world-space ray through the inverse view-projection.</li>
         <li>bgfx's matrix convention, and why <code>mtx[12..14]</code> being the translation tells you it's column-major.</li>
@@ -38,7 +60,7 @@
 </section>
 
 <section>
-    <h2>Prerequisites</h2>
+    <h2 id="prerequisites">Prerequisites</h2>
     <p>
         <a href="06-uniforms-and-transforms.html">Recipe 06</a> for
         view/projection and uniforms, and <a href="07-spinning-cube.html">recipe
@@ -48,9 +70,9 @@
 </section>
 
 <section>
-    <h2>Walkthrough</h2>
+    <h2 id="walkthrough">Walkthrough</h2>
 
-    <h3>From pixel to ray</h3>
+    <h3 id="from-pixel-to-ray">From pixel to ray</h3>
     <p>
         The cursor is a point on the screen, but in the world it's a whole
         <em>ray</em> shooting away from the camera. To find it, take two points
@@ -59,9 +81,12 @@
         view-projection matrix. The line between the two world-space points is
         your ray.
     </p>
-<pre><code class="language-cpp">// Pixel → NDC. bgfx NDC has Y up, so flip the cursor's Y.
-float ndcx = 2.0f * mx / width  - 1.0f;
-float ndcy = 1.0f - 2.0f * my / height;
+<pre><code class="language-cpp">// Cursor → NDC. Mouse events are in window units, so divide by the window size,
+// not the backbuffer's pixel size. bgfx NDC has Y up, so flip the cursor's Y.
+int ww = 1, wh = 1;
+SDL_GetWindowSize(window, &amp;ww, &amp;wh);
+float ndcx = 2.0f * mx / ww - 1.0f;
+float ndcy = 1.0f - 2.0f * my / wh;
 // Near Z is -1 on OpenGL-style depth, 0 elsewhere.
 float nearZ = bgfx::getCaps()-&gt;homogeneousDepth ? -1.0f : 0.0f;
 bx::Vec3 o = unproject(invVP, ndcx, ndcy, nearZ);   // ray origin
@@ -69,15 +94,23 @@ bx::Vec3 f = unproject(invVP, ndcx, ndcy, 1.0f);    // far point
 bx::Vec3 dir = bx::normalize(bx::sub(f, o));
 </code></pre>
 
-    <h3>bgfx is column-major</h3>
+    <div class="warn">
+        <strong>Pixels here, points there.</strong> We size the backbuffer in pixels
+        (recipe 01) but SDL reports the mouse in window units. On a Retina display
+        those differ by a factor of two, and mixing them makes every pick land in the
+        wrong place. Keep each quantity in its own unit and convert at the boundary.
+    </div>
+
+    <h3 id="bgfx-matrices-what-goes-first">bgfx matrices: what goes first</h3>
     <p>
         How do you transform a vector by a bgfx matrix in C++? Recall from recipe
         11 that translation lives in <code>mtx[12]</code>, <code>[13]</code>,
-        <code>[14]</code> — that's the fourth <em>column</em>, which means bgfx
-        stores matrices column-major and transforms as
-        <code>M · v</code> (matching the shader's <code>mul(m, v)</code>). So the
-        product component <code>r</code> is
-        <code>Σ m[c*4 + r] · v[c]</code>, and we divide by w at the end:
+        <code>[14]</code> — so component
+        <code>r</code> of the transformed vector is
+        <code>Σ m[c*4 + r] · v[c]</code>, and we divide by w at the end. Composing
+        matrices has its own rule: <code>bx::mtxMul(out, a, b)</code> means
+        "<em>apply <code>a</code>, then <code>b</code></em>". A point goes through the
+        view before the projection, so view comes first:
     </p>
 <pre><code class="language-cpp">static bx::Vec3 unproject(const float *m, float x, float y, float z)
 {
@@ -87,13 +120,13 @@ bx::Vec3 dir = bx::normalize(bx::sub(f, o));
     float ow = m[3]*x + m[7]*y + m[11]*z + m[15];
     return { ox/ow, oy/ow, oz/ow };
 }
-// viewProj = proj * view, so clip = mul(viewProj, world):
+// World → view → projection, in that order:
 float viewProj[16], invVP[16];
-bx::mtxMul(viewProj, proj, view);
+bx::mtxMul(viewProj, view, proj);
 bx::mtxInverse(invVP, viewProj);
 </code></pre>
 
-    <h3>Ray vs box</h3>
+    <h3 id="ray-vs-box">Ray vs box</h3>
     <p>
         Each cube is an axis-aligned box. The <strong>slab test</strong> clips
         the ray against each axis's pair of planes and keeps the overlapping
@@ -126,7 +159,7 @@ bx::mtxInverse(invVP, viewProj);
 </section>
 
 <section>
-    <h2>Complete listing</h2>
+    <h2 id="complete-listing">Complete listing</h2>
     <p>
         A 5×5 grid of cubes. Move the mouse and the cube under the cursor lights
         up — that's the ray from your pixel hitting its box. Needs
@@ -141,13 +174,78 @@ bx::mtxInverse(invVP, viewProj);
 #include &lt;SDL3/SDL.h&gt;
 #include &lt;SDL3/SDL_main.h&gt;
 #include &lt;bgfx/bgfx.h&gt;
-#include &lt;bgfx/platform.h&gt;
 #include &lt;bx/math.h&gt;
 #include &lt;cstdint&gt;
 
-static void *nativeWindowHandle(SDL_Window *);
-static void *nativeDisplayHandle(SDL_Window *);
-static bgfx::ProgramHandle loadProgram(const char *vs, const char *fs);
+// ---- SDL3 &lt;-&gt; bgfx glue: the same in every recipe, explained in recipe 01 ----
+
+// Fill in the SDL window in bgfx's terms: native handles plus the size in pixels.
+// Everything else in sc is left alone.
+static void describeWindow(SDL_Window *window, bgfx::SwapChain &amp;sc)
+{
+    SDL_PropertiesID props = SDL_GetWindowProperties(window);
+#if defined(SDL_PLATFORM_MACOS)
+    sc.nwh = SDL_GetPointerProperty(props, SDL_PROP_WINDOW_COCOA_WINDOW_POINTER, nullptr);
+#elif defined(SDL_PLATFORM_WIN32)
+    sc.nwh = SDL_GetPointerProperty(props, SDL_PROP_WINDOW_WIN32_HWND_POINTER, nullptr);
+#elif defined(SDL_PLATFORM_LINUX)
+    if (SDL_strcmp(SDL_GetCurrentVideoDriver(), "wayland") == 0) {
+        sc.nwh = SDL_GetPointerProperty(props, SDL_PROP_WINDOW_WAYLAND_SURFACE_POINTER, nullptr);
+        sc.ndt = SDL_GetPointerProperty(props, SDL_PROP_WINDOW_WAYLAND_DISPLAY_POINTER, nullptr);
+    } else {                                         // an X11 window is an integer id
+        sc.nwh = (void *)(uintptr_t)SDL_GetNumberProperty(props, SDL_PROP_WINDOW_X11_WINDOW_NUMBER, 0);
+        sc.ndt = SDL_GetPointerProperty(props, SDL_PROP_WINDOW_X11_DISPLAY_POINTER, nullptr);
+    }
+#endif
+    int w = 0, h = 0;
+    SDL_GetWindowSizeInPixels(window, &amp;w, &amp;h);
+    sc.width = (uint32_t)w; sc.height = (uint32_t)h;
+}
+
+static bool initBgfx(SDL_Window *window)
+{
+    bgfx::renderFrame();                             // before init(): stay on this thread
+
+    bgfx::Init init;
+    init.type  = bgfx::RendererType::Count;          // let bgfx pick the backend
+    init.reset = BGFX_RESET_VSYNC;
+    describeWindow(window, init.swapChain);          // keeps Init's defaults, e.g. a depth buffer
+    if (SDL_strcmp(SDL_GetCurrentVideoDriver(), "wayland") == 0)
+        init.platformData.type = bgfx::NativeWindowHandleType::Wayland;
+    return bgfx::init(init);
+}
+
+// ---- shader loading: the same in every recipe, explained in recipe 03 ----
+
+static bgfx::ShaderHandle loadShader(const char *name)
+{
+    const char *api = "spirv";                       // Vulkan
+    switch (bgfx::getRendererType()) {
+        case bgfx::RendererType::Metal:      api = "metal"; break;
+        case bgfx::RendererType::Direct3D11: api = "dxbc";  break;
+        case bgfx::RendererType::Direct3D12: api = "dxil";  break;
+        case bgfx::RendererType::OpenGL:     api = "glsl";  break;
+        default: break;
+    }
+    char path[96];
+    SDL_snprintf(path, sizeof(path), "shaders/bgfx/14/%s/%s.bin", api, name);
+    size_t size = 0;
+    void *data = SDL_LoadFile(path, &amp;size);
+    if (!data) {
+        SDL_Log("missing %s - run: bash shaders/bgfx/build.sh 14", path);
+        return BGFX_INVALID_HANDLE;
+    }
+    const bgfx::Memory *mem = bgfx::copy(data, (uint32_t)size);
+    SDL_free(data);
+    return bgfx::createShader(mem);
+}
+
+static bgfx::ProgramHandle loadProgram(const char *vs, const char *fs)
+{
+    bgfx::ShaderHandle vsh = loadShader(vs), fsh = loadShader(fs);
+    if (!bgfx::isValid(vsh) || !bgfx::isValid(fsh)) return BGFX_INVALID_HANDLE;
+    return bgfx::createProgram(vsh, fsh, true);      // true: the program owns its shaders
+}
 
 struct PosColorVertex { float x, y, z; uint32_t abgr; };
 static PosColorVertex kCube[8] = {
@@ -194,6 +292,7 @@ struct AppState {
     bgfx::ProgramHandle program = BGFX_INVALID_HANDLE;
     bgfx::UniformHandle  u_tint  = BGFX_INVALID_HANDLE;
     float view[16], proj[16];
+    bool ready = false;                              // set once bgfx::init succeeds
 };
 
 static SDL_AppResult fail(const char *what) { SDL_Log("%s: %s", what, SDL_GetError()); return SDL_APP_FAILURE; }
@@ -207,11 +306,13 @@ static bx::Vec3 cube_center(int i) {
 static void repick(AppState *st)
 {
     float viewProj[16], invVP[16];
-    bx::mtxMul(viewProj, st-&gt;proj, st-&gt;view);
+    bx::mtxMul(viewProj, st-&gt;view, st-&gt;proj);      // view first, then projection
     bx::mtxInverse(invVP, viewProj);
 
-    float ndcx = 2.0f * st-&gt;mx / st-&gt;width  - 1.0f;
-    float ndcy = 1.0f - 2.0f * st-&gt;my / st-&gt;height;
+    int ww = 1, wh = 1;
+    SDL_GetWindowSize(st-&gt;window, &amp;ww, &amp;wh);       // mouse events use window units, not pixels
+    float ndcx = 2.0f * st-&gt;mx / ww - 1.0f;
+    float ndcy = 1.0f - 2.0f * st-&gt;my / wh;
     float nearZ = bgfx::getCaps()-&gt;homogeneousDepth ? -1.0f : 0.0f;
     bx::Vec3 o = unproject(invVP, ndcx, ndcy, nearZ);
     bx::Vec3 f = unproject(invVP, ndcx, ndcy, 1.0f);
@@ -237,15 +338,8 @@ SDL_AppResult SDL_AppInit(void **appstate, int, char *[])
     if (!st-&gt;window) return fail("SDL_CreateWindow");
     SDL_GetWindowSizeInPixels(st-&gt;window, &amp;st-&gt;width, &amp;st-&gt;height);
 
-    bgfx::renderFrame();
-    bgfx::Init init;
-    init.type              = bgfx::RendererType::Count;
-    init.platformData.nwh  = nativeWindowHandle(st-&gt;window);
-    init.platformData.ndt  = nativeDisplayHandle(st-&gt;window);
-    init.resolution.width  = (uint32_t)st-&gt;width;
-    init.resolution.height = (uint32_t)st-&gt;height;
-    init.resolution.reset  = BGFX_RESET_VSYNC;
-    if (!bgfx::init(init)) return fail("bgfx::init");
+    if (!initBgfx(st-&gt;window)) return fail("bgfx::init");
+    st-&gt;ready = true;
 
     bgfx::setViewClear(0, BGFX_CLEAR_COLOR | BGFX_CLEAR_DEPTH, 0x121a30ff, 1.0f, 0);
     st-&gt;layout.begin()
@@ -268,7 +362,9 @@ SDL_AppResult SDL_AppEvent(void *appstate, SDL_Event *e)
     if (e-&gt;type == SDL_EVENT_MOUSE_MOTION) { st-&gt;mx = e-&gt;motion.x; st-&gt;my = e-&gt;motion.y; }
     if (e-&gt;type == SDL_EVENT_WINDOW_PIXEL_SIZE_CHANGED) {
         st-&gt;width = e-&gt;window.data1; st-&gt;height = e-&gt;window.data2;
-        bgfx::reset((uint32_t)st-&gt;width, (uint32_t)st-&gt;height, BGFX_RESET_VSYNC);
+        bgfx::SwapChain sc;                          // fields we don't set keep their value
+        describeWindow(st-&gt;window, sc);
+        bgfx::reset(BGFX_RESET_VSYNC, &amp;sc);
     }
     return SDL_APP_CONTINUE;
 }
@@ -310,14 +406,42 @@ void SDL_AppQuit(void *appstate, SDL_AppResult)
     if (bgfx::isValid(st-&gt;ibh))     bgfx::destroy(st-&gt;ibh);
     if (bgfx::isValid(st-&gt;vbh))     bgfx::destroy(st-&gt;vbh);
     if (bgfx::isValid(st-&gt;program)) bgfx::destroy(st-&gt;program);
-    bgfx::shutdown();
+    if (st-&gt;ready) bgfx::shutdown();
     SDL_DestroyWindow(st-&gt;window);
     delete st;
 }
 </code></pre>
-<pre><code># fs_picking.sc — vs_cubes' colour, multiplied by a tint uniform.
-$input v_color0
+</section>
+
+<section>
+    <h2 id="shader-files">Shader files</h2>
+    <p>
+        This recipe's shaders go in <code>shaders/bgfx/14/</code>. Save each block
+        under the name in its header, or unzip
+        <a href="shaders.zip" download>shaders.zip</a> in the project root to get every
+        recipe's at once. Then compile them (<a href="04-shaders-with-shaderc.html">recipe
+        04</a> explains how):
+    </p>
+<pre><code class="language-bash">bash shaders/bgfx/build.sh 14
+</code></pre>
+<pre data-file="shaders/bgfx/14/varying.def.sc"><code class="language-glsl">vec4 v_color0   : COLOR0;
+
+vec3 a_position : POSITION;
+vec4 a_color0   : COLOR0;
+</code></pre>
+
+<pre data-file="shaders/bgfx/14/vs_cubes.sc"><code class="language-glsl">$input  a_position, a_color0
+$output v_color0
 #include "bgfx_shader.sh"
+void main() {
+    gl_Position = mul(u_modelViewProj, vec4(a_position, 1.0));
+    v_color0    = a_color0;
+}
+</code></pre>
+
+<pre data-file="shaders/bgfx/14/fs_picking.sc"><code class="language-glsl">$input v_color0
+#include "bgfx_shader.sh"
+// The cube's colour times a tint; above 1.0 it glows.
 uniform vec4 u_tint;
 void main() {
     gl_FragColor = v_color0 * u_tint;
@@ -326,7 +450,7 @@ void main() {
 </section>
 
 <section>
-    <h2>Try it yourself</h2>
+    <h2 id="try-it-yourself">Try it yourself</h2>
     <ol>
         <li>Pick on click instead of hover: cast the ray only on <code>SDL_EVENT_MOUSE_BUTTON_DOWN</code> and keep the selection until the next click.</li>
         <li>Print the hit distance <code>t</code> and the world hit point <code>o + dir*t</code> — useful for placing things where the user clicked.</li>
@@ -335,7 +459,7 @@ void main() {
     </ol>
 </section>
 
-<nav class="footnav">
+<nav class="footnav" aria-label="Recipes">
     <a href="13-loading-a-mesh.html">← Prev: Loading a Mesh</a>
     <a href="index.html">Index</a>
     <a href="15-post-processing-and-bloom.html">Next: Post-Processing &amp; Bloom →</a>
@@ -347,8 +471,5 @@ void main() {
     <a href="../index.html">SDL3 Recipes</a> · <a href="index.html">bgfx Track</a> · Recipe 14
 </footer>
 
-<script src="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/prism.min.js"></script>
-<script src="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/components/prism-c.min.js"></script>
-<script src="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/components/prism-cpp.min.js"></script>
 </body>
 </html>

@@ -4,18 +4,34 @@
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <title>01 · Hello bgfx — bgfx Track — SDL3 Recipes</title>
+    <meta name="description" content="Open an SDL3 window, hand its native handle to bgfx, and clear the screen every frame — the smallest legal SDL3 + bgfx program, on the same SDL_App* skeleton as the rest of the site.">
+    <link rel="canonical" href="https://digster.github.io/sdl3-tuts/bgfx/01-hello-bgfx.html">
+    <link rel="icon" href="../favicon.svg" type="image/svg+xml">
+    <meta property="og:type" content="article">
+    <meta property="og:site_name" content="SDL3 Recipes">
+    <meta property="og:title" content="01 · Hello bgfx — bgfx Track — SDL3 Recipes">
+    <meta property="og:description" content="Open an SDL3 window, hand its native handle to bgfx, and clear the screen every frame — the smallest legal SDL3 + bgfx program, on the same SDL_App* skeleton as the rest of the site.">
+    <meta property="og:url" content="https://digster.github.io/sdl3-tuts/bgfx/01-hello-bgfx.html">
+    <meta property="og:image" content="https://digster.github.io/sdl3-tuts/bgfx/img/24.webp">
+    <meta name="twitter:card" content="summary_large_image">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/prism/1.30.0/themes/prism-tomorrow.min.css" integrity="sha384-wFjoQjtV1y5jVHbt0p35Ui8aV8GVpEZkyF99OXWqP/eNJDU93D3Ugxkoyh6Y2I4A" crossorigin="anonymous">
     <link rel="stylesheet" href="../style.css">
-    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/themes/prism-tomorrow.min.css">
+    <script defer src="https://cdnjs.cloudflare.com/ajax/libs/prism/1.30.0/prism.min.js" integrity="sha384-xAgN7OCsK5s0d3G18tqRYrxy8hWsPA14E26TMh7Mi9ZM09vaz4EA0DBTl+80F5yC" crossorigin="anonymous"></script>
+    <script defer src="https://cdnjs.cloudflare.com/ajax/libs/prism/1.30.0/components/prism-c.min.js" integrity="sha384-gaD4ncierlmWk42Z3BmTp37/z+Dqt8V4Wf74UjTvFeo+M+SgnEI6Ysd98pWhksQv" crossorigin="anonymous"></script>
+    <script defer src="https://cdnjs.cloudflare.com/ajax/libs/prism/1.30.0/components/prism-cpp.min.js" integrity="sha384-NiOrAquf32LSG3Vuig99LKS03EZPUuM8a51NOp+XXsqx08hUVo3wbNWALY7K/2J8" crossorigin="anonymous"></script>
+    <script defer src="../site.js"></script>
 </head>
 <body>
 
-<nav class="topnav">
+<a class="skip-link" href="#main">Skip to content</a>
+
+<nav class="topnav" aria-label="Breadcrumb">
     <a href="../index.html">SDL3 Recipes</a> ›
     <a href="index.html">bgfx Track</a> ›
     <span>01. Hello bgfx</span>
 </nav>
 
-<main>
+<main id="main">
 
 <header class="recipe-header">
     <span class="badge badge-beginner">Beginner</span>
@@ -25,10 +41,11 @@
         clear the screen every frame — the smallest legal SDL3 + bgfx program,
         on the same <code>SDL_App*</code> skeleton as the rest of the site.
     </p>
+    <p class="jump"><a href="#complete-listing">Jump to the complete listing</a></p>
 </header>
 
 <section>
-    <h2>What you'll learn</h2>
+    <h2 id="what-youll-learn">What you'll learn</h2>
     <ul>
         <li>What bgfx is, and how the division of labour with SDL3 works: SDL3 owns the window, events and timing; bgfx owns the pixels.</li>
         <li>How to pull a <strong>native window handle</strong> out of SDL3 with the window-properties API (<code>SDL_GetWindowProperties</code> + <code>SDL_GetPointerProperty</code>).</li>
@@ -39,7 +56,7 @@
 </section>
 
 <section>
-    <h2>Prerequisites</h2>
+    <h2 id="prerequisites">Prerequisites</h2>
     <p>
         bgfx, <a href="https://github.com/bkaradzic/bx">bx</a> and
         <a href="https://github.com/bkaradzic/bimg">bimg</a> built and linkable
@@ -53,9 +70,9 @@
 </section>
 
 <section>
-    <h2>Walkthrough</h2>
+    <h2 id="walkthrough">Walkthrough</h2>
 
-    <h3>What bgfx is — and what it isn't</h3>
+    <h3 id="what-bgfx-is-and-what-it-isnt">What bgfx is — and what it isn't</h3>
     <p>
         <code>SDL_Renderer</code> (2D track) and <code>SDL_GPU</code> (3D track)
         are <em>part of SDL</em>. bgfx is a separate library: a thin,
@@ -71,42 +88,36 @@
         exactly that to create its swapchain.
     </p>
 
-    <h3>Pulling the native handle out of SDL3</h3>
+    <h3 id="describing-the-window-to-bgfx">Describing the window to bgfx</h3>
     <p>
-        SDL2 exposed this through <code>SDL_SysWMinfo</code>. SDL3 replaced that
-        with a <strong>window-properties</strong> bag: ask the window for its
-        <code>SDL_PropertiesID</code>, then read the platform-specific key.
+        SDL2 exposed native handles through <code>SDL_SysWMinfo</code>. SDL3 replaced
+        that with a <strong>window-properties</strong> bag: ask the window for its
+        <code>SDL_PropertiesID</code>, then read the platform-specific key. On bgfx's
+        side, a <code>bgfx::SwapChain</code> describes the window to draw into:
+        <code>nwh</code> is the native window handle, <code>ndt</code> the display
+        connection that X11 and Wayland also need, plus a size.
     </p>
-<pre><code class="language-cpp">// bgfx needs the OS window object, plus (on X11/Wayland) the display.
-static void *nativeWindowHandle(SDL_Window *window)
+<pre><code class="language-cpp">// Fill in the SDL window in bgfx's terms: native handles plus the size in pixels.
+// Everything else in sc is left alone.
+static void describeWindow(SDL_Window *window, bgfx::SwapChain &amp;sc)
 {
     SDL_PropertiesID props = SDL_GetWindowProperties(window);
 #if defined(SDL_PLATFORM_MACOS)
-    return SDL_GetPointerProperty(props, SDL_PROP_WINDOW_COCOA_WINDOW_POINTER, nullptr);
+    sc.nwh = SDL_GetPointerProperty(props, SDL_PROP_WINDOW_COCOA_WINDOW_POINTER, nullptr);
 #elif defined(SDL_PLATFORM_WIN32)
-    return SDL_GetPointerProperty(props, SDL_PROP_WINDOW_WIN32_HWND_POINTER, nullptr);
+    sc.nwh = SDL_GetPointerProperty(props, SDL_PROP_WINDOW_WIN32_HWND_POINTER, nullptr);
 #elif defined(SDL_PLATFORM_LINUX)
-    if (SDL_strcmp(SDL_GetCurrentVideoDriver(), "wayland") == 0)
-        return SDL_GetPointerProperty(props, SDL_PROP_WINDOW_WAYLAND_SURFACE_POINTER, nullptr);
-    // X11's window id is an integer, not a pointer — read it as a number.
-    return (void *)(uintptr_t)SDL_GetNumberProperty(props, SDL_PROP_WINDOW_X11_WINDOW_NUMBER, 0);
-#else
-    return nullptr;
+    if (SDL_strcmp(SDL_GetCurrentVideoDriver(), "wayland") == 0) {
+        sc.nwh = SDL_GetPointerProperty(props, SDL_PROP_WINDOW_WAYLAND_SURFACE_POINTER, nullptr);
+        sc.ndt = SDL_GetPointerProperty(props, SDL_PROP_WINDOW_WAYLAND_DISPLAY_POINTER, nullptr);
+    } else {                                         // an X11 window is an integer id
+        sc.nwh = (void *)(uintptr_t)SDL_GetNumberProperty(props, SDL_PROP_WINDOW_X11_WINDOW_NUMBER, 0);
+        sc.ndt = SDL_GetPointerProperty(props, SDL_PROP_WINDOW_X11_DISPLAY_POINTER, nullptr);
+    }
 #endif
-}
-
-// On X11/Wayland bgfx also wants the display connection (ndt); elsewhere NULL.
-static void *nativeDisplayHandle(SDL_Window *window)
-{
-#if defined(SDL_PLATFORM_LINUX)
-    SDL_PropertiesID props = SDL_GetWindowProperties(window);
-    if (SDL_strcmp(SDL_GetCurrentVideoDriver(), "wayland") == 0)
-        return SDL_GetPointerProperty(props, SDL_PROP_WINDOW_WAYLAND_DISPLAY_POINTER, nullptr);
-    return SDL_GetPointerProperty(props, SDL_PROP_WINDOW_X11_DISPLAY_POINTER, nullptr);
-#else
-    (void)window;
-    return nullptr;
-#endif
+    int w = 0, h = 0;
+    SDL_GetWindowSizeInPixels(window, &amp;w, &amp;h);
+    sc.width = (uint32_t)w; sc.height = (uint32_t)h;
 }
 </code></pre>
     <p>
@@ -114,8 +125,16 @@ static void *nativeDisplayHandle(SDL_Window *window)
         we read it with <code>SDL_GetNumberProperty</code> and cast through
         <code>uintptr_t</code> into the <code>void *</code> bgfx expects.
     </p>
+    <div class="note">
+        <strong>Pixels, not points.</strong> On a Retina Mac the window is 1280×720
+        <em>points</em> but the drawable is 2560×1440 <em>pixels</em>. bgfx sizes
+        its backbuffer in pixels, so we create the window with
+        <code>SDL_WINDOW_HIGH_PIXEL_DENSITY</code> and read its size with
+        <code>SDL_GetWindowSizeInPixels</code> — never <code>SDL_GetWindowSize</code>.
+        Get this wrong and the scene fills only a quarter of the window.
+    </div>
 
-    <h3>Init: single-threaded mode, then bgfx::init</h3>
+    <h3 id="init-single-threaded-mode-then-bgfx-init">Init: single-threaded mode, then bgfx::init</h3>
     <p>
         By default bgfx spawns its own render thread. That's great for engines
         but awkward for the callback model, where SDL owns the main thread and
@@ -126,28 +145,46 @@ static void *nativeDisplayHandle(SDL_Window *window)
         <code>bgfx::frame()</code> renders inline, no extra thread to reason
         about.
     </p>
-<pre><code class="language-cpp">bgfx::renderFrame();                         // &lt;-- forces single-threaded mode
+<pre><code class="language-cpp">static bool initBgfx(SDL_Window *window)
+{
+    bgfx::renderFrame();                             // before init(): stay on this thread
 
-bgfx::Init init;
-init.type              = bgfx::RendererType::Count;   // auto-pick (Metal on macOS)
-init.platformData.nwh  = nativeWindowHandle(st-&gt;window);
-init.platformData.ndt  = nativeDisplayHandle(st-&gt;window);
-init.resolution.width  = (uint32_t)st-&gt;width;         // in PIXELS, see below
-init.resolution.height = (uint32_t)st-&gt;height;
-init.resolution.reset  = BGFX_RESET_VSYNC;
-bgfx::init(init);
+    bgfx::Init init;
+    init.type  = bgfx::RendererType::Count;          // let bgfx pick the backend
+    init.reset = BGFX_RESET_VSYNC;
+    describeWindow(window, init.swapChain);          // keeps Init's defaults, e.g. a depth buffer
+    if (SDL_strcmp(SDL_GetCurrentVideoDriver(), "wayland") == 0)
+        init.platformData.type = bgfx::NativeWindowHandleType::Wayland;
+    return bgfx::init(init);
+}
 </code></pre>
-
+    <div class="warn">
+        <strong>Fill in the swap chain, don't replace it.</strong> <code>bgfx::Init</code>
+        starts with useful swap-chain defaults, including a depth/stencil buffer. A fresh
+        <code>bgfx::SwapChain</code> has none of them, so writing
+        <code>init.swapChain = something</code> silently loses the depth buffer, and from
+        recipe 08 on, near and far objects overlap at random. That's why
+        <code>describeWindow</code> takes a reference and touches only what it knows.
+    </div>
+    <p>
+        Wayland gets one extra line. A handle is just a pointer, so on Linux bgfx has no
+        way to tell an X11 window from a Wayland surface unless you say which it is.
+    </p>
+    <p>
+        <code>bgfx::shutdown()</code> may only run after a successful init. SDL calls
+        <code>SDL_AppQuit</code> even when <code>SDL_AppInit</code> fails, so the listing
+        records success in <code>st-&gt;ready</code> and checks it before shutting down.
+    </p>
     <div class="note">
-        <strong>Pixels, not points.</strong> On a Retina Mac the window is 1280×720
-        <em>points</em> but the drawable is 2560×1440 <em>pixels</em>. bgfx sizes
-        its backbuffer in pixels, so we create the window with
-        <code>SDL_WINDOW_HIGH_PIXEL_DENSITY</code> and read its size with
-        <code>SDL_GetWindowSizeInPixels</code> — never <code>SDL_GetWindowSize</code>.
-        Get this wrong and the scene renders into the bottom-left quarter.
+        <strong>Which bgfx?</strong> bgfx has no stable releases and does change its API:
+        the <code>SwapChain</code> used here arrived in September 2026. This track is
+        tested against <strong>API version 178</strong>
+        (<a href="index.html#setup">setup instructions</a> pin it). If a listing doesn't
+        compile, compare <code>BGFX_API_VERSION</code> in your
+        <code>bgfx/defines.h</code> first.
     </div>
 
-    <h3>The clear view</h3>
+    <h3 id="the-clear-view">The clear view</h3>
     <p>
         bgfx organises rendering into numbered <strong>views</strong> (more on
         these in <a href="10-views-and-render-to-texture.html">recipe 10</a>).
@@ -158,7 +195,7 @@ bgfx::init(init);
 bgfx::setViewRect(0, 0, 0, (uint16_t)st-&gt;width, (uint16_t)st-&gt;height);
 </code></pre>
 
-    <h3>Per-frame: touch → frame</h3>
+    <h3 id="per-frame-touch-frame">Per-frame: touch → frame</h3>
     <p>
         A view that has no draw calls is skipped — including its clear. So we
         <code>touch()</code> view 0 to mark it for processing, then call
@@ -169,17 +206,17 @@ bgfx::setViewRect(0, 0, 0, (uint16_t)st-&gt;width, (uint16_t)st-&gt;height);
 bgfx::frame();    // submit + render + present
 </code></pre>
     <p>
-        On resize we tell bgfx to rebuild its backbuffer with
-        <code>bgfx::reset()</code> and update the view rect — SDL3 hands us the
-        new <em>pixel</em> size in <code>SDL_EVENT_WINDOW_PIXEL_SIZE_CHANGED</code>.
+        On resize we describe the window again and hand that to
+        <code>bgfx::reset()</code>, which rebuilds the backbuffer, then update the view
+        rect. SDL3 announces this with <code>SDL_EVENT_WINDOW_PIXEL_SIZE_CHANGED</code>.
     </p>
 </section>
 
 <section>
-    <h2>Complete listing</h2>
+    <h2 id="complete-listing">Complete listing</h2>
     <p>
-        Drop this into <code>examples/cpp-bgfx/main.cpp</code> and build with
-        <code>make run-bgfx</code>. You should get a resizable window filled
+        Save this as <code>main.cpp</code> and build it as described in the
+        <a href="index.html#setup">setup instructions</a>. You should get a resizable window filled
         with dark blue — no shaders, no geometry, just proof the SDL3 ↔ bgfx
         bridge is live.
     </p>
@@ -192,42 +229,51 @@ bgfx::frame();    // submit + render + present
 #include &lt;SDL3/SDL_main.h&gt;
 
 #include &lt;bgfx/bgfx.h&gt;
-#include &lt;bgfx/platform.h&gt;   // bgfx::PlatformData, bgfx::renderFrame
 #include &lt;cstdint&gt;
 
-static void *nativeWindowHandle(SDL_Window *window)
+// ---- SDL3 &lt;-&gt; bgfx glue: every later recipe starts with these two functions ----
+
+// Fill in the SDL window in bgfx's terms: native handles plus the size in pixels.
+// Everything else in sc is left alone.
+static void describeWindow(SDL_Window *window, bgfx::SwapChain &amp;sc)
 {
     SDL_PropertiesID props = SDL_GetWindowProperties(window);
 #if defined(SDL_PLATFORM_MACOS)
-    return SDL_GetPointerProperty(props, SDL_PROP_WINDOW_COCOA_WINDOW_POINTER, nullptr);
+    sc.nwh = SDL_GetPointerProperty(props, SDL_PROP_WINDOW_COCOA_WINDOW_POINTER, nullptr);
 #elif defined(SDL_PLATFORM_WIN32)
-    return SDL_GetPointerProperty(props, SDL_PROP_WINDOW_WIN32_HWND_POINTER, nullptr);
+    sc.nwh = SDL_GetPointerProperty(props, SDL_PROP_WINDOW_WIN32_HWND_POINTER, nullptr);
 #elif defined(SDL_PLATFORM_LINUX)
-    if (SDL_strcmp(SDL_GetCurrentVideoDriver(), "wayland") == 0)
-        return SDL_GetPointerProperty(props, SDL_PROP_WINDOW_WAYLAND_SURFACE_POINTER, nullptr);
-    return (void *)(uintptr_t)SDL_GetNumberProperty(props, SDL_PROP_WINDOW_X11_WINDOW_NUMBER, 0);
-#else
-    return nullptr;
+    if (SDL_strcmp(SDL_GetCurrentVideoDriver(), "wayland") == 0) {
+        sc.nwh = SDL_GetPointerProperty(props, SDL_PROP_WINDOW_WAYLAND_SURFACE_POINTER, nullptr);
+        sc.ndt = SDL_GetPointerProperty(props, SDL_PROP_WINDOW_WAYLAND_DISPLAY_POINTER, nullptr);
+    } else {                                         // an X11 window is an integer id
+        sc.nwh = (void *)(uintptr_t)SDL_GetNumberProperty(props, SDL_PROP_WINDOW_X11_WINDOW_NUMBER, 0);
+        sc.ndt = SDL_GetPointerProperty(props, SDL_PROP_WINDOW_X11_DISPLAY_POINTER, nullptr);
+    }
 #endif
+    int w = 0, h = 0;
+    SDL_GetWindowSizeInPixels(window, &amp;w, &amp;h);
+    sc.width = (uint32_t)w; sc.height = (uint32_t)h;
 }
 
-static void *nativeDisplayHandle(SDL_Window *window)
+static bool initBgfx(SDL_Window *window)
 {
-#if defined(SDL_PLATFORM_LINUX)
-    SDL_PropertiesID props = SDL_GetWindowProperties(window);
+    bgfx::renderFrame();                             // before init(): stay on this thread
+
+    bgfx::Init init;
+    init.type  = bgfx::RendererType::Count;          // let bgfx pick the backend
+    init.reset = BGFX_RESET_VSYNC;
+    describeWindow(window, init.swapChain);          // keeps Init's defaults, e.g. a depth buffer
     if (SDL_strcmp(SDL_GetCurrentVideoDriver(), "wayland") == 0)
-        return SDL_GetPointerProperty(props, SDL_PROP_WINDOW_WAYLAND_DISPLAY_POINTER, nullptr);
-    return SDL_GetPointerProperty(props, SDL_PROP_WINDOW_X11_DISPLAY_POINTER, nullptr);
-#else
-    (void)window;
-    return nullptr;
-#endif
+        init.platformData.type = bgfx::NativeWindowHandleType::Wayland;
+    return bgfx::init(init);
 }
 
 struct AppState {
     SDL_Window *window = nullptr;
     int         width  = 1280;
     int         height = 720;
+    bool ready = false;                              // set once bgfx::init succeeds
 };
 
 static SDL_AppResult fail(const char *what) { SDL_Log("%s: %s", what, SDL_GetError()); return SDL_APP_FAILURE; }
@@ -246,16 +292,8 @@ SDL_AppResult SDL_AppInit(void **appstate, int, char *[])
     // bgfx sizes its backbuffer in pixels, which differ from points on Retina.
     SDL_GetWindowSizeInPixels(st-&gt;window, &amp;st-&gt;width, &amp;st-&gt;height);
 
-    bgfx::renderFrame();   // single-threaded mode: must precede init() on this thread
-
-    bgfx::Init init;
-    init.type              = bgfx::RendererType::Count;
-    init.platformData.nwh  = nativeWindowHandle(st-&gt;window);
-    init.platformData.ndt  = nativeDisplayHandle(st-&gt;window);
-    init.resolution.width  = (uint32_t)st-&gt;width;
-    init.resolution.height = (uint32_t)st-&gt;height;
-    init.resolution.reset  = BGFX_RESET_VSYNC;
-    if (!bgfx::init(init)) return fail("bgfx::init");
+    if (!initBgfx(st-&gt;window)) return fail("bgfx::init");
+    st-&gt;ready = true;
 
     bgfx::setViewClear(0, BGFX_CLEAR_COLOR, 0x121a30ff, 1.0f, 0);
     bgfx::setViewRect(0, 0, 0, (uint16_t)st-&gt;width, (uint16_t)st-&gt;height);
@@ -271,7 +309,9 @@ SDL_AppResult SDL_AppEvent(void *appstate, SDL_Event *e)
     if (e-&gt;type == SDL_EVENT_WINDOW_PIXEL_SIZE_CHANGED) {
         st-&gt;width  = e-&gt;window.data1;   // already in pixels
         st-&gt;height = e-&gt;window.data2;
-        bgfx::reset((uint32_t)st-&gt;width, (uint32_t)st-&gt;height, BGFX_RESET_VSYNC);
+        bgfx::SwapChain sc;                          // fields we don't set keep their value
+        describeWindow(st-&gt;window, sc);
+        bgfx::reset(BGFX_RESET_VSYNC, &amp;sc);
         bgfx::setViewRect(0, 0, 0, (uint16_t)st-&gt;width, (uint16_t)st-&gt;height);
     }
     return SDL_APP_CONTINUE;
@@ -289,7 +329,7 @@ void SDL_AppQuit(void *appstate, SDL_AppResult)
 {
     AppState *st = static_cast&lt;AppState *&gt;(appstate);
     if (!st) return;
-    bgfx::shutdown();
+    if (st-&gt;ready) bgfx::shutdown();
     SDL_DestroyWindow(st-&gt;window);
     delete st;
 }
@@ -297,16 +337,16 @@ void SDL_AppQuit(void *appstate, SDL_AppResult)
 </section>
 
 <section>
-    <h2>Try it yourself</h2>
+    <h2 id="try-it-yourself">Try it yourself</h2>
     <ol>
         <li>Change the clear colour. The packed value is <code>0xRRGGBBAA</code>, so <code>0x301a12ff</code> is a warm brown. Note bgfx uses a single packed int, unlike SDL_GPU's four floats.</li>
-        <li>Force a specific backend: set <code>init.type = bgfx::RendererType::Vulkan</code> (or <code>OpenGL</code>). On macOS only <code>Metal</code> / <code>OpenGL</code> are available — a bad choice makes <code>bgfx::init</code> return false, which our <code>fail()</code> reports.</li>
+        <li>Force a specific backend: set <code>init.type = bgfx::RendererType::OpenGL</code> (or <code>Vulkan</code>) in <code>initBgfx</code>, then log <code>bgfx::getRendererName(bgfx::getRendererType())</code> to see what you got.</li>
         <li>Delete the <code>bgfx::touch(0)</code> call. The window stops clearing (you'll see garbage or a frozen frame) — proof that an untouched, undrawn view is skipped entirely.</li>
-        <li>Drop <code>SDL_WINDOW_HIGH_PIXEL_DENSITY</code> and switch to <code>SDL_GetWindowSize</code>. On a Retina display the clear now fills only a quarter of the window.</li>
+        <li>In <code>describeWindow</code>, switch to <code>SDL_GetWindowSize</code>. On a Retina display the picture is now rendered at half resolution and scaled up: look at the edges in recipe 03.</li>
     </ol>
 </section>
 
-<nav class="footnav">
+<nav class="footnav" aria-label="Recipes">
     <a href="index.html">← Track index</a>
     <a href="index.html">Index</a>
     <a href="02-debug-text-and-frame-model.html">Next: Debug Text &amp; the Frame Model →</a>
@@ -318,8 +358,5 @@ void SDL_AppQuit(void *appstate, SDL_AppResult)
     <a href="../index.html">SDL3 Recipes</a> · <a href="index.html">bgfx Track</a> · Recipe 01
 </footer>
 
-<script src="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/prism.min.js"></script>
-<script src="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/components/prism-c.min.js"></script>
-<script src="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/components/prism-cpp.min.js"></script>
 </body>
 </html>

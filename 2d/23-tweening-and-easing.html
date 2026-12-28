@@ -4,18 +4,34 @@
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <title>23 · Tweening &amp; Easing — 2D Track — SDL3 Recipes</title>
+    <meta name="description" content="Replace linear motion with personality: a handful of easing functions and one reusable Tween struct give you snappy UI pops, springy menus and weighty movement — animation that accelerates…">
+    <link rel="canonical" href="https://digster.github.io/sdl3-tuts/2d/23-tweening-and-easing.html">
+    <link rel="icon" href="../favicon.svg" type="image/svg+xml">
+    <meta property="og:type" content="article">
+    <meta property="og:site_name" content="SDL3 Recipes">
+    <meta property="og:title" content="23 · Tweening &amp; Easing — 2D Track — SDL3 Recipes">
+    <meta property="og:description" content="Replace linear motion with personality: a handful of easing functions and one reusable Tween struct give you snappy UI pops, springy menus and weighty movement — animation that accelerates…">
+    <meta property="og:url" content="https://digster.github.io/sdl3-tuts/2d/23-tweening-and-easing.html">
+    <meta property="og:image" content="https://digster.github.io/sdl3-tuts/2d/img/23.webp">
+    <meta name="twitter:card" content="summary_large_image">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/prism/1.30.0/themes/prism-tomorrow.min.css" integrity="sha384-wFjoQjtV1y5jVHbt0p35Ui8aV8GVpEZkyF99OXWqP/eNJDU93D3Ugxkoyh6Y2I4A" crossorigin="anonymous">
     <link rel="stylesheet" href="../style.css">
-    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/themes/prism-tomorrow.min.css">
+    <script defer src="https://cdnjs.cloudflare.com/ajax/libs/prism/1.30.0/prism.min.js" integrity="sha384-xAgN7OCsK5s0d3G18tqRYrxy8hWsPA14E26TMh7Mi9ZM09vaz4EA0DBTl+80F5yC" crossorigin="anonymous"></script>
+    <script defer src="https://cdnjs.cloudflare.com/ajax/libs/prism/1.30.0/components/prism-c.min.js" integrity="sha384-gaD4ncierlmWk42Z3BmTp37/z+Dqt8V4Wf74UjTvFeo+M+SgnEI6Ysd98pWhksQv" crossorigin="anonymous"></script>
+    <script defer src="https://cdnjs.cloudflare.com/ajax/libs/prism/1.30.0/components/prism-cpp.min.js" integrity="sha384-NiOrAquf32LSG3Vuig99LKS03EZPUuM8a51NOp+XXsqx08hUVo3wbNWALY7K/2J8" crossorigin="anonymous"></script>
+    <script defer src="../site.js"></script>
 </head>
 <body>
 
-<nav class="topnav">
+<a class="skip-link" href="#main">Skip to content</a>
+
+<nav class="topnav" aria-label="Breadcrumb">
     <a href="../index.html">SDL3 Recipes</a> ›
     <a href="index.html">2D Track</a> ›
     <span>23. Tweening &amp; Easing</span>
 </nav>
 
-<main>
+<main id="main">
 
 <header class="recipe-header">
     <span class="badge badge-intermediate">Intermediate</span>
@@ -26,10 +42,14 @@
         menus and weighty movement — animation that accelerates, overshoots and
         settles instead of sliding mechanically.
     </p>
+    <p class="jump"><a href="#complete-listing">Jump to the complete listing</a></p>
+    <figure class="shot">
+        <img src="img/23.webp" width="760" height="480" alt="Six dots travelling along six easing curves, each at a different point, above a blue button.">
+    </figure>
 </header>
 
 <section>
-    <h2>What you'll learn</h2>
+    <h2 id="what-youll-learn">What you'll learn</h2>
     <ul>
         <li>What an <strong>easing function</strong> is: a reshaping of normalized time <code>t ∈ [0,1]</code>.</li>
         <li>The classic family — quad in/out, <em>back</em> (overshoot), <em>elastic</em> (spring) and <em>bounce</em>.</li>
@@ -39,7 +59,7 @@
 </section>
 
 <section>
-    <h2>Prerequisites</h2>
+    <h2 id="prerequisites">Prerequisites</h2>
     <p>
         <a href="04-delta-time.html">Recipe 04 — Delta Time</a> for the per-frame
         <code>dt</code> the tween integrates. Everything else here is plain math on
@@ -49,9 +69,9 @@
 </section>
 
 <section>
-    <h2>Walkthrough</h2>
+    <h2 id="walkthrough">Walkthrough</h2>
 
-    <h3>An easing is a curve from t to t</h3>
+    <h3 id="an-easing-is-a-curve-from-t-to-t">An easing is a curve from t to t</h3>
     <p>
         Linear motion divides distance evenly across time. Easing bends that line:
         feed in progress <code>t</code> from 0 to 1 and get back a <em>shaped</em>
@@ -65,7 +85,7 @@ static float ease_out_quad(float t)    { return t * (2.0f - t); }        // slow
 static float ease_in_out_quad(float t) { return t &lt; 0.5f ? 2*t*t : -1 + (4 - 2*t)*t; }
 </code></pre>
 
-    <h3>Overshoot and spring deliberately leave [0,1]</h3>
+    <h3 id="overshoot-and-spring-deliberately-leave-0-1">Overshoot and spring deliberately leave [0,1]</h3>
     <p>
         The expressive curves are the ones that <em>exceed</em> their endpoints
         partway through. <code>back</code> overshoots the target then settles;
@@ -88,7 +108,7 @@ static float ease_out_bounce(float t)
 }
 </code></pre>
 
-    <h3>One Tween struct, any curve</h3>
+    <h3 id="one-tween-struct-any-curve">One Tween struct, any curve</h3>
     <p>
         Because every easing has the same signature, a single struct can drive all
         of them. It banks elapsed time, normalizes to <code>[0,1]</code>, and
@@ -122,7 +142,7 @@ float x = from + (to - from) * tween.p();       // map progress onto anything
 </section>
 
 <section>
-    <h2>Complete listing</h2>
+    <h2 id="complete-listing">Complete listing</h2>
     <p>
         Six tracks each show one easing: a faint curve drawn from the function plus
         a dot driven by a looping <code>Tween</code>, so you can watch the shapes
@@ -143,7 +163,6 @@ typedef float (*EaseFn)(float);
 
 static float ease_linear(float t)      { return t; }
 static float ease_in_quad(float t)     { return t * t; }
-static float ease_out_quad(float t)    { return t * (2.0f - t); }
 static float ease_in_out_quad(float t) { return t &lt; 0.5f ? 2*t*t : -1.0f + (4.0f - 2*t)*t; }
 
 static float ease_out_back(float t)
@@ -231,7 +250,7 @@ SDL_AppResult SDL_AppIterate(void *appstate)
 {
     AppState *st = static_cast&lt;AppState *&gt;(appstate);
     Uint64 now = SDL_GetTicksNS();
-    float dt = (now - st-&gt;last_ns) / 1.0e9f;
+    float dt = SDL_min((now - st-&gt;last_ns) / 1.0e9f, 0.05f);   // clamp: see recipe 04
     st-&gt;last_ns = now;
 
     for (int i = 0; i &lt; NROWS; ++i) st-&gt;rows[i].update(dt);
@@ -283,7 +302,7 @@ void SDL_AppQuit(void *appstate, SDL_AppResult)
 </section>
 
 <section>
-    <h2>Try it yourself</h2>
+    <h2 id="try-it-yourself">Try it yourself</h2>
     <ol>
         <li>Add the <em>in</em> variants by mirroring: <code>ease_in_x(t) = 1 - ease_out_x(1 - t)</code>. One identity gives you the whole back/elastic/bounce family for free.</li>
         <li>Chain tweens: when one finishes, start the next (move, then scale, then fade). A tiny state index over an array of <code>Tween</code>s makes a sequence.</li>
@@ -292,7 +311,7 @@ void SDL_AppQuit(void *appstate, SDL_AppResult)
     </ol>
 </section>
 
-<nav class="footnav">
+<nav class="footnav" aria-label="Recipes">
     <a href="22-camera-and-parallax.html">← 22. Camera &amp; Parallax</a>
     <a href="index.html">Index</a>
     <a href="24-scene-state-stack.html">Next: Scene/State Stack →</a>
@@ -304,8 +323,5 @@ void SDL_AppQuit(void *appstate, SDL_AppResult)
     <a href="../index.html">SDL3 Recipes</a> · <a href="index.html">2D Track</a> · Recipe 23
 </footer>
 
-<script src="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/prism.min.js"></script>
-<script src="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/components/prism-c.min.js"></script>
-<script src="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/components/prism-cpp.min.js"></script>
 </body>
 </html>

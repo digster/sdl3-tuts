@@ -4,18 +4,36 @@
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <title>13 · Shadercross in Practice — 3D Track — SDL3 Recipes</title>
+    <meta name="description" content="Recipe 02 explained why cross-platform shaders are hard. This one solves the problem the way real engines do.">
+    <link rel="canonical" href="https://digster.github.io/sdl3-tuts/3d/13-shadercross-in-practice.html">
+    <link rel="icon" href="../favicon.svg" type="image/svg+xml">
+    <meta property="og:type" content="article">
+    <meta property="og:site_name" content="SDL3 Recipes">
+    <meta property="og:title" content="13 · Shadercross in Practice — 3D Track — SDL3 Recipes">
+    <meta property="og:description" content="Recipe 02 explained why cross-platform shaders are hard. This one solves the problem the way real engines do.">
+    <meta property="og:url" content="https://digster.github.io/sdl3-tuts/3d/13-shadercross-in-practice.html">
+    <meta property="og:image" content="https://digster.github.io/sdl3-tuts/3d/img/13.webp">
+    <meta name="twitter:card" content="summary_large_image">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/prism/1.30.0/themes/prism-tomorrow.min.css" integrity="sha384-wFjoQjtV1y5jVHbt0p35Ui8aV8GVpEZkyF99OXWqP/eNJDU93D3Ugxkoyh6Y2I4A" crossorigin="anonymous">
     <link rel="stylesheet" href="../style.css">
-    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/themes/prism-tomorrow.min.css">
+    <script defer src="https://cdnjs.cloudflare.com/ajax/libs/prism/1.30.0/prism.min.js" integrity="sha384-xAgN7OCsK5s0d3G18tqRYrxy8hWsPA14E26TMh7Mi9ZM09vaz4EA0DBTl+80F5yC" crossorigin="anonymous"></script>
+    <script defer src="https://cdnjs.cloudflare.com/ajax/libs/prism/1.30.0/components/prism-c.min.js" integrity="sha384-gaD4ncierlmWk42Z3BmTp37/z+Dqt8V4Wf74UjTvFeo+M+SgnEI6Ysd98pWhksQv" crossorigin="anonymous"></script>
+    <script defer src="https://cdnjs.cloudflare.com/ajax/libs/prism/1.30.0/components/prism-cpp.min.js" integrity="sha384-NiOrAquf32LSG3Vuig99LKS03EZPUuM8a51NOp+XXsqx08hUVo3wbNWALY7K/2J8" crossorigin="anonymous"></script>
+    <script defer src="https://cdnjs.cloudflare.com/ajax/libs/prism/1.30.0/components/prism-hlsl.min.js" integrity="sha384-QHSFqGNGtrV/qWjzn0LxfVjUJ+0nr9iaVL1SMVyIIA+YUXXtvRrt+sfqQPmJ/ZOS" crossorigin="anonymous"></script>
+    <script defer src="https://cdnjs.cloudflare.com/ajax/libs/prism/1.30.0/components/prism-bash.min.js" integrity="sha384-9WmlN8ABpoFSSHvBGGjhvB3E/D8UkNB9HpLJjBQFC2VSQsM1odiQDv4NbEo+7l15" crossorigin="anonymous"></script>
+    <script defer src="../site.js"></script>
 </head>
 <body>
 
-<nav class="topnav">
+<a class="skip-link" href="#main">Skip to content</a>
+
+<nav class="topnav" aria-label="Breadcrumb">
     <a href="../index.html">SDL3 Recipes</a> ›
     <a href="index.html">3D Track</a> ›
     <span>13. Shadercross in Practice</span>
 </nav>
 
-<main>
+<main id="main">
 
 <header class="recipe-header">
     <span class="badge badge-advanced">Advanced</span>
@@ -26,10 +44,14 @@
         cross-compile to whatever the device's backend natively wants, ship one
         binary that runs on Metal, Vulkan and D3D12.
     </p>
+    <p class="jump"><a href="#complete-listing">Jump to the complete listing</a></p>
+    <figure class="shot">
+        <img src="img/13.webp" width="800" height="600" alt="The red, green and blue triangle again, this time from cross-compiled shaders.">
+    </figure>
 </header>
 
 <section>
-    <h2>What you'll learn</h2>
+    <h2 id="what-youll-learn">What you'll learn</h2>
     <ul>
         <li>The four-function <a href="https://github.com/libsdl-org/SDL_shadercross">SDL_shadercross</a> runtime API: <code>Init</code>, <code>Quit</code>, <code>CompileSPIRVFromHLSL</code>, <code>CompileGraphicsShaderFromSPIRV</code>.</li>
         <li>Why <code>SDL_ShaderCross_CompileGraphicsShaderFromSPIRV</code> is the only call that <em>has</em> to know about the backend — it transparently transpiles SPIR-V to MSL/DXIL when the device asks for it.</li>
@@ -40,7 +62,7 @@
 </section>
 
 <section>
-    <h2>Prerequisites</h2>
+    <h2 id="prerequisites">Prerequisites</h2>
     <p>
         <a href="01-hello-triangle.html">Recipe 01 — Hello Triangle</a> for the
         pipeline mechanics, and <a href="02-cross-platform-shaders.html">Recipe
@@ -48,7 +70,7 @@
         builds on. You'll also need <strong>SDL_shadercross</strong> and
         <strong>glslangValidator</strong> installed. shadercross isn't in
         Homebrew yet; the full macOS build recipe lives in
-        <a href="../../examples/cpp-gpu-shadercross/README.md"><code>examples/cpp-gpu-shadercross/README.md</code></a>.
+        <a href="https://github.com/digster/sdl3-2d/blob/main/examples/cpp-gpu-shadercross/README.md"><code>examples/cpp-gpu-shadercross/README.md</code></a>.
         The short version:
     </p>
 <pre><code class="language-bash">brew install spirv-cross glslang
@@ -69,11 +91,11 @@ sudo cmake --install build</code></pre>
 </section>
 
 <section>
-    <h2>Walkthrough</h2>
+    <h2 id="walkthrough">Walkthrough</h2>
 
-    <h3>The same triangle, a different shader path</h3>
+    <h3 id="the-same-triangle-a-different-shader-path">The same triangle, a different shader path</h3>
     <p>
-        Side by side with <a href="../../examples/cpp-gpu/triangle.cpp">examples/cpp-gpu/triangle.cpp</a>,
+        Side by side with <a href="https://github.com/digster/sdl3-2d/blob/main/examples/cpp-gpu/triangle.cpp">examples/cpp-gpu/triangle.cpp</a>,
         the only difference in this example is <strong>how the shaders enter the
         pipeline</strong>. The window, command buffer, render pass, draw call,
         and even the gradient triangle on screen are identical. Diff the two
@@ -81,7 +103,7 @@ sudo cmake --install build</code></pre>
         creation.
     </p>
 
-    <h3>HLSL, with semantics</h3>
+    <h3 id="hlsl-with-semantics">HLSL, with semantics</h3>
     <p>
         Author both stages in HLSL. The magic that makes the same source work
         on every backend is HLSL's <em>semantics</em>: <code>SV_VertexID</code>
@@ -120,7 +142,7 @@ struct VSOut {
 
 float4 main(VSOut input) : SV_Target { return input.color; }</code></pre>
 
-    <h3>The runtime path: ~10 lines per stage</h3>
+    <h3 id="the-runtime-path-10-lines-per-stage">The runtime path: ~10 lines per stage</h3>
     <p>
         Two shadercross calls per stage. First, HLSL → SPIR-V:
     </p>
@@ -149,7 +171,7 @@ SDL_GPUShader *vs =
     SDL_ShaderCross_CompileGraphicsShaderFromSPIRV(device, &amp;si, &amp;ri, /*props=*/0);
 SDL_free(spirv);   // shader has consumed the bytes now</code></pre>
 
-    <h3>The offline path: same second call, different source for the SPIR-V</h3>
+    <h3 id="the-offline-path-same-second-call-different-source-for-the-spir-v">The offline path: same second call, different source for the SPIR-V</h3>
     <p>
         Real games don't run a shader compiler on the player's machine.
         Instead, they compile SPIR-V at build time, ship the bytecode, and
@@ -182,7 +204,7 @@ void   *spirv = SDL_LoadFile("shaders/build/triangle.vert.spv", &amp;spirv_size)
         same build.
     </p>
 
-    <h3>The diagnostic log: see what the device actually picked</h3>
+    <h3 id="the-diagnostic-log-see-what-the-device-actually-picked">The diagnostic log: see what the device actually picked</h3>
     <p>
         On startup, ask the device which formats it accepted, and log them.
         This is what tells you whether shadercross is going to do a transpile
@@ -213,17 +235,19 @@ if (f &amp; SDL_GPU_SHADERFORMAT_DXBC)     SDL_Log("  - DXBC     (D3D11)");</cod
 </section>
 
 <section>
-    <h2>Complete listing</h2>
+    <h2 id="complete-listing">Complete listing</h2>
     <p>
-        The full file from the repo, around 340 lines. Drop into
-        <a href="../../examples/cpp-gpu-shadercross/triangle_shadercross.cpp"><code>examples/cpp-gpu-shadercross/triangle_shadercross.cpp</code></a>
-        and build with <code>make run-shadercross</code> (after installing
-        shadercross per the prerequisites above).
+        A compact version of the template's example. Drop it into
+        <a href="https://github.com/digster/sdl3-2d/blob/main/examples/cpp-gpu-shadercross/triangle_shadercross.cpp"><code>examples/cpp-gpu-shadercross/triangle_shadercross.cpp</code></a>
+        and build with <code>make run-shadercross</code>, after installing shadercross
+        per the prerequisites above. Run <code>make shaders</code> once first: it compiles
+        the SPIR-V that the default mode loads.
     </p>
 <pre><code class="language-cpp">/*
  * triangle_shadercross.cpp — SDL3 GPU + SDL_shadercross cross-platform shaders.
- * See the file's header comment for the full design notes. Abridged below to
- * just the moving parts.
+ *   --mode spirv     load precompiled SPIR-V (default; needs `make shaders`)
+ *   --mode runtime   compile the HLSL below on launch (needs a shadercross with DXC)
+ *   --frames N       quit after N frames
  */
 #define SDL_MAIN_USE_CALLBACKS 1
 #include &lt;SDL3/SDL.h&gt;
@@ -256,7 +280,7 @@ struct AppState {
     SDL_GPUGraphicsPipeline *pipeline = nullptr;
     long       max_frames = -1;
     long       frame      = 0;
-    ShaderMode mode       = ShaderMode::RUNTIME;
+    ShaderMode mode       = ShaderMode::SPIRV;
 };
 
 static SDL_AppResult fail(const char *what) {
@@ -328,8 +352,9 @@ SDL_AppResult SDL_AppInit(void **appstate, int argc, char *argv[]) {
     if (!st-&gt;device) return fail("SDL_CreateGPUDevice");
     log_device_shader_formats(SDL_GetGPUShaderFormats(st-&gt;device));
 
-    st-&gt;window = SDL_CreateWindow("SDL3 GPU + shadercross", 800, 600, SDL_WINDOW_RESIZABLE);
-    SDL_ClaimWindowForGPUDevice(st-&gt;device, st-&gt;window);
+    st-&gt;window = SDL_CreateWindow("SDL3 GPU + shadercross", 800, 600,
+                                  SDL_WINDOW_RESIZABLE | SDL_WINDOW_HIGH_PIXEL_DENSITY);
+    if (!st-&gt;window || !SDL_ClaimWindowForGPUDevice(st-&gt;device, st-&gt;window)) return fail("window");
 
     SDL_GPUShader *vs = load_stage(st-&gt;device, st-&gt;mode, kVertexShaderHLSL,
                                    "triangle.vert.spv",
@@ -337,7 +362,7 @@ SDL_AppResult SDL_AppInit(void **appstate, int argc, char *argv[]) {
     SDL_GPUShader *fs = load_stage(st-&gt;device, st-&gt;mode, kFragmentShaderHLSL,
                                    "triangle.frag.spv",
                                    SDL_SHADERCROSS_SHADERSTAGE_FRAGMENT);
-    if (!vs || !fs) return SDL_APP_FAILURE;
+    if (!vs || !fs) return fail("shader");
 
     SDL_GPUColorTargetDescription ct{};
     ct.format = SDL_GetGPUSwapchainTextureFormat(st-&gt;device, st-&gt;window);
@@ -354,13 +379,56 @@ SDL_AppResult SDL_AppInit(void **appstate, int argc, char *argv[]) {
     return SDL_APP_CONTINUE;
 }
 
-/* SDL_AppEvent / SDL_AppIterate are identical to recipe 01 — see that recipe
- * for the per-frame loop with the NULL-swapchain handling. SDL_AppQuit adds
- * one line: SDL_ShaderCross_Quit() to balance the Init above. */</code></pre>
+SDL_AppResult SDL_AppEvent(void *, SDL_Event *e) {
+    if (e-&gt;type == SDL_EVENT_QUIT) return SDL_APP_SUCCESS;
+    if (e-&gt;type == SDL_EVENT_KEY_DOWN &amp;&amp; e-&gt;key.scancode == SDL_SCANCODE_ESCAPE) return SDL_APP_SUCCESS;
+    return SDL_APP_CONTINUE;
+}
+
+/* Identical to recipe 01's frame, plus the --frames counter. */
+SDL_AppResult SDL_AppIterate(void *appstate) {
+    AppState *st = static_cast&lt;AppState *&gt;(appstate);
+
+    SDL_GPUCommandBuffer *cmd = SDL_AcquireGPUCommandBuffer(st-&gt;device);
+    if (!cmd) return fail("SDL_AcquireGPUCommandBuffer");
+    SDL_GPUTexture *swap = nullptr;
+    if (!SDL_WaitAndAcquireGPUSwapchainTexture(cmd, st-&gt;window, &amp;swap, nullptr, nullptr))
+        return fail("SDL_WaitAndAcquireGPUSwapchainTexture");
+
+    if (swap) {                                        // NULL while minimized: skip drawing
+        SDL_GPUColorTargetInfo cti{};
+        cti.texture     = swap;
+        cti.clear_color = SDL_FColor{ 0.07f, 0.07f, 0.10f, 1.0f };
+        cti.load_op     = SDL_GPU_LOADOP_CLEAR;
+        cti.store_op    = SDL_GPU_STOREOP_STORE;
+        SDL_GPURenderPass *pass = SDL_BeginGPURenderPass(cmd, &amp;cti, 1, nullptr);
+        SDL_BindGPUGraphicsPipeline(pass, st-&gt;pipeline);
+        SDL_DrawGPUPrimitives(pass, 3, 1, 0, 0);
+        SDL_EndGPURenderPass(pass);
+    }
+    SDL_SubmitGPUCommandBuffer(cmd);
+
+    ++st-&gt;frame;
+    return (st-&gt;max_frames &gt;= 0 &amp;&amp; st-&gt;frame &gt;= st-&gt;max_frames) ? SDL_APP_SUCCESS : SDL_APP_CONTINUE;
+}
+
+void SDL_AppQuit(void *appstate, SDL_AppResult) {
+    AppState *st = static_cast&lt;AppState *&gt;(appstate);
+    if (!st) return;
+    if (st-&gt;device) {
+        SDL_ReleaseGPUGraphicsPipeline(st-&gt;device, st-&gt;pipeline);
+        if (st-&gt;window) SDL_ReleaseWindowFromGPUDevice(st-&gt;device, st-&gt;window);
+        SDL_DestroyGPUDevice(st-&gt;device);
+    }
+    SDL_DestroyWindow(st-&gt;window);
+    SDL_ShaderCross_Quit();                            // balances SDL_ShaderCross_Init
+    delete st;
+}
+</code></pre>
 </section>
 
 <section>
-    <h2>Try it yourself</h2>
+    <h2 id="try-it-yourself">Try it yourself</h2>
     <ol>
         <li>Run the example in the default (spirv) mode and read the startup log:
             <pre><code class="language-bash">make shaders &amp;&amp; make run-shadercross</code></pre>
@@ -379,7 +447,7 @@ SDL_AppResult SDL_AppInit(void **appstate, int argc, char *argv[]) {
             files appear in <code>shaders/build/</code>. Open the <code>.msl</code>
             files in an editor — that's the actual Metal shader your GPU will
             run. Compare it line by line with the embedded MSL in
-            <a href="../../examples/cpp-gpu/triangle.cpp"><code>examples/cpp-gpu/triangle.cpp</code></a>.</li>
+            <a href="https://github.com/digster/sdl3-2d/blob/main/examples/cpp-gpu/triangle.cpp"><code>examples/cpp-gpu/triangle.cpp</code></a>.</li>
         <li>Also with DXC, exercise the runtime path:
             <code>./build/demo_gpu_shadercross --mode runtime</code>. The startup
             log will read "<code>shader mode: runtime …</code>" and the embedded
@@ -394,7 +462,7 @@ SDL_AppResult SDL_AppInit(void **appstate, int argc, char *argv[]) {
     </ol>
 </section>
 
-<nav class="footnav">
+<nav class="footnav" aria-label="Recipes">
     <a href="12-render-to-texture.html">← 12. Render-to-Texture</a>
     <a href="index.html">Index</a>
     <a href="14-skybox-and-cubemaps.html">Next: Skybox &amp; Cubemaps →</a>
@@ -406,10 +474,5 @@ SDL_AppResult SDL_AppInit(void **appstate, int argc, char *argv[]) {
     <a href="../index.html">SDL3 Recipes</a> · <a href="index.html">3D Track</a> · Recipe 13
 </footer>
 
-<script src="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/prism.min.js"></script>
-<script src="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/components/prism-c.min.js"></script>
-<script src="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/components/prism-cpp.min.js"></script>
-<script src="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/components/prism-hlsl.min.js"></script>
-<script src="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/components/prism-bash.min.js"></script>
 </body>
 </html>

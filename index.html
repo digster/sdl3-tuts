@@ -3,79 +3,93 @@
 <head>
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
-    <title>SDL3 Recipes — 2D, 3D & bgfx Game Tutorials in C++</title>
+    <title>SDL3 Recipes — 2D, 3D &amp; bgfx Game Tutorials in C++</title>
     <meta name="description" content="A progressive, callback-style C++ curriculum for SDL3: 28 recipes for 2D games (SDL_Renderer), 31 for 3D graphics (SDL_GPU) with cross-platform shaders via SDL_shadercross, and 28 for the bgfx renderer (Metal/Vulkan/D3D behind one API). Beginner to advanced.">
+    <link rel="canonical" href="https://digster.github.io/sdl3-tuts/">
+    <link rel="icon" href="favicon.svg" type="image/svg+xml">
+    <meta property="og:type" content="website">
+    <meta property="og:site_name" content="SDL3 Recipes">
+    <meta property="og:title" content="SDL3 Recipes — 2D, 3D &amp; bgfx Game Tutorials in C++">
+    <meta property="og:description" content="A progressive, callback-style C++ curriculum for SDL3: 28 recipes for 2D games (SDL_Renderer), 31 for 3D graphics (SDL_GPU) with cross-platform shaders via SDL_shadercross, and 28 for the bgfx renderer (Metal/Vulkan/D3D behind one API). Beginner to advanced.">
+    <meta property="og:url" content="https://digster.github.io/sdl3-tuts/">
+    <meta property="og:image" content="https://digster.github.io/sdl3-tuts/3d/img/25.webp">
+    <meta name="twitter:card" content="summary_large_image">
     <link rel="stylesheet" href="style.css">
+    <script defer src="site.js"></script>
 </head>
 <body>
 
-<nav class="topnav">
+<a class="skip-link" href="#main">Skip to content</a>
+
+<nav class="topnav" aria-label="Breadcrumb">
     <span>SDL3 Recipes</span>
 </nav>
 
-<main>
+<main id="main">
 
 <header class="hero">
     <h1>SDL3 Recipes</h1>
     <p class="lede">
-        A progressive, callback-style C++ curriculum for SDL3 — twenty-eight recipes
-        for 2D games, thirty-one for 3D graphics (cross-platform shaders, skyboxes,
-        shadows, GPU compute, many lights, a deferred renderer, SSAO, GPU particles,
-        procedural terrain, cascaded shadows and reflective water), and twenty-eight
-        for driving the <a href="https://github.com/bkaradzic/bgfx">bgfx</a> renderer
-        (through HDR, occlusion queries and GPU-driven rendering), ordered
-        beginner to advanced. Every snippet uses the same
-        <code>SDL_AppInit</code> / <code>SDL_AppEvent</code> /
-        <code>SDL_AppIterate</code> / <code>SDL_AppQuit</code> skeleton, so you
-        learn one loop model and reuse it everywhere.
+        A hands-on C++ curriculum for SDL3: 87 recipes in three tracks, ordered
+        beginner to advanced. Each one explains a single idea and ends with a complete
+        program you can paste in and run, on macOS, Linux or Windows. They all share the
+        same <code>SDL_AppInit</code> / <code>SDL_AppEvent</code> /
+        <code>SDL_AppIterate</code> / <code>SDL_AppQuit</code> skeleton, so you learn one
+        loop model and reuse it everywhere.
     </p>
 </header>
 
 <section>
-    <h2>Pick a track</h2>
+    <h2 id="pick-a-track">Pick a track</h2>
     <div class="track-cards">
 
         <a class="card" href="2d/index.html">
-            <div class="meta">28 recipes · SDL_Renderer</div>
-            <h2>2D Track</h2>
-            <p>
-                Open a window, draw shapes, load textures, animate sprites, detect
-                collisions, play audio, render text — and finish with a working
-                Pong clone. Uses SDL3's high-level 2D renderer.
-            </p>
-            <span class="cta">Start with Recipe 01 →</span>
+            <img src="2d/img/22.webp" alt="A small ship flying past layered blue mountains under a starry sky." width="800" height="450">
+            <div class="card-body">
+                <div class="meta">28 recipes · SDL_Renderer</div>
+                <h2 id="2d-track">2D Track</h2>
+                <p>
+                    From an empty window to sprites, audio, tile maps and lighting, then
+                    pathfinding, a scene stack and two complete mini games. The
+                    gentlest place to start.
+                </p>
+                <span class="cta">Start the 2D Track →</span>
+            </div>
         </a>
 
         <a class="card" href="3d/index.html">
-            <div class="meta">31 recipes · SDL_GPU + SDL_shadercross</div>
-            <h2>3D Track</h2>
-            <p>
-                Drop one tier below SDL_Renderer to SDL_GPU — Metal / Vulkan /
-                D3D12 under one API. From the "hello triangle" to a textured, lit
-                cube with an FPS camera, offscreen render targets, and finally
-                cross-platform shaders authored once in HLSL.
-            </p>
-            <span class="cta">Start with Recipe 01 →</span>
+            <img src="3d/img/28.webp" alt="Rolling green hills with sandy lake shores, fading into fog." width="900" height="640">
+            <div class="card-body">
+                <div class="meta">31 recipes · SDL_GPU</div>
+                <h2 id="3d-track">3D Track</h2>
+                <p>
+                    One tier lower: Metal, Vulkan and D3D12 behind one API. From the
+                    first triangle to a lit, textured world with deferred shading,
+                    terrain, cascaded shadows and water.
+                </p>
+                <span class="cta">Start the 3D Track →</span>
+            </div>
         </a>
 
         <a class="card" href="bgfx/index.html">
-            <div class="meta">28 recipes · bgfx + shaderc</div>
-            <h2>bgfx Track</h2>
-            <p>
-                Step outside SDL for the rendering: wire SDL3's native window
-                handle into bgfx, a graphics-API-agnostic renderer (Metal /
-                Vulkan / D3D / OpenGL under one API). From clearing the screen to
-                a lit, textured, instanced scene — with shaders authored once and
-                compiled to every backend via shaderc.
-            </p>
-            <span class="cta">Start with Recipe 01 →</span>
+            <img src="bgfx/img/24.webp" alt="A ring of cubes lit by overlapping pools of coloured light." width="960" height="540">
+            <div class="card-body">
+                <div class="meta">28 recipes · bgfx + shaderc</div>
+                <h2 id="bgfx-track">bgfx Track</h2>
+                <p>
+                    SDL3 for the window and input, bgfx for the pixels. Shaders written
+                    once for every backend, up to physically based rendering,
+                    deferred lighting and GPU-driven drawing.
+                </p>
+                <span class="cta">Start the bgfx Track →</span>
+            </div>
         </a>
 
     </div>
 </section>
 
 <section>
-    <h2>Why callback-style C++?</h2>
+    <h2 id="why-callback-style-c">Why callback-style C++?</h2>
     <p>
         SDL3 introduced an alternative to the classic <code>while (running)</code>
         game loop: define four functions — <code>SDL_AppInit</code>,
@@ -89,28 +103,27 @@
         The recipes below use this style consistently. Per-app state lives in a
         single heap <code>AppState</code> struct whose pointer SDL threads back
         into every callback — no globals, no static state. If you'd rather see a
-        traditional hand-written loop for comparison, the repo's
-        <a href="../examples/c/traditional.c">examples/c/traditional.c</a> shows it
+        traditional hand-written loop for comparison, the template's
+        <a href="https://github.com/digster/sdl3-2d/blob/main/examples/c/traditional.c">examples/c/traditional.c</a> shows it
         in plain C.
     </p>
 
     <div class="note">
-        <strong>New here?</strong> Start with the
-        <a href="../README.md">README</a> for installation
-        (<code>brew install sdl3</code> on macOS) and how to build the existing
-        examples with <code>make run-cpp</code> or <code>make run-gpu</code>.
-        Recipe 01 of each track gives you a minimal working file you can drop
-        straight into one of those folders.
+        <strong>New here?</strong> The 2D and 3D recipes drop into
+        <a href="https://github.com/digster/sdl3-2d">sdl3-2d</a>, a small starter template with the build already
+        set up. The setup steps are on each track's page:
+        <a href="2d/index.html#setup">2D</a>, <a href="3d/index.html#setup">3D</a>,
+        <a href="bgfx/index.html#setup">bgfx</a>.
     </div>
 </section>
 
 <section>
-    <h2>How each recipe is laid out</h2>
+    <h2 id="how-each-recipe-is-laid-out">How each recipe is laid out</h2>
     <ul>
         <li><strong>What you'll learn</strong> — the concepts the recipe introduces.</li>
         <li><strong>Prerequisites</strong> — earlier recipes you should be comfortable with.</li>
         <li><strong>Walkthrough</strong> — narrative tutorial, code in small pieces, with the <em>why</em> spelled out.</li>
-        <li><strong>Complete listing</strong> — the full file, ready to paste into <code>examples/cpp/</code> or <code>examples/cpp-gpu/</code> and run.</li>
+        <li><strong>Complete listing</strong> — the full file, ready to paste in and run. They are compiled and run automatically on every change to this site.</li>
         <li><strong>Try it yourself</strong> — small experiments to lock in the concept before moving on.</li>
     </ul>
     <p>
@@ -121,8 +134,8 @@
 </section>
 
 <section>
-    <h2>The track at a glance</h2>
-    <h3>2D — <code>SDL_Renderer</code></h3>
+    <h2 id="the-track-at-a-glance">The track at a glance</h2>
+    <h3 id="2d-sdl-renderer">2D — <code>SDL_Renderer</code></h3>
     <p>
         Hello Window · Drawing Primitives · Handling Input · Delta Time &amp;
         Movement · Loading Textures · Sprite Animation · Collision Detection ·
@@ -134,7 +147,7 @@
         Tweening &amp; Easing · Scene/State Stack · Streaming Textures &amp; Pixel
         Effects · A* Pathfinding · Spatial Hashing · Mini Game: Asteroids.
     </p>
-    <h3>3D — <code>SDL_GPU</code></h3>
+    <h3 id="3d-sdl-gpu">3D — <code>SDL_GPU</code></h3>
     <p>
         Hello Triangle · Cross-Platform Shaders · Vertex Buffers · Index Buffers
         &amp; Quads · Uniforms &amp; the MVP Matrix · The 3D Cube · Depth
@@ -147,7 +160,7 @@
         Occlusion · GPU Particles · Procedural Terrain &amp; Fog · Frustum Culling ·
         Cascaded Shadow Maps · Water &amp; Planar Reflections.
     </p>
-    <h3>bgfx — <code>bgfx</code> + <code>shaderc</code></h3>
+    <h3 id="bgfx-bgfx-shaderc">bgfx — <code>bgfx</code> + <code>shaderc</code></h3>
     <p>
         Hello bgfx · Debug Text &amp; the Frame Model · Hello Triangle · Shaders
         with shaderc · Vertex &amp; Index Buffers · Uniforms &amp; Transforms ·
@@ -165,7 +178,7 @@
 </main>
 
 <footer class="site-footer">
-    Part of the <a href="../README.md">sdl3-2d</a> starter template. MIT licensed.
+    Companion to the <a href="https://github.com/digster/sdl3-2d">sdl3-2d</a> starter template. MIT licensed.
 </footer>
 
 </body>

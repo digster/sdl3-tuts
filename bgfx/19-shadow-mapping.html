@@ -4,18 +4,36 @@
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <title>19 · Shadow Mapping — bgfx Track — SDL3 Recipes</title>
+    <meta name="description" content="Real cast shadows in bgfx. Render the scene&#x27;s depth from the light into a framebuffer, then in the main pass re-project each fragment into light space and let a hardware compare-sampler answer.">
+    <link rel="canonical" href="https://digster.github.io/sdl3-tuts/bgfx/19-shadow-mapping.html">
+    <link rel="icon" href="../favicon.svg" type="image/svg+xml">
+    <meta property="og:type" content="article">
+    <meta property="og:site_name" content="SDL3 Recipes">
+    <meta property="og:title" content="19 · Shadow Mapping — bgfx Track — SDL3 Recipes">
+    <meta property="og:description" content="Real cast shadows in bgfx. Render the scene&#x27;s depth from the light into a framebuffer, then in the main pass re-project each fragment into light space and let a hardware compare-sampler answer.">
+    <meta property="og:url" content="https://digster.github.io/sdl3-tuts/bgfx/19-shadow-mapping.html">
+    <meta property="og:image" content="https://digster.github.io/sdl3-tuts/bgfx/img/19.webp">
+    <meta name="twitter:card" content="summary_large_image">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/prism/1.30.0/themes/prism-tomorrow.min.css" integrity="sha384-wFjoQjtV1y5jVHbt0p35Ui8aV8GVpEZkyF99OXWqP/eNJDU93D3Ugxkoyh6Y2I4A" crossorigin="anonymous">
     <link rel="stylesheet" href="../style.css">
-    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/themes/prism-tomorrow.min.css">
+    <script defer src="https://cdnjs.cloudflare.com/ajax/libs/prism/1.30.0/prism.min.js" integrity="sha384-xAgN7OCsK5s0d3G18tqRYrxy8hWsPA14E26TMh7Mi9ZM09vaz4EA0DBTl+80F5yC" crossorigin="anonymous"></script>
+    <script defer src="https://cdnjs.cloudflare.com/ajax/libs/prism/1.30.0/components/prism-c.min.js" integrity="sha384-gaD4ncierlmWk42Z3BmTp37/z+Dqt8V4Wf74UjTvFeo+M+SgnEI6Ysd98pWhksQv" crossorigin="anonymous"></script>
+    <script defer src="https://cdnjs.cloudflare.com/ajax/libs/prism/1.30.0/components/prism-cpp.min.js" integrity="sha384-NiOrAquf32LSG3Vuig99LKS03EZPUuM8a51NOp+XXsqx08hUVo3wbNWALY7K/2J8" crossorigin="anonymous"></script>
+    <script defer src="https://cdnjs.cloudflare.com/ajax/libs/prism/1.30.0/components/prism-glsl.min.js" integrity="sha384-pVTxhwiBtNI5Ft7QtXG/tusDcSM4EdV8GKzHytqK5M+rMWbpPRCvDGqjoF70fa21" crossorigin="anonymous"></script>
+    <script defer src="https://cdnjs.cloudflare.com/ajax/libs/prism/1.30.0/components/prism-bash.min.js" integrity="sha384-9WmlN8ABpoFSSHvBGGjhvB3E/D8UkNB9HpLJjBQFC2VSQsM1odiQDv4NbEo+7l15" crossorigin="anonymous"></script>
+    <script defer src="../site.js"></script>
 </head>
 <body>
 
-<nav class="topnav">
+<a class="skip-link" href="#main">Skip to content</a>
+
+<nav class="topnav" aria-label="Breadcrumb">
     <a href="../index.html">SDL3 Recipes</a> ›
     <a href="index.html">bgfx Track</a> ›
     <span>19. Shadow Mapping</span>
 </nav>
 
-<main>
+<main id="main">
 
 <header class="recipe-header">
     <span class="badge badge-advanced">Advanced</span>
@@ -25,21 +43,25 @@
         framebuffer, then in the main pass re-project each fragment into light
         space and let a hardware compare-sampler answer: is it occluded?
     </p>
+    <p class="jump"><a href="#complete-listing">Jump to the complete listing</a></p>
+    <figure class="shot">
+        <img src="img/19.webp" width="960" height="540" alt="A brown cube hovering over a grey floor with its shadow beneath it.">
+    </figure>
 </header>
 
 <section>
-    <h2>What you'll learn</h2>
+    <h2 id="what-youll-learn">What you'll learn</h2>
     <ul>
         <li>The two-view shadow algorithm: a depth-only pass from the light, then a lit pass that samples it.</li>
         <li>A depth texture flagged <code>BGFX_TEXTURE_RT | BGFX_SAMPLER_COMPARE_LEQUAL</code> and wrapped in a <code>FrameBuffer</code>.</li>
         <li>Aiming view 0 at that framebuffer with <code>setViewFrameBuffer</code> and a depth-only program.</li>
         <li>The crop/bias matrix that maps light-clip space into <code>[0,1]</code> texcoords — accounting for <code>homogeneousDepth</code> and <code>originBottomLeft</code>.</li>
-        <li>The hardware compare sampler: <code>SAMPLER2DSHADOW</code> + <code>shadow2DProj</code>, gated on <code>BGFX_CAPS_TEXTURE_COMPARE_LEQUAL</code>.</li>
+        <li>The hardware compare sampler: <code>SAMPLER2DSHADOW</code> + <code>shadow2DProj</code>.</li>
     </ul>
 </section>
 
 <section>
-    <h2>Prerequisites</h2>
+    <h2 id="prerequisites">Prerequisites</h2>
     <p>
         Views and framebuffers from <a href="10-views-and-render-to-texture.html">recipe
         10</a>, and the lit scene of the <a href="12-capstone-scene.html">capstone
@@ -51,9 +73,9 @@
 </section>
 
 <section>
-    <h2>Walkthrough</h2>
+    <h2 id="walkthrough">Walkthrough</h2>
 
-    <h3>The core idea</h3>
+    <h3 id="the-core-idea">The core idea</h3>
     <p>
         A shadow map is a depth buffer rendered <em>from the light's point of
         view</em>. It records, for each direction the light looks, the distance to
@@ -64,7 +86,7 @@
         shadow.
     </p>
 
-    <h3>A sampleable depth texture as a framebuffer</h3>
+    <h3 id="a-sampleable-depth-texture-as-a-framebuffer">A sampleable depth texture as a framebuffer</h3>
     <p>
         The shadow map is a depth texture we both render into and sample later, so
         it carries <code>BGFX_TEXTURE_RT</code> (render target) <em>and</em>
@@ -78,22 +100,19 @@ static bgfx::FrameBufferHandle createShadowFB() {
     bgfx::TextureHandle depth = bgfx::createTexture2D(
         kShadowSize, kShadowSize, false, 1,
         bgfx::TextureFormat::D16,
-        BGFX_TEXTURE_RT | BGFX_SAMPLER_COMPARE_LEQUAL);
+        BGFX_TEXTURE_RT | BGFX_SAMPLER_COMPARE_LEQUAL
+            | BGFX_SAMPLER_U_CLAMP | BGFX_SAMPLER_V_CLAMP);   // no shadows wrapping past the edge
     // Single depth attachment; destroyTextures = true so the FB owns it.
     return bgfx::createFrameBuffer(1, &amp;depth, true);
 }
 </code></pre>
-    <div class="warn">
-        <strong>Gate on the capability.</strong> Hardware comparison sampling is a
-        cap, not a guarantee — check
-        <code>bgfx::getCaps()-&gt;supported &amp; BGFX_CAPS_TEXTURE_COMPARE_LEQUAL</code>
-        at init. Where it's missing you'd fall back to a normal depth texture and
-        do the compare yourself in the shader (sample the raw depth, compare to
-        <code>z</code> by hand). The listing logs a warning and continues; the
-        compare path is by far the common case on desktop.
+    <div class="note">
+        <strong>No capability check needed.</strong> Older bgfx versions exposed
+        comparison sampling as an optional cap. Every backend bgfx supports today has
+        it, so the flag is gone and you can rely on the feature.
     </div>
 
-    <h3>The crop/bias matrix</h3>
+    <h3 id="the-crop-bias-matrix">The crop/bias matrix</h3>
     <p>
         The depth pass gives us a light view-projection. But sampling a texture
         needs <code>[0,1]</code> texcoords, while clip space is
@@ -126,7 +145,7 @@ static void mtxShadowCrop(float *out, const float *lightViewProj) {
         <code>/w</code> divide for us.
     </p>
 
-    <h3>The compare sampler in the shader</h3>
+    <h3 id="the-compare-sampler-in-the-shader">The compare sampler in the shader</h3>
     <p>
         A shadow sampler isn't read like a colour texture. <code>SAMPLER2DSHADOW</code>
         declares it, and <code>shadow2DProj</code> performs the
@@ -134,28 +153,27 @@ static void mtxShadowCrop(float *out, const float *lightViewProj) {
         in <code>[0,1]</code> (0 = fully occluded, 1 = fully lit) — already
         filtered, so you get free 2×2 PCF on most GPUs.
     </p>
-<pre><code># varying.def.sc (shadow mapping)
-vec3 v_normal   : NORMAL;
+<pre data-file="shaders/bgfx/19/varying.def.sc"><code class="language-glsl">vec3 v_normal   : NORMAL;
 vec4 v_shadow   : TEXCOORD0;     // world pos in light-texcoord space
 
 vec3 a_position : POSITION;
 vec3 a_normal   : NORMAL;
 </code></pre>
-<pre><code># vs_shadow.sc — depth-only pass from the light. No outputs but position.
-$input a_position
+<pre data-file="shaders/bgfx/19/vs_shadow.sc"><code class="language-glsl">$input a_position
 #include "bgfx_shader.sh"
+// Depth-only pass from the light: no outputs but position.
 void main() {
     gl_Position = mul(u_modelViewProj, vec4(a_position, 1.0));
 }
 </code></pre>
-<pre><code># fs_shadow.sc — depth is written automatically; nothing to output.
-#include "bgfx_shader.sh"
+<pre data-file="shaders/bgfx/19/fs_shadow.sc"><code class="language-glsl">#include "bgfx_shader.sh"
+// Depth is written automatically; nothing else to do.
 void main() { gl_FragColor = vec4_splat(1.0); }
 </code></pre>
-<pre><code># vs_mesh.sc — main pass: emit light-space position alongside the usual MVP.
-$input  a_position, a_normal
+<pre data-file="shaders/bgfx/19/vs_mesh.sc"><code class="language-glsl">$input  a_position, a_normal
 $output v_normal, v_shadow
 #include "bgfx_shader.sh"
+// Main pass: emit the light-space position alongside the usual MVP.
 uniform mat4 u_lightMtx;           // crop * lightViewProj, from C++
 void main() {
     vec4 world  = mul(u_model[0], vec4(a_position, 1.0));
@@ -164,8 +182,7 @@ void main() {
     v_shadow    = mul(u_lightMtx, world);   // -&gt; light texcoord space
 }
 </code></pre>
-<pre><code># fs_mesh.sc — lit + shadowed.
-$input v_normal, v_shadow
+<pre data-file="shaders/bgfx/19/fs_mesh.sc"><code class="language-glsl">$input v_normal, v_shadow
 #include "bgfx_shader.sh"
 SAMPLER2DSHADOW(s_shadowMap, 0);
 uniform vec4 u_lightDir;           // .xyz = direction to the light
@@ -194,38 +211,116 @@ void main() {
 </section>
 
 <section>
-    <h2>Complete listing</h2>
+    <h2 id="complete-listing">Complete listing</h2>
     <p>
         A spinning cube hovering over a ground plane, lit by a light that orbits
-        overhead — watch the cube's shadow sweep across the floor. The
-        native-handle / <code>loadProgram</code> helpers and the 24-vertex lit
-        cube (<code>kCube</code> / <code>kCubeIdx</code>, positions + normals) are
-        from recipes 03 and 12 (elided).
+        overhead — watch the cube's shadow sweep across the floor.
     </p>
 <pre><code class="language-cpp">/*
  * bgfx/19-shadow-mapping.cpp — depth pass from the light (view 0),
  * then a shadowed lit pass (view 1).
- * Native-handle + loadProgram helpers identical to recipe 03 (elided).
  * Shaders: vs_shadow/fs_shadow, vs_mesh/fs_mesh.
  */
 #define SDL_MAIN_USE_CALLBACKS 1
 #include &lt;SDL3/SDL.h&gt;
 #include &lt;SDL3/SDL_main.h&gt;
 #include &lt;bgfx/bgfx.h&gt;
-#include &lt;bgfx/platform.h&gt;
 #include &lt;bx/math.h&gt;
 #include &lt;cstdint&gt;
 
-static void *nativeWindowHandle(SDL_Window *);
-static void *nativeDisplayHandle(SDL_Window *);
-static bgfx::ProgramHandle loadProgram(const char *vs, const char *fs);
+// ---- SDL3 &lt;-&gt; bgfx glue: the same in every recipe, explained in recipe 01 ----
+
+// Fill in the SDL window in bgfx's terms: native handles plus the size in pixels.
+// Everything else in sc is left alone.
+static void describeWindow(SDL_Window *window, bgfx::SwapChain &amp;sc)
+{
+    SDL_PropertiesID props = SDL_GetWindowProperties(window);
+#if defined(SDL_PLATFORM_MACOS)
+    sc.nwh = SDL_GetPointerProperty(props, SDL_PROP_WINDOW_COCOA_WINDOW_POINTER, nullptr);
+#elif defined(SDL_PLATFORM_WIN32)
+    sc.nwh = SDL_GetPointerProperty(props, SDL_PROP_WINDOW_WIN32_HWND_POINTER, nullptr);
+#elif defined(SDL_PLATFORM_LINUX)
+    if (SDL_strcmp(SDL_GetCurrentVideoDriver(), "wayland") == 0) {
+        sc.nwh = SDL_GetPointerProperty(props, SDL_PROP_WINDOW_WAYLAND_SURFACE_POINTER, nullptr);
+        sc.ndt = SDL_GetPointerProperty(props, SDL_PROP_WINDOW_WAYLAND_DISPLAY_POINTER, nullptr);
+    } else {                                         // an X11 window is an integer id
+        sc.nwh = (void *)(uintptr_t)SDL_GetNumberProperty(props, SDL_PROP_WINDOW_X11_WINDOW_NUMBER, 0);
+        sc.ndt = SDL_GetPointerProperty(props, SDL_PROP_WINDOW_X11_DISPLAY_POINTER, nullptr);
+    }
+#endif
+    int w = 0, h = 0;
+    SDL_GetWindowSizeInPixels(window, &amp;w, &amp;h);
+    sc.width = (uint32_t)w; sc.height = (uint32_t)h;
+}
+
+static bool initBgfx(SDL_Window *window)
+{
+    bgfx::renderFrame();                             // before init(): stay on this thread
+
+    bgfx::Init init;
+    init.type  = bgfx::RendererType::Count;          // let bgfx pick the backend
+    init.reset = BGFX_RESET_VSYNC;
+    describeWindow(window, init.swapChain);          // keeps Init's defaults, e.g. a depth buffer
+    if (SDL_strcmp(SDL_GetCurrentVideoDriver(), "wayland") == 0)
+        init.platformData.type = bgfx::NativeWindowHandleType::Wayland;
+    return bgfx::init(init);
+}
+
+// ---- shader loading: the same in every recipe, explained in recipe 03 ----
+
+static bgfx::ShaderHandle loadShader(const char *name)
+{
+    const char *api = "spirv";                       // Vulkan
+    switch (bgfx::getRendererType()) {
+        case bgfx::RendererType::Metal:      api = "metal"; break;
+        case bgfx::RendererType::Direct3D11: api = "dxbc";  break;
+        case bgfx::RendererType::Direct3D12: api = "dxil";  break;
+        case bgfx::RendererType::OpenGL:     api = "glsl";  break;
+        default: break;
+    }
+    char path[96];
+    SDL_snprintf(path, sizeof(path), "shaders/bgfx/19/%s/%s.bin", api, name);
+    size_t size = 0;
+    void *data = SDL_LoadFile(path, &amp;size);
+    if (!data) {
+        SDL_Log("missing %s - run: bash shaders/bgfx/build.sh 19", path);
+        return BGFX_INVALID_HANDLE;
+    }
+    const bgfx::Memory *mem = bgfx::copy(data, (uint32_t)size);
+    SDL_free(data);
+    return bgfx::createShader(mem);
+}
+
+static bgfx::ProgramHandle loadProgram(const char *vs, const char *fs)
+{
+    bgfx::ShaderHandle vsh = loadShader(vs), fsh = loadShader(fs);
+    if (!bgfx::isValid(vsh) || !bgfx::isValid(fsh)) return BGFX_INVALID_HANDLE;
+    return bgfx::createProgram(vsh, fsh, true);      // true: the program owns its shaders
+}
 
 static const uint16_t kShadowSize = 1024;
 
-// Position + normal. 24-vertex cube (recipe 12) and a ground quad.
+// Position + normal. A 24-vertex cube and a ground quad.
 struct PNVertex { float px,py,pz; float nx,ny,nz; };
-extern const PNVertex kCube[24];          // recipe 12, normals only
-extern const uint16_t kCubeIdx[36];
+static const PNVertex kCube[24] = {
+    // +Z
+    {-1,-1, 1,  0, 0, 1}, { 1,-1, 1,  0, 0, 1}, { 1, 1, 1,  0, 0, 1}, {-1, 1, 1,  0, 0, 1},
+    // -Z
+    { 1,-1,-1,  0, 0,-1}, {-1,-1,-1,  0, 0,-1}, {-1, 1,-1,  0, 0,-1}, { 1, 1,-1,  0, 0,-1},
+    // +X
+    { 1,-1, 1,  1, 0, 0}, { 1,-1,-1,  1, 0, 0}, { 1, 1,-1,  1, 0, 0}, { 1, 1, 1,  1, 0, 0},
+    // -X
+    {-1,-1,-1, -1, 0, 0}, {-1,-1, 1, -1, 0, 0}, {-1, 1, 1, -1, 0, 0}, {-1, 1,-1, -1, 0, 0},
+    // +Y
+    {-1, 1, 1,  0, 1, 0}, { 1, 1, 1,  0, 1, 0}, { 1, 1,-1,  0, 1, 0}, {-1, 1,-1,  0, 1, 0},
+    // -Y
+    {-1,-1,-1,  0,-1, 0}, { 1,-1,-1,  0,-1, 0}, { 1,-1, 1,  0,-1, 0}, {-1,-1, 1,  0,-1, 0},
+};
+// Counter-clockwise on screen from outside: the faces BGFX_STATE_DEFAULT keeps (recipe 08).
+static const uint16_t kCubeIdx[36] = {
+    0,2,1, 0,3,2, 4,6,5, 4,7,6, 8,10,9, 8,11,10,
+    12,14,13, 12,15,14, 16,18,17, 16,19,18, 20,22,21, 20,23,22,
+};
 
 static const PNVertex kGround[4] = {
     {-8,-2,-8, 0,1,0}, { 8,-2,-8, 0,1,0}, { 8,-2, 8, 0,1,0}, {-8,-2, 8, 0,1,0},
@@ -235,7 +330,8 @@ static const uint16_t kGroundIdx[6] = { 0, 1, 2,  0, 2, 3 };
 static bgfx::FrameBufferHandle createShadowFB() {
     bgfx::TextureHandle depth = bgfx::createTexture2D(
         kShadowSize, kShadowSize, false, 1, bgfx::TextureFormat::D16,
-        BGFX_TEXTURE_RT | BGFX_SAMPLER_COMPARE_LEQUAL);
+        BGFX_TEXTURE_RT | BGFX_SAMPLER_COMPARE_LEQUAL
+            | BGFX_SAMPLER_U_CLAMP | BGFX_SAMPLER_V_CLAMP);   // no shadows wrapping past the edge
     return bgfx::createFrameBuffer(1, &amp;depth, true);
 }
 
@@ -266,6 +362,7 @@ struct AppState {
     bgfx::UniformHandle      u_lightDir  = BGFX_INVALID_HANDLE;
     bgfx::UniformHandle      u_color     = BGFX_INVALID_HANDLE;
     Uint64                   startNs = 0;
+    bool ready = false;                              // set once bgfx::init succeeds
 };
 
 static SDL_AppResult fail(const char *what) { SDL_Log("%s: %s", what, SDL_GetError()); return SDL_APP_FAILURE; }
@@ -281,18 +378,8 @@ SDL_AppResult SDL_AppInit(void **appstate, int, char *[])
     if (!st-&gt;window) return fail("SDL_CreateWindow");
     SDL_GetWindowSizeInPixels(st-&gt;window, &amp;st-&gt;width, &amp;st-&gt;height);
 
-    bgfx::renderFrame();
-    bgfx::Init init;
-    init.type              = bgfx::RendererType::Count;
-    init.platformData.nwh  = nativeWindowHandle(st-&gt;window);
-    init.platformData.ndt  = nativeDisplayHandle(st-&gt;window);
-    init.resolution.width  = (uint32_t)st-&gt;width;
-    init.resolution.height = (uint32_t)st-&gt;height;
-    init.resolution.reset  = BGFX_RESET_VSYNC;
-    if (!bgfx::init(init)) return fail("bgfx::init");
-
-    if (!(bgfx::getCaps()-&gt;supported &amp; BGFX_CAPS_TEXTURE_COMPARE_LEQUAL))
-        SDL_Log("warning: hardware shadow compare unsupported; would need a manual-compare fallback");
+    if (!initBgfx(st-&gt;window)) return fail("bgfx::init");
+    st-&gt;ready = true;
 
     st-&gt;layout.begin()
         .add(bgfx::Attrib::Position, 3, bgfx::AttribType::Float)
@@ -321,7 +408,9 @@ SDL_AppResult SDL_AppEvent(void *appstate, SDL_Event *e)
     if (e-&gt;type == SDL_EVENT_KEY_DOWN &amp;&amp; e-&gt;key.scancode == SDL_SCANCODE_ESCAPE) return SDL_APP_SUCCESS;
     if (e-&gt;type == SDL_EVENT_WINDOW_PIXEL_SIZE_CHANGED) {
         st-&gt;width = e-&gt;window.data1; st-&gt;height = e-&gt;window.data2;
-        bgfx::reset((uint32_t)st-&gt;width, (uint32_t)st-&gt;height, BGFX_RESET_VSYNC);
+        bgfx::SwapChain sc;                          // fields we don't set keep their value
+        describeWindow(st-&gt;window, sc);
+        bgfx::reset(BGFX_RESET_VSYNC, &amp;sc);
     }
     return SDL_APP_CONTINUE;
 }
@@ -417,7 +506,7 @@ void SDL_AppQuit(void *appstate, SDL_AppResult)
     if (bgfx::isValid(st-&gt;cubeVbh))     bgfx::destroy(st-&gt;cubeVbh);
     if (bgfx::isValid(st-&gt;meshProg))    bgfx::destroy(st-&gt;meshProg);
     if (bgfx::isValid(st-&gt;shadowProg))  bgfx::destroy(st-&gt;shadowProg);
-    bgfx::shutdown();
+    if (st-&gt;ready) bgfx::shutdown();
     SDL_DestroyWindow(st-&gt;window);
     delete st;
 }
@@ -434,7 +523,20 @@ void SDL_AppQuit(void *appstate, SDL_AppResult)
 </section>
 
 <section>
-    <h2>Try it yourself</h2>
+    <h2 id="shader-files">Shader files</h2>
+    <p>
+        This recipe's shaders go in <code>shaders/bgfx/19/</code>. Save each shader
+        shown above under the name in its header, or unzip
+        <a href="shaders.zip" download>shaders.zip</a> in the project root to get every
+        recipe's at once. Then compile them (<a href="04-shaders-with-shaderc.html">recipe
+        04</a> explains how):
+    </p>
+<pre><code class="language-bash">bash shaders/bgfx/build.sh 19
+</code></pre>
+</section>
+
+<section>
+    <h2 id="try-it-yourself">Try it yourself</h2>
     <ol>
         <li>Widen the PCF: sample <code>shadow2DProj</code> at a 3×3 grid of half-texel offsets (<code>1.0 / kShadowSize</code>) and average the results for softer shadow edges than the sampler's built-in 2×2.</li>
         <li>Tune the depth bias from <code>0.0025</code> down until acne reappears, then up until the shadow lifts off the cube's feet — the working range sits between the two.</li>
@@ -443,7 +545,7 @@ void SDL_AppQuit(void *appstate, SDL_AppResult)
     </ol>
 </section>
 
-<nav class="footnav">
+<nav class="footnav" aria-label="Recipes">
     <a href="18-normal-mapping.html">← Prev: Normal Mapping</a>
     <a href="index.html">Index</a>
     <a href="20-transient-and-dynamic-buffers.html">Next: Transient &amp; Dynamic Buffers →</a>
@@ -455,8 +557,5 @@ void SDL_AppQuit(void *appstate, SDL_AppResult)
     <a href="../index.html">SDL3 Recipes</a> · <a href="index.html">bgfx Track</a> · Recipe 19
 </footer>
 
-<script src="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/prism.min.js"></script>
-<script src="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/components/prism-c.min.js"></script>
-<script src="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/components/prism-cpp.min.js"></script>
 </body>
 </html>

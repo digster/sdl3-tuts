@@ -4,18 +4,34 @@
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <title>18 · Instanced Rendering — 3D Track — SDL3 Recipes</title>
+    <meta name="description" content="Draw a whole field of cubes — hundreds or thousands — in a single draw call. Per-instance data lives in its own vertex buffer that the GPU advances once per object instead of once per vertex.">
+    <link rel="canonical" href="https://digster.github.io/sdl3-tuts/3d/18-instanced-rendering.html">
+    <link rel="icon" href="../favicon.svg" type="image/svg+xml">
+    <meta property="og:type" content="article">
+    <meta property="og:site_name" content="SDL3 Recipes">
+    <meta property="og:title" content="18 · Instanced Rendering — 3D Track — SDL3 Recipes">
+    <meta property="og:description" content="Draw a whole field of cubes — hundreds or thousands — in a single draw call. Per-instance data lives in its own vertex buffer that the GPU advances once per object instead of once per vertex.">
+    <meta property="og:url" content="https://digster.github.io/sdl3-tuts/3d/18-instanced-rendering.html">
+    <meta property="og:image" content="https://digster.github.io/sdl3-tuts/3d/img/18.webp">
+    <meta name="twitter:card" content="summary_large_image">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/prism/1.30.0/themes/prism-tomorrow.min.css" integrity="sha384-wFjoQjtV1y5jVHbt0p35Ui8aV8GVpEZkyF99OXWqP/eNJDU93D3Ugxkoyh6Y2I4A" crossorigin="anonymous">
     <link rel="stylesheet" href="../style.css">
-    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/themes/prism-tomorrow.min.css">
+    <script defer src="https://cdnjs.cloudflare.com/ajax/libs/prism/1.30.0/prism.min.js" integrity="sha384-xAgN7OCsK5s0d3G18tqRYrxy8hWsPA14E26TMh7Mi9ZM09vaz4EA0DBTl+80F5yC" crossorigin="anonymous"></script>
+    <script defer src="https://cdnjs.cloudflare.com/ajax/libs/prism/1.30.0/components/prism-c.min.js" integrity="sha384-gaD4ncierlmWk42Z3BmTp37/z+Dqt8V4Wf74UjTvFeo+M+SgnEI6Ysd98pWhksQv" crossorigin="anonymous"></script>
+    <script defer src="https://cdnjs.cloudflare.com/ajax/libs/prism/1.30.0/components/prism-cpp.min.js" integrity="sha384-NiOrAquf32LSG3Vuig99LKS03EZPUuM8a51NOp+XXsqx08hUVo3wbNWALY7K/2J8" crossorigin="anonymous"></script>
+    <script defer src="../site.js"></script>
 </head>
 <body>
 
-<nav class="topnav">
+<a class="skip-link" href="#main">Skip to content</a>
+
+<nav class="topnav" aria-label="Breadcrumb">
     <a href="../index.html">SDL3 Recipes</a> ›
     <a href="index.html">3D Track</a> ›
     <span>18. Instanced Rendering</span>
 </nav>
 
-<main>
+<main id="main">
 
 <header class="recipe-header">
     <span class="badge badge-advanced">Advanced</span>
@@ -25,10 +41,14 @@
         draw call. Per-instance data lives in its own vertex buffer that the
         GPU advances once per object instead of once per vertex.
     </p>
+    <p class="jump"><a href="#complete-listing">Jump to the complete listing</a></p>
+    <figure class="shot">
+        <img src="img/18.webp" width="800" height="600" alt="A large grid of small cubes shaded through every hue of the rainbow.">
+    </figure>
 </header>
 
 <section>
-    <h2>What you'll learn</h2>
+    <h2 id="what-youll-learn">What you'll learn</h2>
     <ul>
         <li>Why one instanced draw beats thousands of draw calls and uniform pushes.</li>
         <li>A second vertex buffer bound at <strong>slot 1</strong> with <code>SDL_GPU_VERTEXINPUTRATE_INSTANCE</code>.</li>
@@ -38,7 +58,7 @@
 </section>
 
 <section>
-    <h2>Prerequisites</h2>
+    <h2 id="prerequisites">Prerequisites</h2>
     <p>
         <a href="06-the-3d-cube.html">Recipe 06 — The 3D Cube</a> for the
         geometry, <a href="07-depth-testing.html">recipe 07</a> for depth, and
@@ -49,9 +69,9 @@
 </section>
 
 <section>
-    <h2>Walkthrough</h2>
+    <h2 id="walkthrough">Walkthrough</h2>
 
-    <h3>The problem with one-draw-per-object</h3>
+    <h3 id="the-problem-with-one-draw-per-object">The problem with one-draw-per-object</h3>
     <p>
         In <a href="10-multiple-objects.html">recipe 10</a> a grid of cubes was
         drawn by looping on the CPU: push a fresh model matrix, issue a draw,
@@ -63,7 +83,7 @@
         a single draw call stamps out every copy.
     </p>
 
-    <h3>Two buffers, two input rates</h3>
+    <h3 id="two-buffers-two-input-rates">Two buffers, two input rates</h3>
     <p>
         The cube vertices live in slot 0 exactly as before, advanced once per
         vertex (<code>SDL_GPU_VERTEXINPUTRATE_VERTEX</code>). The new idea is a
@@ -86,7 +106,7 @@ vbufs[1].slot=1; vbufs[1].pitch=sizeof(Instance); vbufs[1].input_rate=SDL_GPU_VE
         rates.
     </p>
 
-    <h3>Attribute locations across slots</h3>
+    <h3 id="attribute-locations-across-slots">Attribute locations across slots</h3>
     <p>
         Attribute <em>locations</em> are global to the pipeline, but each
         attribute names which <code>buffer_slot</code> it reads from. Position is
@@ -107,7 +127,7 @@ vis.vertex_buffer_descriptions=vbufs; vis.num_vertex_buffers=2;
 vis.vertex_attributes=attrs;          vis.num_vertex_attributes=3;
 </code></pre>
 
-    <h3>Generating the instance array</h3>
+    <h3 id="generating-the-instance-array">Generating the instance array</h3>
     <p>
         Build the per-instance data once on the CPU and upload it like any other
         vertex buffer. Here a 12×12 grid laid out on the XZ plane, each cube
@@ -130,7 +150,7 @@ for (int z = 0; z &lt; GRID; ++z)
     }
 </code></pre>
 
-    <h3>The vertex shader sees both streams</h3>
+    <h3 id="the-vertex-shader-sees-both-streams">The vertex shader sees both streams</h3>
     <p>
         Per-vertex <code>pos</code> arrives at <code>attribute(0)</code>; the
         per-instance <code>ioffset</code> and <code>icolor</code> arrive at
@@ -163,7 +183,7 @@ fragment float4 fs(VSOut in [[stage_in]]) { return in.color; }
 )msl";
 </code></pre>
 
-    <h3>One draw, every cube</h3>
+    <h3 id="one-draw-every-cube">One draw, every cube</h3>
     <p>
         Bind both vertex buffers (slot 0 = cube, slot 1 = instances), bind the
         index buffer, push the one <code>viewProj</code> uniform, and issue a
@@ -192,7 +212,7 @@ SDL_DrawGPUIndexedPrimitives(pass, /*num_indices=*/36, /*num_instances=*/NUM_INS
 </section>
 
 <section>
-    <h2>Complete listing</h2>
+    <h2 id="complete-listing">Complete listing</h2>
     <p>
         A 12×12 field of 144 hued cubes drawn in one call, gently rotating as a
         whole. Push <code>GRID</code> up and watch the draw count stay at one.
@@ -271,12 +291,36 @@ struct AppState {
 };
 
 static SDL_AppResult fail(const char *w){ SDL_Log("%s: %s", w, SDL_GetError()); return SDL_APP_FAILURE; }
-static SDL_GPUShader *make_shader(SDL_GPUDevice *d, const char *src, SDL_GPUShaderStage s, const char *e,
-                                  Uint32 ubo, Uint32 samplers){
-    SDL_GPUShaderCreateInfo i{}; i.code=(const Uint8*)src; i.code_size=std::strlen(src);
-    i.entrypoint=e; i.format=SDL_GPU_SHADERFORMAT_MSL; i.stage=s;
-    i.num_uniform_buffers=ubo; i.num_samplers=samplers;
-    return SDL_CreateGPUShader(d, &amp;i);
+// SPIR-V twin of a shader, for every backend except Metal. The files come from
+// this site's shaders.zip, unzipped in the project root (recipe 02 explains).
+static void *load_spirv(const char *entry, size_t *size)
+{
+    char path[64];
+    SDL_snprintf(path, sizeof(path), "shaders/3d/18/%s.spv", entry);
+    void *data = SDL_LoadFile(path, size);
+    if (!data) SDL_Log("missing %s - unzip shaders.zip in the project root", path);
+    return data;
+}
+
+// Metal compiles the MSL string at runtime; other backends take the SPIR-V twin.
+static SDL_GPUShader *make_shader(SDL_GPUDevice *dev, const char *msl, SDL_GPUShaderStage stage,
+                                  const char *entry, Uint32 ubo = 0, Uint32 samplers = 0)
+{
+    SDL_GPUShaderCreateInfo i{};
+    i.stage = stage; i.num_uniform_buffers = ubo; i.num_samplers = samplers;
+    void *spv = nullptr;
+    if (SDL_GetGPUShaderFormats(dev) &amp; SDL_GPU_SHADERFORMAT_MSL) {
+        i.format = SDL_GPU_SHADERFORMAT_MSL;   i.entrypoint = entry;
+        i.code = (const Uint8 *)msl;           i.code_size = SDL_strlen(msl);
+    } else {
+        spv = load_spirv(entry, &amp;i.code_size);
+        if (!spv) return nullptr;
+        i.format = SDL_GPU_SHADERFORMAT_SPIRV; i.entrypoint = "main";
+        i.code = (const Uint8 *)spv;
+    }
+    SDL_GPUShader *shader = SDL_CreateGPUShader(dev, &amp;i);
+    SDL_free(spv);
+    return shader;
 }
 static bool upload_buffer(SDL_GPUDevice *dev, SDL_GPUBuffer *dst, const void *src, Uint32 size){
     SDL_GPUTransferBufferCreateInfo tbi{}; tbi.usage=SDL_GPU_TRANSFERBUFFERUSAGE_UPLOAD; tbi.size=size;
@@ -302,9 +346,10 @@ SDL_AppResult SDL_AppInit(void **appstate, int, char *[])
     SDL_SetAppMetadata("Instanced Rendering", "1.0", "com.example.sdl3.instancing");
     if (!SDL_Init(SDL_INIT_VIDEO)) return fail("init");
     AppState *st = new AppState(); *appstate = st;
-    st-&gt;device = SDL_CreateGPUDevice(SDL_GPU_SHADERFORMAT_MSL, true, nullptr);
-    st-&gt;window = SDL_CreateWindow("Instanced Rendering", 800, 600, SDL_WINDOW_RESIZABLE);
-    SDL_ClaimWindowForGPUDevice(st-&gt;device, st-&gt;window);
+    st-&gt;device = SDL_CreateGPUDevice(SDL_GPU_SHADERFORMAT_MSL | SDL_GPU_SHADERFORMAT_SPIRV, true, nullptr);
+    if (!st-&gt;device) return fail("CreateGPUDevice");
+    st-&gt;window = SDL_CreateWindow("Instanced Rendering", 800, 600, SDL_WINDOW_RESIZABLE | SDL_WINDOW_HIGH_PIXEL_DENSITY);
+    if (!st-&gt;window || !SDL_ClaimWindowForGPUDevice(st-&gt;device, st-&gt;window)) return fail("window");
 
     // --- cube geometry (slot 0) + indices ---
     SDL_GPUBufferCreateInfo vbi{}; vbi.usage=SDL_GPU_BUFFERUSAGE_VERTEX; vbi.size=sizeof(kCube);
@@ -335,6 +380,7 @@ SDL_AppResult SDL_AppInit(void **appstate, int, char *[])
     // --- pipeline: two vertex buffers, one per-vertex, one per-instance ---
     SDL_GPUShader *vs = make_shader(st-&gt;device, kVS, SDL_GPU_SHADERSTAGE_VERTEX,   "vs", 1, 0);
     SDL_GPUShader *fs = make_shader(st-&gt;device, kFS, SDL_GPU_SHADERSTAGE_FRAGMENT, "fs", 0, 0);
+    if (!vs || !fs) return fail("shader");
 
     SDL_GPUVertexBufferDescription vbufs[2]{};
     vbufs[0].slot=0; vbufs[0].pitch=sizeof(Vertex);   vbufs[0].input_rate=SDL_GPU_VERTEXINPUTRATE_VERTEX;
@@ -443,7 +489,7 @@ void SDL_AppQuit(void *appstate, SDL_AppResult)
 </section>
 
 <section>
-    <h2>Try it yourself</h2>
+    <h2 id="try-it-yourself">Try it yourself</h2>
     <ol>
         <li>Animate the offsets in the vertex shader: pass time as a uniform and add <code>sin(time + float(instance_id) * 0.3)</code> to <code>world.y</code>. Receive the instance index with <code>uint iid [[instance_id]]</code> — the field becomes a rippling wave.</li>
         <li>Push <code>GRID</code> to ~316 (≈100 000 cubes). The only thing that grows is the instance buffer; the draw call count stays at exactly one.</li>
@@ -452,7 +498,7 @@ void SDL_AppQuit(void *appstate, SDL_AppResult)
     </ol>
 </section>
 
-<nav class="footnav">
+<nav class="footnav" aria-label="Recipes">
     <a href="17-compute-shaders.html">← 17. Compute Shaders</a>
     <a href="index.html">Index</a>
     <a href="19-post-processing-bloom.html">Next: Post-Processing &amp; Bloom →</a>
@@ -464,8 +510,5 @@ void SDL_AppQuit(void *appstate, SDL_AppResult)
     <a href="../index.html">SDL3 Recipes</a> · <a href="index.html">3D Track</a> · Recipe 18
 </footer>
 
-<script src="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/prism.min.js"></script>
-<script src="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/components/prism-c.min.js"></script>
-<script src="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/components/prism-cpp.min.js"></script>
 </body>
 </html>

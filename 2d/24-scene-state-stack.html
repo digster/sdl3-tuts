@@ -4,18 +4,34 @@
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <title>24 · Scene/State Stack — 2D Track — SDL3 Recipes</title>
+    <meta name="description" content="Give your game structure: a stack of Scene objects where only the top one runs but lower ones keep their state — so a pause menu can freeze and overlay the game beneath it, and a clean push/pop…">
+    <link rel="canonical" href="https://digster.github.io/sdl3-tuts/2d/24-scene-state-stack.html">
+    <link rel="icon" href="../favicon.svg" type="image/svg+xml">
+    <meta property="og:type" content="article">
+    <meta property="og:site_name" content="SDL3 Recipes">
+    <meta property="og:title" content="24 · Scene/State Stack — 2D Track — SDL3 Recipes">
+    <meta property="og:description" content="Give your game structure: a stack of Scene objects where only the top one runs but lower ones keep their state — so a pause menu can freeze and overlay the game beneath it, and a clean push/pop…">
+    <meta property="og:url" content="https://digster.github.io/sdl3-tuts/2d/24-scene-state-stack.html">
+    <meta property="og:image" content="https://digster.github.io/sdl3-tuts/2d/img/24.webp">
+    <meta name="twitter:card" content="summary_large_image">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/prism/1.30.0/themes/prism-tomorrow.min.css" integrity="sha384-wFjoQjtV1y5jVHbt0p35Ui8aV8GVpEZkyF99OXWqP/eNJDU93D3Ugxkoyh6Y2I4A" crossorigin="anonymous">
     <link rel="stylesheet" href="../style.css">
-    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/themes/prism-tomorrow.min.css">
+    <script defer src="https://cdnjs.cloudflare.com/ajax/libs/prism/1.30.0/prism.min.js" integrity="sha384-xAgN7OCsK5s0d3G18tqRYrxy8hWsPA14E26TMh7Mi9ZM09vaz4EA0DBTl+80F5yC" crossorigin="anonymous"></script>
+    <script defer src="https://cdnjs.cloudflare.com/ajax/libs/prism/1.30.0/components/prism-c.min.js" integrity="sha384-gaD4ncierlmWk42Z3BmTp37/z+Dqt8V4Wf74UjTvFeo+M+SgnEI6Ysd98pWhksQv" crossorigin="anonymous"></script>
+    <script defer src="https://cdnjs.cloudflare.com/ajax/libs/prism/1.30.0/components/prism-cpp.min.js" integrity="sha384-NiOrAquf32LSG3Vuig99LKS03EZPUuM8a51NOp+XXsqx08hUVo3wbNWALY7K/2J8" crossorigin="anonymous"></script>
+    <script defer src="../site.js"></script>
 </head>
 <body>
 
-<nav class="topnav">
+<a class="skip-link" href="#main">Skip to content</a>
+
+<nav class="topnav" aria-label="Breadcrumb">
     <a href="../index.html">SDL3 Recipes</a> ›
     <a href="index.html">2D Track</a> ›
     <span>24. Scene/State Stack</span>
 </nav>
 
-<main>
+<main id="main">
 
 <header class="recipe-header">
     <span class="badge badge-advanced">Advanced</span>
@@ -26,10 +42,14 @@
         freeze and overlay the game beneath it, and a clean push/pop drives every
         screen transition.
     </p>
+    <p class="jump"><a href="#complete-listing">Jump to the complete listing</a></p>
+    <figure class="shot">
+        <img src="img/24.webp" width="720" height="460" alt="A dimmed game screen with a pause dialog drawn on top of it.">
+    </figure>
 </header>
 
 <section>
-    <h2>What you'll learn</h2>
+    <h2 id="what-youll-learn">What you'll learn</h2>
     <ul>
         <li>A polymorphic <code>Scene</code> interface: <code>handle</code> / <code>update</code> / <code>draw</code>.</li>
         <li>Why a <strong>stack</strong> (not a single "current state") is the right shape — lower scenes survive.</li>
@@ -39,7 +59,7 @@
 </section>
 
 <section>
-    <h2>Prerequisites</h2>
+    <h2 id="prerequisites">Prerequisites</h2>
     <p>
         <a href="12-mini-game-pong.html">Recipe 12 — Pong</a> for a self-contained
         game loop and <a href="15-save-load-and-ui.html">recipe 15</a> for
@@ -49,9 +69,9 @@
 </section>
 
 <section>
-    <h2>Walkthrough</h2>
+    <h2 id="walkthrough">Walkthrough</h2>
 
-    <h3>The Scene interface</h3>
+    <h3 id="the-scene-interface">The Scene interface</h3>
     <p>
         Every screen — menu, gameplay, pause — implements the same three verbs.
         A <code>translucent()</code> flag tells the renderer whether the scene
@@ -69,7 +89,7 @@ struct Scene {
 };
 </code></pre>
 
-    <h3>Only the top scene runs</h3>
+    <h3 id="only-the-top-scene-runs">Only the top scene runs</h3>
     <p>
         Events and updates go to <code>stack.back()</code> alone — the menu doesn't
         tick while you're playing, the game doesn't tick while paused. State on the
@@ -79,7 +99,7 @@ struct Scene {
 apply(st, a);                            // then mutate the stack
 </code></pre>
 
-    <h3>Draw from the deepest opaque scene up</h3>
+    <h3 id="draw-from-the-deepest-opaque-scene-up">Draw from the deepest opaque scene up</h3>
     <p>
         Find the topmost scene that is <em>not</em> translucent and draw from there
         upward. With an opaque <code>PlayScene</code> under a translucent
@@ -91,7 +111,7 @@ while (base &gt; 0 &amp;&amp; st-&gt;stack[base]-&gt;translucent()) --base;
 for (int i = base; i &lt; (int)st-&gt;stack.size(); ++i) st-&gt;stack[i]-&gt;draw(r);
 </code></pre>
 
-    <h3>Defer the mutation</h3>
+    <h3 id="defer-the-mutation">Defer the mutation</h3>
     <p>
         A scene must never <code>push_back</code> or <code>pop_back</code> on the
         stack it's currently being iterated through. Instead it <em>returns</em> a
@@ -120,7 +140,7 @@ for (int i = base; i &lt; (int)st-&gt;stack.size(); ++i) st-&gt;stack[i]-&gt;dra
 </section>
 
 <section>
-    <h2>Complete listing</h2>
+    <h2 id="complete-listing">Complete listing</h2>
     <p>
         Three scenes wired through one stack. The menu pushes the game; the game
         (move the square with the arrows to catch the gold dot) pushes a
@@ -290,7 +310,7 @@ SDL_AppResult SDL_AppIterate(void *appstate)
 {
     AppState *st = static_cast&lt;AppState *&gt;(appstate);
     Uint64 now = SDL_GetTicksNS();
-    float dt = (now - st-&gt;last_ns) / 1.0e9f;
+    float dt = SDL_min((now - st-&gt;last_ns) / 1.0e9f, 0.05f);   // clamp: see recipe 04
     st-&gt;last_ns = now;
 
     if (!st-&gt;stack.empty()) apply(st, st-&gt;stack.back()-&gt;update(dt));   // tick the top
@@ -319,7 +339,7 @@ void SDL_AppQuit(void *appstate, SDL_AppResult)
 </section>
 
 <section>
-    <h2>Try it yourself</h2>
+    <h2 id="try-it-yourself">Try it yourself</h2>
     <ol>
         <li>Add a <code>Replace</code> op (pop then push in one command) for a game-over screen that swaps in without leaving the play scene on the stack.</li>
         <li>Give <code>Scene</code> an <code>on_enter</code>/<code>on_exit</code> pair and play a sound on each, so transitions get audio feedback.</li>
@@ -335,7 +355,7 @@ void SDL_AppQuit(void *appstate, SDL_AppResult)
     </p>
 </section>
 
-<nav class="footnav">
+<nav class="footnav" aria-label="Recipes">
     <a href="23-tweening-and-easing.html">← 23. Tweening &amp; Easing</a>
     <a href="index.html">Index</a>
     <a href="25-streaming-textures.html">Next: Streaming Textures →</a>
@@ -347,8 +367,5 @@ void SDL_AppQuit(void *appstate, SDL_AppResult)
     <a href="../index.html">SDL3 Recipes</a> · <a href="index.html">2D Track</a> · Recipe 24
 </footer>
 
-<script src="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/prism.min.js"></script>
-<script src="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/components/prism-c.min.js"></script>
-<script src="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/components/prism-cpp.min.js"></script>
 </body>
 </html>

@@ -4,18 +4,34 @@
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <title>08 · Audio Basics — 2D Track — SDL3 Recipes</title>
+    <meta name="description" content="Make a sound. The SDL3 audio-stream model in the smallest example that still teaches you what a stream is.">
+    <link rel="canonical" href="https://digster.github.io/sdl3-tuts/2d/08-audio-basics.html">
+    <link rel="icon" href="../favicon.svg" type="image/svg+xml">
+    <meta property="og:type" content="article">
+    <meta property="og:site_name" content="SDL3 Recipes">
+    <meta property="og:title" content="08 · Audio Basics — 2D Track — SDL3 Recipes">
+    <meta property="og:description" content="Make a sound. The SDL3 audio-stream model in the smallest example that still teaches you what a stream is.">
+    <meta property="og:url" content="https://digster.github.io/sdl3-tuts/2d/08-audio-basics.html">
+    <meta property="og:image" content="https://digster.github.io/sdl3-tuts/2d/img/08.webp">
+    <meta name="twitter:card" content="summary_large_image">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/prism/1.30.0/themes/prism-tomorrow.min.css" integrity="sha384-wFjoQjtV1y5jVHbt0p35Ui8aV8GVpEZkyF99OXWqP/eNJDU93D3Ugxkoyh6Y2I4A" crossorigin="anonymous">
     <link rel="stylesheet" href="../style.css">
-    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/themes/prism-tomorrow.min.css">
+    <script defer src="https://cdnjs.cloudflare.com/ajax/libs/prism/1.30.0/prism.min.js" integrity="sha384-xAgN7OCsK5s0d3G18tqRYrxy8hWsPA14E26TMh7Mi9ZM09vaz4EA0DBTl+80F5yC" crossorigin="anonymous"></script>
+    <script defer src="https://cdnjs.cloudflare.com/ajax/libs/prism/1.30.0/components/prism-c.min.js" integrity="sha384-gaD4ncierlmWk42Z3BmTp37/z+Dqt8V4Wf74UjTvFeo+M+SgnEI6Ysd98pWhksQv" crossorigin="anonymous"></script>
+    <script defer src="https://cdnjs.cloudflare.com/ajax/libs/prism/1.30.0/components/prism-cpp.min.js" integrity="sha384-NiOrAquf32LSG3Vuig99LKS03EZPUuM8a51NOp+XXsqx08hUVo3wbNWALY7K/2J8" crossorigin="anonymous"></script>
+    <script defer src="../site.js"></script>
 </head>
 <body>
 
-<nav class="topnav">
+<a class="skip-link" href="#main">Skip to content</a>
+
+<nav class="topnav" aria-label="Breadcrumb">
     <a href="../index.html">SDL3 Recipes</a> ›
     <a href="index.html">2D Track</a> ›
     <span>08. Audio Basics</span>
 </nav>
 
-<main>
+<main id="main">
 
 <header class="recipe-header">
     <span class="badge badge-intermediate">Intermediate</span>
@@ -24,10 +40,14 @@
         Make a sound. The SDL3 audio-stream model in the smallest example that
         still teaches you what a stream is.
     </p>
+    <p class="jump"><a href="#complete-listing">Jump to the complete listing</a></p>
+    <figure class="shot">
+        <img src="img/08.webp" width="640" height="400" alt="Three coloured buttons on a background that has flashed grey because a beep is playing.">
+    </figure>
 </header>
 
 <section>
-    <h2>What you'll learn</h2>
+    <h2 id="what-youll-learn">What you'll learn</h2>
     <ul>
         <li>SDL3's audio-stream design: queue PCM bytes in, the device pulls them out, the format is converted for you.</li>
         <li>How to open the default playback device and bind a stream to it.</li>
@@ -37,14 +57,14 @@
 </section>
 
 <section>
-    <h2>Prerequisites</h2>
+    <h2 id="prerequisites">Prerequisites</h2>
     <p><a href="03-handling-input.html">Recipe 03 — Handling Input</a> (for the keypress that triggers the beep).</p>
 </section>
 
 <section>
-    <h2>Walkthrough</h2>
+    <h2 id="walkthrough">Walkthrough</h2>
 
-    <h3>The audio-stream model</h3>
+    <h3 id="the-audio-stream-model">The audio-stream model</h3>
     <p>
         SDL2's old audio API had you supply a callback; SDL3 replaces that with
         <strong>audio streams</strong>. Conceptually: you push raw PCM bytes
@@ -53,7 +73,7 @@
         format / channel conversion in between. Your code never blocks on audio.
     </p>
 
-    <h3>Init</h3>
+    <h3 id="init">Init</h3>
     <p>
         Add <code>SDL_INIT_AUDIO</code> to the init flag and open a stream for
         the default playback device:
@@ -74,7 +94,7 @@ if (!st-&gt;stream) { SDL_Log("audio: %s", SDL_GetError()); return SDL_APP_FAILU
 SDL_ResumeAudioStreamDevice(st-&gt;stream);
 </code></pre>
 
-    <h3>Synthesising a 0.15-second beep</h3>
+    <h3 id="synthesising-a-0-15-second-beep">Synthesising a 0.15-second beep</h3>
 <pre><code class="language-cpp">static void play_beep(SDL_AudioStream *s, float freq_hz = 660.0f, float secs = 0.15f)
 {
     const int rate    = 48000;
@@ -99,7 +119,7 @@ SDL_ResumeAudioStreamDevice(st-&gt;stream);
         overlap (we'd need a mixer for that).
     </p>
 
-    <h3>Loading a WAV (if you have one)</h3>
+    <h3 id="loading-a-wav-if-you-have-one">Loading a WAV (if you have one)</h3>
 <pre><code class="language-cpp">// One-shot loader. Returns ownership; free with SDL_free(audio_buf).
 SDL_AudioSpec spec; Uint8 *buf = nullptr; Uint32 len = 0;
 if (!SDL_LoadWAV("assets/blip.wav", &amp;spec, &amp;buf, &amp;len)) {
@@ -118,7 +138,7 @@ SDL_free(buf);
 </section>
 
 <section>
-    <h2>Complete listing</h2>
+    <h2 id="complete-listing">Complete listing</h2>
     <p>Press Space to beep at 660 Hz; arrow up/down beeps at 880/440 Hz.</p>
 <pre><code class="language-cpp">/*
  * 08-audio-basics.cpp — a triphonic beep box.
@@ -226,7 +246,7 @@ void SDL_AppQuit(void *appstate, SDL_AppResult)
 </section>
 
 <section>
-    <h2>Try it yourself</h2>
+    <h2 id="try-it-yourself">Try it yourself</h2>
     <ol>
         <li>Change <code>want.channels</code> to 2 and synthesise a different waveform in each ear (interleave: L,R,L,R…). Now the beep is stereo.</li>
         <li>Save a WAV with your favourite tool, drop it next to the binary, replace the synthesiser with <code>SDL_LoadWAV</code> + <code>SDL_PutAudioStreamData</code>.</li>
@@ -235,7 +255,7 @@ void SDL_AppQuit(void *appstate, SDL_AppResult)
     </ol>
 </section>
 
-<nav class="footnav">
+<nav class="footnav" aria-label="Recipes">
     <a href="07-collision-detection.html">← 07. Collision Detection</a>
     <a href="index.html">Index</a>
     <a href="09-text-rendering.html">Next: Text Rendering →</a>
@@ -247,8 +267,5 @@ void SDL_AppQuit(void *appstate, SDL_AppResult)
     <a href="../index.html">SDL3 Recipes</a> · <a href="index.html">2D Track</a> · Recipe 08
 </footer>
 
-<script src="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/prism.min.js"></script>
-<script src="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/components/prism-c.min.js"></script>
-<script src="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/components/prism-cpp.min.js"></script>
 </body>
 </html>

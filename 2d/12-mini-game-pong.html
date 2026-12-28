@@ -4,18 +4,34 @@
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <title>12 · Mini Game: Pong — 2D Track — SDL3 Recipes</title>
+    <meta name="description" content="The capstone. Everything from recipes 01–11 in one file: input, delta-time movement, AABB collision, audio beeps, bitmap-font score.">
+    <link rel="canonical" href="https://digster.github.io/sdl3-tuts/2d/12-mini-game-pong.html">
+    <link rel="icon" href="../favicon.svg" type="image/svg+xml">
+    <meta property="og:type" content="article">
+    <meta property="og:site_name" content="SDL3 Recipes">
+    <meta property="og:title" content="12 · Mini Game: Pong — 2D Track — SDL3 Recipes">
+    <meta property="og:description" content="The capstone. Everything from recipes 01–11 in one file: input, delta-time movement, AABB collision, audio beeps, bitmap-font score.">
+    <meta property="og:url" content="https://digster.github.io/sdl3-tuts/2d/12-mini-game-pong.html">
+    <meta property="og:image" content="https://digster.github.io/sdl3-tuts/2d/img/12.webp">
+    <meta name="twitter:card" content="summary_large_image">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/prism/1.30.0/themes/prism-tomorrow.min.css" integrity="sha384-wFjoQjtV1y5jVHbt0p35Ui8aV8GVpEZkyF99OXWqP/eNJDU93D3Ugxkoyh6Y2I4A" crossorigin="anonymous">
     <link rel="stylesheet" href="../style.css">
-    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/themes/prism-tomorrow.min.css">
+    <script defer src="https://cdnjs.cloudflare.com/ajax/libs/prism/1.30.0/prism.min.js" integrity="sha384-xAgN7OCsK5s0d3G18tqRYrxy8hWsPA14E26TMh7Mi9ZM09vaz4EA0DBTl+80F5yC" crossorigin="anonymous"></script>
+    <script defer src="https://cdnjs.cloudflare.com/ajax/libs/prism/1.30.0/components/prism-c.min.js" integrity="sha384-gaD4ncierlmWk42Z3BmTp37/z+Dqt8V4Wf74UjTvFeo+M+SgnEI6Ysd98pWhksQv" crossorigin="anonymous"></script>
+    <script defer src="https://cdnjs.cloudflare.com/ajax/libs/prism/1.30.0/components/prism-cpp.min.js" integrity="sha384-NiOrAquf32LSG3Vuig99LKS03EZPUuM8a51NOp+XXsqx08hUVo3wbNWALY7K/2J8" crossorigin="anonymous"></script>
+    <script defer src="../site.js"></script>
 </head>
 <body>
 
-<nav class="topnav">
+<a class="skip-link" href="#main">Skip to content</a>
+
+<nav class="topnav" aria-label="Breadcrumb">
     <a href="../index.html">SDL3 Recipes</a> ›
     <a href="index.html">2D Track</a> ›
     <span>12. Mini Game: Pong</span>
 </nav>
 
-<main>
+<main id="main">
 
 <header class="recipe-header">
     <span class="badge badge-advanced">Advanced</span>
@@ -24,10 +40,14 @@
         The capstone. Everything from recipes 01–11 in one file: input,
         delta-time movement, AABB collision, audio beeps, bitmap-font score.
     </p>
+    <p class="jump"><a href="#complete-listing">Jump to the complete listing</a></p>
+    <figure class="shot">
+        <img src="img/12.webp" width="800" height="500" alt="Pong: two white paddles, a ball, a dashed centre line and a pixel-font score of 0 to 0.">
+    </figure>
 </header>
 
 <section>
-    <h2>What you'll learn</h2>
+    <h2 id="what-youll-learn">What you'll learn</h2>
     <ul>
         <li>How the pieces from the previous 11 recipes compose into a real game.</li>
         <li>A simple "AI" that just tracks the ball's Y with a speed cap — surprisingly fun.</li>
@@ -37,12 +57,12 @@
 </section>
 
 <section>
-    <h2>Prerequisites</h2>
+    <h2 id="prerequisites">Prerequisites</h2>
     <p>All previous recipes — most importantly 04 (delta time), 07 (collision), 08 (audio), 09 (text).</p>
 </section>
 
 <section>
-    <h2>Walkthrough</h2>
+    <h2 id="walkthrough">Walkthrough</h2>
 
     <p>
         Pong is the smallest playable game with movement, collision, scoring,
@@ -50,7 +70,7 @@
         blocks already exist in your head from earlier recipes.
     </p>
 
-    <h3>The shape of the game state</h3>
+    <h3 id="the-shape-of-the-game-state">The shape of the game state</h3>
 <pre><code class="language-cpp">struct AppState {
     SDL_Window      *window   = nullptr;
     SDL_Renderer    *renderer = nullptr;
@@ -73,7 +93,7 @@
 };
 </code></pre>
 
-    <h3>Per-frame update</h3>
+    <h3 id="per-frame-update">Per-frame update</h3>
     <p>Three jobs: read input, move things, resolve collisions / scoring.</p>
 <pre><code class="language-cpp">// Left paddle: W/S keys.
 const bool *k = SDL_GetKeyboardState(nullptr);
@@ -129,10 +149,10 @@ if (st-&gt;bx &gt; st-&gt;W)  { ++st-&gt;score_l; reset_ball(st, -1); play_score
 </section>
 
 <section>
-    <h2>Complete listing</h2>
+    <h2 id="complete-listing">Complete listing</h2>
     <p>
         Long but flat — one file, no helpers in headers. Drop into
-        <a href="../../examples/cpp/callbacks.cpp">examples/cpp/callbacks.cpp</a>
+        <a href="https://github.com/digster/sdl3-2d/blob/main/examples/cpp/callbacks.cpp">examples/cpp/callbacks.cpp</a>
         and <code>make run-cpp</code>. <strong>W/S</strong> for left paddle,
         <strong>Esc</strong> to quit.
     </p>
@@ -328,7 +348,7 @@ void SDL_AppQuit(void *appstate, SDL_AppResult)
 </section>
 
 <section>
-    <h2>Try it yourself</h2>
+    <h2 id="try-it-yourself">Try it yourself</h2>
     <ol>
         <li>Cap the score at 11 and show a "GAME OVER" screen using the bitmap font.</li>
         <li>Make the AI worse: introduce a reaction delay (it tracks where the ball <em>was</em> 100 ms ago).</li>
@@ -343,7 +363,7 @@ void SDL_AppQuit(void *appstate, SDL_AppResult)
     </p>
 </section>
 
-<nav class="footnav">
+<nav class="footnav" aria-label="Recipes">
     <a href="11-particle-systems.html">← 11. Particle Systems</a>
     <a href="index.html">Index</a>
     <a href="13-gamepad-input.html">Next: Gamepad Input →</a>
@@ -355,8 +375,5 @@ void SDL_AppQuit(void *appstate, SDL_AppResult)
     <a href="../index.html">SDL3 Recipes</a> · <a href="index.html">2D Track</a> · Recipe 12
 </footer>
 
-<script src="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/prism.min.js"></script>
-<script src="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/components/prism-c.min.js"></script>
-<script src="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/components/prism-cpp.min.js"></script>
 </body>
 </html>

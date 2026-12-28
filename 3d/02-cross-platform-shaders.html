@@ -4,18 +4,35 @@
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <title>02 · Cross-Platform Shaders — 3D Track — SDL3 Recipes</title>
+    <meta name="description" content="MSL works on macOS; SPIR-V on Linux; DXIL on Windows. Detect what the device wants, ship whichever bytecode matches.">
+    <link rel="canonical" href="https://digster.github.io/sdl3-tuts/3d/02-cross-platform-shaders.html">
+    <link rel="icon" href="../favicon.svg" type="image/svg+xml">
+    <meta property="og:type" content="article">
+    <meta property="og:site_name" content="SDL3 Recipes">
+    <meta property="og:title" content="02 · Cross-Platform Shaders — 3D Track — SDL3 Recipes">
+    <meta property="og:description" content="MSL works on macOS; SPIR-V on Linux; DXIL on Windows. Detect what the device wants, ship whichever bytecode matches.">
+    <meta property="og:url" content="https://digster.github.io/sdl3-tuts/3d/02-cross-platform-shaders.html">
+    <meta property="og:image" content="https://digster.github.io/sdl3-tuts/3d/img/02.webp">
+    <meta name="twitter:card" content="summary_large_image">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/prism/1.30.0/themes/prism-tomorrow.min.css" integrity="sha384-wFjoQjtV1y5jVHbt0p35Ui8aV8GVpEZkyF99OXWqP/eNJDU93D3Ugxkoyh6Y2I4A" crossorigin="anonymous">
     <link rel="stylesheet" href="../style.css">
-    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/themes/prism-tomorrow.min.css">
+    <script defer src="https://cdnjs.cloudflare.com/ajax/libs/prism/1.30.0/prism.min.js" integrity="sha384-xAgN7OCsK5s0d3G18tqRYrxy8hWsPA14E26TMh7Mi9ZM09vaz4EA0DBTl+80F5yC" crossorigin="anonymous"></script>
+    <script defer src="https://cdnjs.cloudflare.com/ajax/libs/prism/1.30.0/components/prism-c.min.js" integrity="sha384-gaD4ncierlmWk42Z3BmTp37/z+Dqt8V4Wf74UjTvFeo+M+SgnEI6Ysd98pWhksQv" crossorigin="anonymous"></script>
+    <script defer src="https://cdnjs.cloudflare.com/ajax/libs/prism/1.30.0/components/prism-cpp.min.js" integrity="sha384-NiOrAquf32LSG3Vuig99LKS03EZPUuM8a51NOp+XXsqx08hUVo3wbNWALY7K/2J8" crossorigin="anonymous"></script>
+    <script defer src="https://cdnjs.cloudflare.com/ajax/libs/prism/1.30.0/components/prism-bash.min.js" integrity="sha384-9WmlN8ABpoFSSHvBGGjhvB3E/D8UkNB9HpLJjBQFC2VSQsM1odiQDv4NbEo+7l15" crossorigin="anonymous"></script>
+    <script defer src="../site.js"></script>
 </head>
 <body>
 
-<nav class="topnav">
+<a class="skip-link" href="#main">Skip to content</a>
+
+<nav class="topnav" aria-label="Breadcrumb">
     <a href="../index.html">SDL3 Recipes</a> ›
     <a href="index.html">3D Track</a> ›
     <span>02. Cross-Platform Shaders</span>
 </nav>
 
-<main>
+<main id="main">
 
 <header class="recipe-header">
     <span class="badge badge-beginner">Beginner</span>
@@ -24,27 +41,32 @@
         MSL works on macOS; SPIR-V on Linux; DXIL on Windows. Detect what the
         device wants, ship whichever bytecode matches.
     </p>
+    <p class="jump"><a href="#complete-listing">Jump to the complete listing</a></p>
+    <figure class="shot">
+        <img src="img/02.webp" width="800" height="600" alt="A triangle with softly blended red, green and blue corners.">
+    </figure>
 </header>
 
 <section>
-    <h2>What you'll learn</h2>
+    <h2 id="what-youll-learn">What you'll learn</h2>
     <ul>
         <li>The shader-format menu SDL_GPU understands: MSL, SPIR-V, DXIL, DXBC, MetalLib.</li>
         <li>How to query the device for what it accepts (<code>SDL_GetGPUShaderFormats</code>).</li>
-        <li>The pragmatic recipe-track choice: MSL source for clarity on macOS, with a path to SPIR-V for portability.</li>
+        <li>What this track does: readable MSL in the listing, a precompiled SPIR-V twin in a file.</li>
+        <li>How to edit and recompile a shader on Linux or Windows.</li>
         <li>Why offline shader compilation eventually becomes worth it.</li>
     </ul>
 </section>
 
 <section>
-    <h2>Prerequisites</h2>
+    <h2 id="prerequisites">Prerequisites</h2>
     <p><a href="01-hello-triangle.html">Recipe 01 — Hello Triangle</a>.</p>
 </section>
 
 <section>
-    <h2>Walkthrough</h2>
+    <h2 id="walkthrough">Walkthrough</h2>
 
-    <h3>What "shader format" means</h3>
+    <h3 id="what-shader-format-means">What "shader format" means</h3>
     <p>
         SDL_GPU does not contain a shader compiler. You hand it bytes that the
         backend's native graphics API can consume. The bit-flags are:
@@ -57,7 +79,7 @@
         <li><code>SDL_GPU_SHADERFORMAT_DXBC</code> — older DirectX bytecode.</li>
     </ul>
 
-    <h3>Negotiating with the device</h3>
+    <h3 id="negotiating-with-the-device">Negotiating with the device</h3>
     <p>
         When you create the device you advertise <em>all</em> the formats you
         can supply. SDL picks one and remembers it. You can then ask which
@@ -72,53 +94,79 @@ if (formats &amp; SDL_GPU_SHADERFORMAT_MSL)   SDL_Log("device wants MSL");
 if (formats &amp; SDL_GPU_SHADERFORMAT_SPIRV) SDL_Log("device wants SPIR-V");
 </code></pre>
 
-    <h3>Pattern: pick the right blob</h3>
+    <h3 id="pattern-pick-the-right-blob">Pattern: pick the right blob</h3>
     <p>
-        For each shader, ship multiple bytecodes (compiled offline) plus a
-        small dispatcher that picks the right one. With glslang/SPIRV-Cross
-        you can author once in GLSL and emit SPIR-V, MSL, and DXIL:
+        For each shader, carry one version per format and choose at load time.
+        We carry two: the MSL string you can read in the listing, and a SPIR-V
+        file compiled ahead of time from the equivalent GLSL. Metal devices get
+        the first, everything else gets the second:
     </p>
-<pre><code class="language-cpp">// Pseudo-API around what real engines do.
-static SDL_GPUShader *load_shader(SDL_GPUDevice *dev,
-                                  SDL_GPUShaderStage stage,
-                                  const char *entrypoint)
+<pre><code class="language-cpp">// Metal compiles the MSL string at runtime; other backends take the SPIR-V twin.
+static SDL_GPUShader *make_shader(SDL_GPUDevice *dev, const char *msl, SDL_GPUShaderStage stage,
+                                  const char *entry, Uint32 ubo = 0, Uint32 samplers = 0)
 {
-    const Uint8 *bytes = nullptr;
-    size_t       size  = 0;
-    SDL_GPUShaderFormat fmt{};
-
-    SDL_GPUShaderFormat have = SDL_GetGPUShaderFormats(dev);
-    if (have &amp; SDL_GPU_SHADERFORMAT_MSL)   { bytes = MSL_bytes;   size = MSL_size;   fmt = SDL_GPU_SHADERFORMAT_MSL;   }
-    else if (have &amp; SDL_GPU_SHADERFORMAT_SPIRV){ bytes = SPV_bytes;size = SPV_size;   fmt = SDL_GPU_SHADERFORMAT_SPIRV; }
-    else if (have &amp; SDL_GPU_SHADERFORMAT_DXIL) { bytes = DXIL_bytes;size = DXIL_size; fmt = SDL_GPU_SHADERFORMAT_DXIL;  }
-    else { SDL_Log("no supported shader format"); return nullptr; }
-
     SDL_GPUShaderCreateInfo i{};
-    i.code = bytes; i.code_size = size;
-    i.entrypoint = entrypoint;
-    i.format = fmt;
-    i.stage  = stage;
-    return SDL_CreateGPUShader(dev, &amp;i);
+    i.stage = stage; i.num_uniform_buffers = ubo; i.num_samplers = samplers;
+    void *spv = nullptr;
+    if (SDL_GetGPUShaderFormats(dev) &amp; SDL_GPU_SHADERFORMAT_MSL) {
+        i.format = SDL_GPU_SHADERFORMAT_MSL;   i.entrypoint = entry;
+        i.code = (const Uint8 *)msl;           i.code_size = SDL_strlen(msl);
+    } else {
+        spv = load_spirv(entry, &amp;i.code_size);
+        if (!spv) return nullptr;
+        i.format = SDL_GPU_SHADERFORMAT_SPIRV; i.entrypoint = "main";
+        i.code = (const Uint8 *)spv;
+    }
+    SDL_GPUShader *shader = SDL_CreateGPUShader(dev, &amp;i);
+    SDL_free(spv);
+    return shader;
 }
 </code></pre>
-
-    <h3>Why this recipe track sticks to MSL source</h3>
     <p>
-        Offline shader compilation would force us to ship a build pipeline:
-        glslang, SPIRV-Cross, plus a way to embed the resulting blobs as C++
-        arrays. For a teaching template that pretends "just <code>brew install
-        sdl3</code>" is enough, that's too big a leap. So:
+        Note the entry point: MSL lets you name it, while GLSL compiled to SPIR-V
+        always starts at <code>main</code>. The uniform-buffer and sampler counts
+        are the same either way, because they describe the shader rather than the
+        format.
     </p>
-    <ul>
-        <li>On macOS we hand SDL MSL source and the Metal driver compiles at startup. Slight per-launch cost, zero extra tooling.</li>
-        <li>On Linux/Windows you'd add a SPIR-V/DXIL build step. The recipes below stay MSL because the repo targets macOS, but the dispatcher pattern above is what you'd add.</li>
-    </ul>
+
+    <h3 id="where-the-spir-v-comes-from">Where the SPIR-V comes from</h3>
+    <p>
+        <a href="shaders.zip" download>shaders.zip</a> holds the compiled shaders for
+        every recipe in this track. Unzip it in the project root, next to the
+        <code>Makefile</code>, so the paths line up:
+    </p>
+<pre><code class="language-bash">shaders/3d/02/vertexMain.vert     # GLSL source
+shaders/3d/02/vertexMain.spv      # compiled — this is what load_spirv() reads
+shaders/3d/02/fragmentMain.frag
+shaders/3d/02/fragmentMain.spv
+</code></pre>
+    <p>
+        This covers Linux, Windows and Android, which all have Vulkan drivers. You'd
+        add DXIL only to run on SDL's D3D12 backend.
+    </p>
+
+    <h3 id="editing-a-shader-on-linux-or-windows">Editing a shader on Linux or Windows</h3>
+    <p>
+        On macOS you edit the string and relaunch. Elsewhere, edit the GLSL file and
+        recompile it with <code>glslangValidator</code> (package
+        <code>glslang-tools</code> or <code>glslang</code>, also in the Vulkan SDK):
+    </p>
+<pre><code class="language-bash">cd shaders/3d/02
+glslangValidator -V vertexMain.vert -o vertexMain.spv
+</code></pre>
+    <p>
+        The two languages are close cousins: <code>float4</code> is
+        <code>vec4</code>, <code>tex.sample(smp, uv)</code> is
+        <code>texture(tex, uv)</code>, and resources are declared with
+        <code>layout(set = …, binding = …)</code> instead of
+        <code>[[buffer(n)]]</code>. SDL fixes which <code>set</code> each kind of
+        resource uses; the files in the zip show the pattern.
+    </p>
 
     <div class="note">
-        <strong>When to commit to offline.</strong> The moment you have more
-        than two shaders, want symbol-level diagnostics, or distribute to
-        non-developer machines, build a real shader-compile step. Authoring in
-        GLSL → SPIRV-Cross → all three targets is the conventional path.
+        <strong>Two copies is a teaching compromise.</strong> Keeping MSL and GLSL in
+        step by hand gets old fast. A real project authors each shader once and
+        generates the rest in its build, which is what recipe 13 does.
     </div>
 
     <div class="note">
@@ -128,24 +176,20 @@ static SDL_GPUShader *load_shader(SDL_GPUDevice *dev,
         SDL's official cross-compiler,
         <a href="https://github.com/libsdl-org/SDL_shadercross">SDL_shadercross</a>,
         to author shaders <em>once</em> in HLSL and dispatch the right native
-        format (MSL/SPIRV/DXIL) per backend — exactly the dispatcher pattern
-        sketched above, but real and runnable. That recipe is the one
-        exception to this track's "no extra tooling beyond <code>brew install
-        sdl3</code>" rule.
+        format (MSL/SPIRV/DXIL) per backend. That recipe is the one exception to
+        this track's "nothing to install beyond SDL3" rule.
     </div>
 </section>
 
 <section>
-    <h2>Complete listing</h2>
+    <h2 id="complete-listing">Complete listing</h2>
     <p>A diagnostic build that prints the available shader formats and then runs the same triangle as recipe 01.</p>
 <pre><code class="language-cpp">/*
- * 02-cross-platform-shaders.cpp — diagnostic + MSL fallback.
+ * 02-cross-platform-shaders.cpp — ask the device what it takes, then supply it.
  */
 #define SDL_MAIN_USE_CALLBACKS 1
 #include &lt;SDL3/SDL.h&gt;
 #include &lt;SDL3/SDL_main.h&gt;
-
-#include &lt;cstring&gt;
 
 static const char *kVS = R"msl(
 #include &lt;metal_stdlib&gt;
@@ -181,6 +225,38 @@ static void log_formats(SDL_GPUShaderFormat f)
     if (f &amp; SDL_GPU_SHADERFORMAT_DXBC)     SDL_Log("  - DXBC (D3D11)");
 }
 
+// SPIR-V twin of a shader, for every backend except Metal. The files come from
+// this site's shaders.zip, unzipped in the project root (recipe 02 explains).
+static void *load_spirv(const char *entry, size_t *size)
+{
+    char path[64];
+    SDL_snprintf(path, sizeof(path), "shaders/3d/02/%s.spv", entry);
+    void *data = SDL_LoadFile(path, size);
+    if (!data) SDL_Log("missing %s - unzip shaders.zip in the project root", path);
+    return data;
+}
+
+// Metal compiles the MSL string at runtime; other backends take the SPIR-V twin.
+static SDL_GPUShader *make_shader(SDL_GPUDevice *dev, const char *msl, SDL_GPUShaderStage stage,
+                                  const char *entry, Uint32 ubo = 0, Uint32 samplers = 0)
+{
+    SDL_GPUShaderCreateInfo i{};
+    i.stage = stage; i.num_uniform_buffers = ubo; i.num_samplers = samplers;
+    void *spv = nullptr;
+    if (SDL_GetGPUShaderFormats(dev) &amp; SDL_GPU_SHADERFORMAT_MSL) {
+        i.format = SDL_GPU_SHADERFORMAT_MSL;   i.entrypoint = entry;
+        i.code = (const Uint8 *)msl;           i.code_size = SDL_strlen(msl);
+    } else {
+        spv = load_spirv(entry, &amp;i.code_size);
+        if (!spv) return nullptr;
+        i.format = SDL_GPU_SHADERFORMAT_SPIRV; i.entrypoint = "main";
+        i.code = (const Uint8 *)spv;
+    }
+    SDL_GPUShader *shader = SDL_CreateGPUShader(dev, &amp;i);
+    SDL_free(spv);
+    return shader;
+}
+
 SDL_AppResult SDL_AppInit(void **appstate, int, char *[])
 {
     SDL_SetAppMetadata("Cross-Platform Shaders", "1.0", "com.example.sdl3.shaders");
@@ -188,34 +264,25 @@ SDL_AppResult SDL_AppInit(void **appstate, int, char *[])
 
     AppState *st = new AppState(); *appstate = st;
 
-    // Advertise EVERY format we could conceivably supply. SDL picks what's
-    // appropriate for the actual GPU backend.
-    SDL_GPUShaderFormat advertise =
-        SDL_GPU_SHADERFORMAT_MSL | SDL_GPU_SHADERFORMAT_SPIRV | SDL_GPU_SHADERFORMAT_DXIL;
+    // Advertise every format we can really supply. SDL picks a backend that
+    // accepts at least one of them.
+    SDL_GPUShaderFormat advertise = SDL_GPU_SHADERFORMAT_MSL | SDL_GPU_SHADERFORMAT_SPIRV;
 
     st-&gt;device = SDL_CreateGPUDevice(advertise, true, nullptr);
     if (!st-&gt;device) { SDL_Log("CreateGPUDevice: %s", SDL_GetError()); return SDL_APP_FAILURE; }
 
+    SDL_Log("backend: %s", SDL_GetGPUDeviceDriver(st-&gt;device));
     log_formats(SDL_GetGPUShaderFormats(st-&gt;device));
 
-    st-&gt;window = SDL_CreateWindow("Cross-Platform Shaders", 800, 600, SDL_WINDOW_RESIZABLE);
-    SDL_ClaimWindowForGPUDevice(st-&gt;device, st-&gt;window);
-
-    // For this template we only carry MSL. Refuse if the device doesn't want it.
-    if (!(SDL_GetGPUShaderFormats(st-&gt;device) &amp; SDL_GPU_SHADERFORMAT_MSL)) {
-        SDL_Log("This recipe only ships MSL shaders; non-Metal backend detected.");
-        return SDL_APP_FAILURE;
+    st-&gt;window = SDL_CreateWindow("Cross-Platform Shaders", 800, 600,
+                                  SDL_WINDOW_RESIZABLE | SDL_WINDOW_HIGH_PIXEL_DENSITY);
+    if (!st-&gt;window || !SDL_ClaimWindowForGPUDevice(st-&gt;device, st-&gt;window)) {
+        SDL_Log("window: %s", SDL_GetError()); return SDL_APP_FAILURE;
     }
 
-    SDL_GPUShaderCreateInfo vsi{};
-    vsi.code = (const Uint8 *)kVS; vsi.code_size = std::strlen(kVS);
-    vsi.entrypoint = "vertexMain"; vsi.format = SDL_GPU_SHADERFORMAT_MSL; vsi.stage = SDL_GPU_SHADERSTAGE_VERTEX;
-    SDL_GPUShader *vs = SDL_CreateGPUShader(st-&gt;device, &amp;vsi);
-
-    SDL_GPUShaderCreateInfo fsi{};
-    fsi.code = (const Uint8 *)kFS; fsi.code_size = std::strlen(kFS);
-    fsi.entrypoint = "fragmentMain"; fsi.format = SDL_GPU_SHADERFORMAT_MSL; fsi.stage = SDL_GPU_SHADERSTAGE_FRAGMENT;
-    SDL_GPUShader *fs = SDL_CreateGPUShader(st-&gt;device, &amp;fsi);
+    SDL_GPUShader *vs = make_shader(st-&gt;device, kVS, SDL_GPU_SHADERSTAGE_VERTEX,   "vertexMain");
+    SDL_GPUShader *fs = make_shader(st-&gt;device, kFS, SDL_GPU_SHADERSTAGE_FRAGMENT, "fragmentMain");
+    if (!vs || !fs) { SDL_Log("shader: %s", SDL_GetError()); return SDL_APP_FAILURE; }
 
     SDL_GPUColorTargetDescription ct{};
     ct.format = SDL_GetGPUSwapchainTextureFormat(st-&gt;device, st-&gt;window);
@@ -277,7 +344,7 @@ void SDL_AppQuit(void *appstate, SDL_AppResult)
 </section>
 
 <section>
-    <h2>Try it yourself</h2>
+    <h2 id="try-it-yourself">Try it yourself</h2>
     <ol>
         <li>Run on macOS and check the console: you should see "MSL" and possibly "METALLIB."</li>
         <li>Remove <code>SDL_GPU_SHADERFORMAT_MSL</code> from the <code>advertise</code> bitmask. Device creation fails on macOS because no usable format was offered.</li>
@@ -285,7 +352,7 @@ void SDL_AppQuit(void *appstate, SDL_AppResult)
     </ol>
 </section>
 
-<nav class="footnav">
+<nav class="footnav" aria-label="Recipes">
     <a href="01-hello-triangle.html">← 01. Hello Triangle</a>
     <a href="index.html">Index</a>
     <a href="03-vertex-buffers.html">Next: Vertex Buffers →</a>
@@ -297,8 +364,5 @@ void SDL_AppQuit(void *appstate, SDL_AppResult)
     <a href="../index.html">SDL3 Recipes</a> · <a href="index.html">3D Track</a> · Recipe 02
 </footer>
 
-<script src="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/prism.min.js"></script>
-<script src="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/components/prism-c.min.js"></script>
-<script src="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/components/prism-cpp.min.js"></script>
 </body>
 </html>

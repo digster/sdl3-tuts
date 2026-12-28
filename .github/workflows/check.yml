@@ -1,0 +1,89 @@
+# Proves that what the site publishes works: the pages are well-formed, and every
+# C++ listing compiles, runs and draws something. See "Checking the listings" in
+# ARCHITECTURE.md for running the same checks locally.
+name: Check recipes
+
+on:
+  push:
+  pull_request:
+  workflow_dispatch:
+  schedule:
+    - cron: "23 5 * * 1"      # weekly: catches SDL3 or driver updates that break a listing
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  site:
+    name: Pages and tools
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v7
+      - uses: astral-sh/setup-uv@v7
+      - run: uv run tools/check_site.py
+      - run: uv run tools/build_shaders.py --check
+      - run: uv run pytest
+
+  listings:
+    name: Listings (${{ matrix.track }})
+    runs-on: ubuntu-24.04
+    timeout-minutes: 45
+    strategy:
+      fail-fast: false
+      matrix:
+        track: [2d, 3d, bgfx]
+    defaults:
+      run:
+        shell: bash -el {0}   # login shell, so the micromamba environment is active
+    env:
+      SDL3_TEMPLATE: ${{ github.workspace }}/template
+      SHADERCROSS_PREFIX: ${{ github.workspace }}/.deps/shadercross
+      BGFX_PREFIX: ${{ github.workspace }}/.deps/bgfx
+      CXX: /usr/bin/g++
+    steps:
+      - uses: actions/checkout@v7
+      # A plain clone: actions/checkout warns about a stale submodule entry in this repo.
+      - name: Get the companion template (gfx.hpp, shadercross sources)
+        run: git clone --quiet --depth 1 https://github.com/digster/sdl3-2d "$SDL3_TEMPLATE"
+      - uses: astral-sh/setup-uv@v7
+      - name: SDL3, software Vulkan and validation layers
+        uses: mamba-org/setup-micromamba@v3
+        with:
+          environment-file: tools/environment.yml
+          cache-environment: true
+      - name: Headless display and window-system headers
+        run: |
+          sudo apt-get update -q
+          sudo apt-get install -y -q xvfb imagemagick libgl-dev libegl-dev libx11-dev libwayland-dev
+
+      - name: Restore SDL_shadercross
+        if: matrix.track == '3d'
+        id: shadercross
+        uses: actions/cache@v6
+        with:
+          path: ${{ env.SHADERCROSS_PREFIX }}
+          key: shadercross-${{ runner.os }}-${{ hashFiles('tools/setup_shadercross.sh', 'tools/environment.yml') }}
+      - name: Build SDL_shadercross
+        if: matrix.track == '3d' && steps.shadercross.outputs.cache-hit != 'true'
+        run: tools/setup_shadercross.sh "$SHADERCROSS_PREFIX"
+
+      - name: Restore bgfx
+        if: matrix.track == 'bgfx'
+        id: bgfx
+        uses: actions/cache@v6
+        with:
+          path: ${{ env.BGFX_PREFIX }}
+          key: bgfx-${{ runner.os }}-${{ hashFiles('tools/setup_bgfx.sh') }}
+      - name: Build bgfx
+        if: matrix.track == 'bgfx' && steps.bgfx.outputs.cache-hit != 'true'
+        run: tools/setup_bgfx.sh "$BGFX_PREFIX"
+
+      - name: Compile and run every listing
+        run: uv run tools/check_code.py ${{ matrix.track }}
+      - name: Random input, stalls and resizes
+        run: uv run tools/check_code.py ${{ matrix.track }} --fuzz

@@ -4,18 +4,34 @@
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <title>31 · Water &amp; Planar Reflections — 3D Track — SDL3 Recipes</title>
+    <meta name="description" content="The 3D track&#x27;s finale. Render the world a second time through a mirror camera, store it in an offscreen texture, then project it back onto a rippling water plane — with animated normals and a Fresnel…">
+    <link rel="canonical" href="https://digster.github.io/sdl3-tuts/3d/31-water-planar-reflections.html">
+    <link rel="icon" href="../favicon.svg" type="image/svg+xml">
+    <meta property="og:type" content="article">
+    <meta property="og:site_name" content="SDL3 Recipes">
+    <meta property="og:title" content="31 · Water &amp; Planar Reflections — 3D Track — SDL3 Recipes">
+    <meta property="og:description" content="The 3D track&#x27;s finale. Render the world a second time through a mirror camera, store it in an offscreen texture, then project it back onto a rippling water plane — with animated normals and a Fresnel…">
+    <meta property="og:url" content="https://digster.github.io/sdl3-tuts/3d/31-water-planar-reflections.html">
+    <meta property="og:image" content="https://digster.github.io/sdl3-tuts/3d/img/31.webp">
+    <meta name="twitter:card" content="summary_large_image">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/prism/1.30.0/themes/prism-tomorrow.min.css" integrity="sha384-wFjoQjtV1y5jVHbt0p35Ui8aV8GVpEZkyF99OXWqP/eNJDU93D3Ugxkoyh6Y2I4A" crossorigin="anonymous">
     <link rel="stylesheet" href="../style.css">
-    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/themes/prism-tomorrow.min.css">
+    <script defer src="https://cdnjs.cloudflare.com/ajax/libs/prism/1.30.0/prism.min.js" integrity="sha384-xAgN7OCsK5s0d3G18tqRYrxy8hWsPA14E26TMh7Mi9ZM09vaz4EA0DBTl+80F5yC" crossorigin="anonymous"></script>
+    <script defer src="https://cdnjs.cloudflare.com/ajax/libs/prism/1.30.0/components/prism-c.min.js" integrity="sha384-gaD4ncierlmWk42Z3BmTp37/z+Dqt8V4Wf74UjTvFeo+M+SgnEI6Ysd98pWhksQv" crossorigin="anonymous"></script>
+    <script defer src="https://cdnjs.cloudflare.com/ajax/libs/prism/1.30.0/components/prism-cpp.min.js" integrity="sha384-NiOrAquf32LSG3Vuig99LKS03EZPUuM8a51NOp+XXsqx08hUVo3wbNWALY7K/2J8" crossorigin="anonymous"></script>
+    <script defer src="../site.js"></script>
 </head>
 <body>
 
-<nav class="topnav">
+<a class="skip-link" href="#main">Skip to content</a>
+
+<nav class="topnav" aria-label="Breadcrumb">
     <a href="../index.html">SDL3 Recipes</a> ›
     <a href="index.html">3D Track</a> ›
     <span>31. Water &amp; Planar Reflections</span>
 </nav>
 
-<main>
+<main id="main">
 
 <header class="recipe-header">
     <span class="badge badge-advanced">Advanced</span>
@@ -26,10 +42,14 @@
         rippling water plane — with animated normals and a Fresnel blend that fades
         the reflection in at grazing angles.
     </p>
+    <p class="jump"><a href="#complete-listing">Jump to the complete listing</a></p>
+    <figure class="shot">
+        <img src="img/31.webp" width="900" height="640" alt="Coloured cubes floating above rippling blue water that reflects them.">
+    </figure>
 </header>
 
 <section>
-    <h2>What you'll learn</h2>
+    <h2 id="what-youll-learn">What you'll learn</h2>
     <ul>
         <li>Reflecting the camera across a plane by mirroring world space (<code>scale(1,−1,1)</code>).</li>
         <li>Rendering that mirrored view into an offscreen colour target.</li>
@@ -39,7 +59,7 @@
 </section>
 
 <section>
-    <h2>Prerequisites</h2>
+    <h2 id="prerequisites">Prerequisites</h2>
     <p>
         <a href="12-render-to-texture.html">Recipe 12 — Render-to-Texture</a> for
         the offscreen colour target, <a href="09-phong-lighting.html">recipe 09</a>
@@ -50,9 +70,9 @@
 </section>
 
 <section>
-    <h2>Walkthrough</h2>
+    <h2 id="walkthrough">Walkthrough</h2>
 
-    <h3>A mirror camera</h3>
+    <h3 id="a-mirror-camera">A mirror camera</h3>
     <p>
         A perfectly flat reflection is just the scene rendered from a camera
         mirrored across the water plane. For the plane <code>y = 0</code> that
@@ -69,7 +89,7 @@
 // with clipBelow = 1 so the fragment shader discards world.y &lt; 0
 </code></pre>
 
-    <h3>Project the reflection back</h3>
+    <h3 id="project-the-reflection-back">Project the reflection back</h3>
     <p>
         The reflection texture is aligned to the screen, so the water samples it at
         <em>its own screen position</em>. Pass the water fragment's clip-space
@@ -77,14 +97,14 @@
         that's projective texturing, the same divide the GPU does for
         <code>gl_Position</code>.
     </p>
-<pre><code># water fragment (excerpt)
+<pre><code class="language-cpp">// water fragment (excerpt)
 float2 uv = in.clip.xy / in.clip.w * 0.5 + 0.5;   // screen position of this fragment
 uv.y = 1.0 - uv.y;
 float2 wave = float2(sin(in.wpos.x*0.6 + u.time), cos(in.wpos.z*0.6 + u.time)) * 0.015;
 float3 refl = reflectTex.sample(smp, uv + wave).rgb;  // distorted reflection
 </code></pre>
 
-    <h3>Fresnel: reflect more at grazing angles</h3>
+    <h3 id="fresnel-reflect-more-at-grazing-angles">Fresnel: reflect more at grazing angles</h3>
     <p>
         Real water is nearly a mirror when you look across it and nearly clear when
         you look straight down. The Schlick–Fresnel approximation captures that:
@@ -92,7 +112,7 @@ float3 refl = reflectTex.sample(smp, uv + wave).rgb;  // distorted reflection
         view direction's Y component shrinks. Blend the tinted water colour toward
         the reflection by that factor.
     </p>
-<pre><code># water fragment (excerpt)
+<pre><code class="language-cpp">// water fragment (excerpt)
 float3 V = normalize(u.eye.xyz - in.wpos);
 float fres = pow(1.0 - clamp(V.y, 0.0, 1.0), 3.0);    // grazing -&gt; ~1, top-down -&gt; ~0
 float3 col = mix(u.waterColor.rgb, refl, clamp(fres + 0.15, 0.0, 1.0));
@@ -108,7 +128,7 @@ float3 col = mix(u.waterColor.rgb, refl, clamp(fres + 0.15, 0.0, 1.0));
 </section>
 
 <section>
-    <h2>Complete listing</h2>
+    <h2 id="complete-listing">Complete listing</h2>
     <p>
         Coloured cubes hovering over a water plane, orbited by the camera. The water
         mirrors them with a gentle ripple, and the reflection strengthens as your
@@ -247,10 +267,36 @@ struct AppState {
 };
 
 static SDL_AppResult fail(const char *w){ SDL_Log("%s: %s", w, SDL_GetError()); return SDL_APP_FAILURE; }
-static SDL_GPUShader *make_shader(SDL_GPUDevice *d, const char *src, SDL_GPUShaderStage s, const char *e, Uint32 ubo, Uint32 samplers){
-    SDL_GPUShaderCreateInfo i{}; i.code=(const Uint8*)src; i.code_size=std::strlen(src);
-    i.entrypoint=e; i.format=SDL_GPU_SHADERFORMAT_MSL; i.stage=s; i.num_uniform_buffers=ubo; i.num_samplers=samplers;
-    return SDL_CreateGPUShader(d,&amp;i);
+// SPIR-V twin of a shader, for every backend except Metal. The files come from
+// this site's shaders.zip, unzipped in the project root (recipe 02 explains).
+static void *load_spirv(const char *entry, size_t *size)
+{
+    char path[64];
+    SDL_snprintf(path, sizeof(path), "shaders/3d/31/%s.spv", entry);
+    void *data = SDL_LoadFile(path, size);
+    if (!data) SDL_Log("missing %s - unzip shaders.zip in the project root", path);
+    return data;
+}
+
+// Metal compiles the MSL string at runtime; other backends take the SPIR-V twin.
+static SDL_GPUShader *make_shader(SDL_GPUDevice *dev, const char *msl, SDL_GPUShaderStage stage,
+                                  const char *entry, Uint32 ubo = 0, Uint32 samplers = 0)
+{
+    SDL_GPUShaderCreateInfo i{};
+    i.stage = stage; i.num_uniform_buffers = ubo; i.num_samplers = samplers;
+    void *spv = nullptr;
+    if (SDL_GetGPUShaderFormats(dev) &amp; SDL_GPU_SHADERFORMAT_MSL) {
+        i.format = SDL_GPU_SHADERFORMAT_MSL;   i.entrypoint = entry;
+        i.code = (const Uint8 *)msl;           i.code_size = SDL_strlen(msl);
+    } else {
+        spv = load_spirv(entry, &amp;i.code_size);
+        if (!spv) return nullptr;
+        i.format = SDL_GPU_SHADERFORMAT_SPIRV; i.entrypoint = "main";
+        i.code = (const Uint8 *)spv;
+    }
+    SDL_GPUShader *shader = SDL_CreateGPUShader(dev, &amp;i);
+    SDL_free(spv);
+    return shader;
 }
 static void upload_buffer(SDL_GPUDevice *dev, SDL_GPUBuffer *dst, const void *src, Uint32 size){
     SDL_GPUTransferBufferCreateInfo tbi{}; tbi.usage=SDL_GPU_TRANSFERBUFFERUSAGE_UPLOAD; tbi.size=size;
@@ -293,6 +339,7 @@ static SDL_GPUGraphicsPipeline *build_pipeline(AppState *st, bool isWater, SDL_G
                                   isWater?"waterVS":"sceneVS", 1, 0);
     SDL_GPUShader *fs=make_shader(st-&gt;device, isWater?kWaterFS:kSceneFS, SDL_GPU_SHADERSTAGE_FRAGMENT,
                                   isWater?"waterFS":"sceneFS", 1, isWater?1u:0u);
+    if (!vs || !fs) return nullptr;
     SDL_GPUVertexBufferDescription vb{}; vb.slot=0; vb.pitch=sizeof(Vertex); vb.input_rate=SDL_GPU_VERTEXINPUTRATE_VERTEX;
     SDL_GPUVertexAttribute a[2]{};
     a[0]={0,0,SDL_GPU_VERTEXELEMENTFORMAT_FLOAT3, offsetof(Vertex,px)};
@@ -315,9 +362,10 @@ SDL_AppResult SDL_AppInit(void **appstate, int, char *[])
     SDL_SetAppMetadata("Water Reflections", "1.0", "com.example.sdl3.water");
     if (!SDL_Init(SDL_INIT_VIDEO)) return fail("init");
     AppState *st = new AppState(); *appstate = st;
-    st-&gt;device = SDL_CreateGPUDevice(SDL_GPU_SHADERFORMAT_MSL, true, nullptr);
-    st-&gt;window = SDL_CreateWindow("Water &amp; Planar Reflections", 900, 640, SDL_WINDOW_RESIZABLE);
-    SDL_ClaimWindowForGPUDevice(st-&gt;device, st-&gt;window);
+    st-&gt;device = SDL_CreateGPUDevice(SDL_GPU_SHADERFORMAT_MSL | SDL_GPU_SHADERFORMAT_SPIRV, true, nullptr);
+    if (!st-&gt;device) return fail("CreateGPUDevice");
+    st-&gt;window = SDL_CreateWindow("Water &amp; Planar Reflections", 900, 640, SDL_WINDOW_RESIZABLE | SDL_WINDOW_HIGH_PIXEL_DENSITY);
+    if (!st-&gt;window || !SDL_ClaimWindowForGPUDevice(st-&gt;device, st-&gt;window)) return fail("window");
 
     st-&gt;cv = make_buf(st-&gt;device, SDL_GPU_BUFFERUSAGE_VERTEX, kCube,  sizeof(kCube));
     st-&gt;ci = make_buf(st-&gt;device, SDL_GPU_BUFFERUSAGE_INDEX,  kIdx,   sizeof(kIdx));
@@ -446,7 +494,7 @@ void SDL_AppQuit(void *appstate, SDL_AppResult)
 </section>
 
 <section>
-    <h2>Try it yourself</h2>
+    <h2 id="try-it-yourself">Try it yourself</h2>
     <ol>
         <li>The below-water clip is a hard plane — feather it: fade the reflection toward the water colour over a thin band around <code>y = 0</code> so the cut line where cubes pierce the surface isn't razor-sharp.</li>
         <li>Add refraction: render a second offscreen pass <em>without</em> the mirror and blend it in under the Fresnel term for a see-through shallow look.</li>
@@ -466,7 +514,7 @@ void SDL_AppQuit(void *appstate, SDL_AppResult)
     </p>
 </section>
 
-<nav class="footnav">
+<nav class="footnav" aria-label="Recipes">
     <a href="30-cascaded-shadow-maps.html">← 30. Cascaded Shadow Maps</a>
     <a href="index.html">Index</a>
     <a href="../bgfx/index.html">bgfx Track →</a>
@@ -478,8 +526,5 @@ void SDL_AppQuit(void *appstate, SDL_AppResult)
     <a href="../index.html">SDL3 Recipes</a> · <a href="index.html">3D Track</a> · Recipe 31
 </footer>
 
-<script src="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/prism.min.js"></script>
-<script src="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/components/prism-c.min.js"></script>
-<script src="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/components/prism-cpp.min.js"></script>
 </body>
 </html>

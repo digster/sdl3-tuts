@@ -4,18 +4,36 @@
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <title>16 · Compute Shaders — bgfx Track — SDL3 Recipes</title>
+    <meta name="description" content="Simulate on the GPU. A bgfx compute program steps a buffer of particles every frame, and the very same buffer is drawn as a point cloud — the data never touches the CPU.">
+    <link rel="canonical" href="https://digster.github.io/sdl3-tuts/bgfx/16-compute-shaders.html">
+    <link rel="icon" href="../favicon.svg" type="image/svg+xml">
+    <meta property="og:type" content="article">
+    <meta property="og:site_name" content="SDL3 Recipes">
+    <meta property="og:title" content="16 · Compute Shaders — bgfx Track — SDL3 Recipes">
+    <meta property="og:description" content="Simulate on the GPU. A bgfx compute program steps a buffer of particles every frame, and the very same buffer is drawn as a point cloud — the data never touches the CPU.">
+    <meta property="og:url" content="https://digster.github.io/sdl3-tuts/bgfx/16-compute-shaders.html">
+    <meta property="og:image" content="https://digster.github.io/sdl3-tuts/bgfx/img/16.webp">
+    <meta name="twitter:card" content="summary_large_image">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/prism/1.30.0/themes/prism-tomorrow.min.css" integrity="sha384-wFjoQjtV1y5jVHbt0p35Ui8aV8GVpEZkyF99OXWqP/eNJDU93D3Ugxkoyh6Y2I4A" crossorigin="anonymous">
     <link rel="stylesheet" href="../style.css">
-    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/themes/prism-tomorrow.min.css">
+    <script defer src="https://cdnjs.cloudflare.com/ajax/libs/prism/1.30.0/prism.min.js" integrity="sha384-xAgN7OCsK5s0d3G18tqRYrxy8hWsPA14E26TMh7Mi9ZM09vaz4EA0DBTl+80F5yC" crossorigin="anonymous"></script>
+    <script defer src="https://cdnjs.cloudflare.com/ajax/libs/prism/1.30.0/components/prism-c.min.js" integrity="sha384-gaD4ncierlmWk42Z3BmTp37/z+Dqt8V4Wf74UjTvFeo+M+SgnEI6Ysd98pWhksQv" crossorigin="anonymous"></script>
+    <script defer src="https://cdnjs.cloudflare.com/ajax/libs/prism/1.30.0/components/prism-cpp.min.js" integrity="sha384-NiOrAquf32LSG3Vuig99LKS03EZPUuM8a51NOp+XXsqx08hUVo3wbNWALY7K/2J8" crossorigin="anonymous"></script>
+    <script defer src="https://cdnjs.cloudflare.com/ajax/libs/prism/1.30.0/components/prism-glsl.min.js" integrity="sha384-pVTxhwiBtNI5Ft7QtXG/tusDcSM4EdV8GKzHytqK5M+rMWbpPRCvDGqjoF70fa21" crossorigin="anonymous"></script>
+    <script defer src="https://cdnjs.cloudflare.com/ajax/libs/prism/1.30.0/components/prism-bash.min.js" integrity="sha384-9WmlN8ABpoFSSHvBGGjhvB3E/D8UkNB9HpLJjBQFC2VSQsM1odiQDv4NbEo+7l15" crossorigin="anonymous"></script>
+    <script defer src="../site.js"></script>
 </head>
 <body>
 
-<nav class="topnav">
+<a class="skip-link" href="#main">Skip to content</a>
+
+<nav class="topnav" aria-label="Breadcrumb">
     <a href="../index.html">SDL3 Recipes</a> ›
     <a href="index.html">bgfx Track</a> ›
     <span>16. Compute Shaders</span>
 </nav>
 
-<main>
+<main id="main">
 
 <header class="recipe-header">
     <span class="badge badge-advanced">Advanced</span>
@@ -25,10 +43,14 @@
         every frame, and the very same buffer is drawn as a point cloud — the
         data never touches the CPU.
     </p>
+    <p class="jump"><a href="#complete-listing">Jump to the complete listing</a></p>
+    <figure class="shot">
+        <img src="img/16.webp" width="960" height="540" alt="A fountain of pink and violet particles spraying upward from a single point.">
+    </figure>
 </header>
 
 <section>
-    <h2>What you'll learn</h2>
+    <h2 id="what-youll-learn">What you'll learn</h2>
     <ul>
         <li>Authoring a bgfx compute shader with <code>BUFFER_RW</code> and <code>NUM_THREADS</code>.</li>
         <li>A dynamic vertex buffer flagged for compute read/write <em>and</em> drawing.</li>
@@ -38,7 +60,7 @@
 </section>
 
 <section>
-    <h2>Prerequisites</h2>
+    <h2 id="prerequisites">Prerequisites</h2>
     <p>
         <a href="11-instancing.html">Recipe 11</a> for buffers-as-data and the
         <code>shaderc</code> workflow from <a href="04-shaders-with-shaderc.html">recipe
@@ -48,9 +70,9 @@
 </section>
 
 <section>
-    <h2>Walkthrough</h2>
+    <h2 id="walkthrough">Walkthrough</h2>
 
-    <h3>A buffer the GPU owns end to end</h3>
+    <h3 id="a-buffer-the-gpu-owns-end-to-end">A buffer the GPU owns end to end</h3>
     <p>
         The particles live in a <strong>dynamic vertex buffer</strong> created
         with two compute flags so the kernel can read and write it, while its
@@ -61,39 +83,43 @@
     .add(bgfx::Attrib::Position,  4, bgfx::AttribType::Float)   // xyz + life
     .add(bgfx::Attrib::TexCoord0, 4, bgfx::AttribType::Float)   // xyz velocity + _
     .end();
-st-&gt;buffer = bgfx::createDynamicVertexBuffer(
-    bgfx::copy(init.data(), uint32_t(init.size() * sizeof(Particle))), layout,
-    BGFX_BUFFER_COMPUTE_READ | BGFX_BUFFER_COMPUTE_WRITE);
+st-&gt;buffer = bgfx::createDynamicVertexBuffer(N, layout, BGFX_BUFFER_COMPUTE_READ_WRITE);
 </code></pre>
     <p>
         Each particle is two <code>vec4</code>s — position+life and velocity —
-        so 32 bytes, matching the layout's stride.
+        so 32 bytes, matching the layout's stride. We pass a count rather than
+        initial data: bgfx doesn't let the CPU fill a buffer that compute writes, so
+        the very first dispatch seeds the particles instead.
     </p>
 
-    <h3>The compute shader</h3>
+    <h3 id="the-compute-shader">The compute shader</h3>
     <p>
         bgfx compute shaders <code>#include "bgfx_compute.sh"</code>, declare
         read/write buffers with <code>BUFFER_RW</code>, and set their workgroup
         size with <code>NUM_THREADS</code>. Each invocation handles one particle,
         keyed off <code>gl_GlobalInvocationID</code>.
     </p>
-<pre><code># cs_particles.sc — gravity fountain; respawn at the nozzle when life runs out
-#include "bgfx_compute.sh"
+<pre data-file="shaders/bgfx/16/cs_particles.sc"><code class="language-glsl">#include "bgfx_compute.sh"
+// Gravity fountain; particles respawn at the nozzle when their life runs out.
 BUFFER_RW(b_particles, vec4, 0);
-uniform vec4 u_params;          // x = dt, y = count, z = time
-NUM_THREADS(64, 1, 1)
+uniform vec4 u_params;          // x = dt, y = count, z = time, w = 1 on the first frame
+
+float hash(float n) { return fract(sin(n) * 43758.5453); }
+
+NUM_THREADS(64, 1, 1)           // must sit directly above main()
 void main() {
     uint id = gl_GlobalInvocationID.x;
     if (float(id) &gt;= u_params.y) return;
-    vec4 p = b_particles[id * 2u + 0u];     // xyz pos, w life
-    vec4 v = b_particles[id * 2u + 1u];     // xyz velocity
+    vec4 p = b_particles[id * 2u + 0u];      // xyz pos, w life
+    vec4 v = b_particles[id * 2u + 1u];      // xyz velocity
     v.y   -= 1.5 * u_params.x;               // gravity
     p.xyz += v.xyz * u_params.x;
-    p.w   -= u_params.x;                      // age
-    if (p.w &lt;= 0.0) {                         // reborn at the nozzle
-        float r = fract(sin(float(id) * 12.9898 + u_params.z) * 43758.5453);
-        float a = r * 6.2831;
-        p = vec4(0.0, -1.6, 0.0, 1.5 + r);
+    p.w   -= u_params.x;                     // age
+    bool first = u_params.w &gt; 0.5;           // the buffer still holds garbage
+    if (first || p.w &lt;= 0.0) {               // (re)born at the nozzle
+        float r = hash(float(id) * 12.9898 + u_params.z);
+        float a = hash(float(id) * 78.233  + u_params.z) * 6.2831;
+        p = vec4(0.0, -1.6, 0.0, first ? 2.5 * r : 1.5 + r);   // stagger the first wave
         v = vec4(cos(a) * 1.1, 2.4 + r, sin(a) * 1.1, 0.0);
     }
     b_particles[id * 2u + 0u] = p;
@@ -101,7 +127,7 @@ void main() {
 }
 </code></pre>
 
-    <h3>Dispatch, then draw</h3>
+    <h3 id="dispatch-then-draw">Dispatch, then draw</h3>
     <p>
         Bind the buffer for the compute view with <code>setBuffer(..., Access::ReadWrite)</code>
         and <code>dispatch</code> one workgroup per 64 particles. Then, on the
@@ -129,13 +155,10 @@ bgfx::submit(1, st-&gt;render);
 </section>
 
 <section>
-    <h2>Complete listing</h2>
+    <h2 id="complete-listing">Complete listing</h2>
     <p>
         A 65k-particle gravity fountain. The CPU only ticks the clock and counts
-        workgroups; the GPU does the rest. Build
-        <code>cs_particles</code> / <code>vs_particle</code> /
-        <code>fs_particle</code> with <code>shaderc</code> (use the
-        <code>compute</code> profile for the first).
+        workgroups; the GPU does the rest.
     </p>
 <pre><code class="language-cpp">/*
  * bgfx/16-compute-shaders.cpp — GPU particle fountain simulated in compute,
@@ -146,18 +169,87 @@ bgfx::submit(1, st-&gt;render);
 #include &lt;SDL3/SDL.h&gt;
 #include &lt;SDL3/SDL_main.h&gt;
 #include &lt;bgfx/bgfx.h&gt;
-#include &lt;bgfx/platform.h&gt;
 #include &lt;bx/math.h&gt;
 #include &lt;cstdint&gt;
-#include &lt;vector&gt;
 
-static void *nativeWindowHandle(SDL_Window *);
-static void *nativeDisplayHandle(SDL_Window *);
-static bgfx::ProgramHandle loadProgram(const char *vs, const char *fs);
-static bgfx::ProgramHandle loadComputeProgram(const char *cs);
+// ---- SDL3 &lt;-&gt; bgfx glue: the same in every recipe, explained in recipe 01 ----
+
+// Fill in the SDL window in bgfx's terms: native handles plus the size in pixels.
+// Everything else in sc is left alone.
+static void describeWindow(SDL_Window *window, bgfx::SwapChain &amp;sc)
+{
+    SDL_PropertiesID props = SDL_GetWindowProperties(window);
+#if defined(SDL_PLATFORM_MACOS)
+    sc.nwh = SDL_GetPointerProperty(props, SDL_PROP_WINDOW_COCOA_WINDOW_POINTER, nullptr);
+#elif defined(SDL_PLATFORM_WIN32)
+    sc.nwh = SDL_GetPointerProperty(props, SDL_PROP_WINDOW_WIN32_HWND_POINTER, nullptr);
+#elif defined(SDL_PLATFORM_LINUX)
+    if (SDL_strcmp(SDL_GetCurrentVideoDriver(), "wayland") == 0) {
+        sc.nwh = SDL_GetPointerProperty(props, SDL_PROP_WINDOW_WAYLAND_SURFACE_POINTER, nullptr);
+        sc.ndt = SDL_GetPointerProperty(props, SDL_PROP_WINDOW_WAYLAND_DISPLAY_POINTER, nullptr);
+    } else {                                         // an X11 window is an integer id
+        sc.nwh = (void *)(uintptr_t)SDL_GetNumberProperty(props, SDL_PROP_WINDOW_X11_WINDOW_NUMBER, 0);
+        sc.ndt = SDL_GetPointerProperty(props, SDL_PROP_WINDOW_X11_DISPLAY_POINTER, nullptr);
+    }
+#endif
+    int w = 0, h = 0;
+    SDL_GetWindowSizeInPixels(window, &amp;w, &amp;h);
+    sc.width = (uint32_t)w; sc.height = (uint32_t)h;
+}
+
+static bool initBgfx(SDL_Window *window)
+{
+    bgfx::renderFrame();                             // before init(): stay on this thread
+
+    bgfx::Init init;
+    init.type  = bgfx::RendererType::Count;          // let bgfx pick the backend
+    init.reset = BGFX_RESET_VSYNC;
+    describeWindow(window, init.swapChain);          // keeps Init's defaults, e.g. a depth buffer
+    if (SDL_strcmp(SDL_GetCurrentVideoDriver(), "wayland") == 0)
+        init.platformData.type = bgfx::NativeWindowHandleType::Wayland;
+    return bgfx::init(init);
+}
+
+// ---- shader loading: the same in every recipe, explained in recipe 03 ----
+
+static bgfx::ShaderHandle loadShader(const char *name)
+{
+    const char *api = "spirv";                       // Vulkan
+    switch (bgfx::getRendererType()) {
+        case bgfx::RendererType::Metal:      api = "metal"; break;
+        case bgfx::RendererType::Direct3D11: api = "dxbc";  break;
+        case bgfx::RendererType::Direct3D12: api = "dxil";  break;
+        case bgfx::RendererType::OpenGL:     api = "glsl";  break;
+        default: break;
+    }
+    char path[96];
+    SDL_snprintf(path, sizeof(path), "shaders/bgfx/16/%s/%s.bin", api, name);
+    size_t size = 0;
+    void *data = SDL_LoadFile(path, &amp;size);
+    if (!data) {
+        SDL_Log("missing %s - run: bash shaders/bgfx/build.sh 16", path);
+        return BGFX_INVALID_HANDLE;
+    }
+    const bgfx::Memory *mem = bgfx::copy(data, (uint32_t)size);
+    SDL_free(data);
+    return bgfx::createShader(mem);
+}
+
+static bgfx::ProgramHandle loadProgram(const char *vs, const char *fs)
+{
+    bgfx::ShaderHandle vsh = loadShader(vs), fsh = loadShader(fs);
+    if (!bgfx::isValid(vsh) || !bgfx::isValid(fsh)) return BGFX_INVALID_HANDLE;
+    return bgfx::createProgram(vsh, fsh, true);      // true: the program owns its shaders
+}
+
+static bgfx::ProgramHandle loadComputeProgram(const char *cs)
+{
+    bgfx::ShaderHandle csh = loadShader(cs);
+    if (!bgfx::isValid(csh)) return BGFX_INVALID_HANDLE;
+    return bgfx::createProgram(csh, true);
+}
 
 static const int N = 65536;
-struct Particle { float pos[4]; float vel[4]; };   // pos.xyz+life, vel.xyz
 
 struct AppState {
     SDL_Window *window = nullptr;
@@ -167,6 +259,8 @@ struct AppState {
     bgfx::ProgramHandle render  = BGFX_INVALID_HANDLE;
     bgfx::UniformHandle u_params = BGFX_INVALID_HANDLE;
     Uint64 startNs = 0, lastNs = 0;
+    bool seeded = false;                             // false until the first dispatch
+    bool ready = false;                              // set once bgfx::init succeeds
 };
 
 static SDL_AppResult fail(const char *what) { SDL_Log("%s: %s", what, SDL_GetError()); return SDL_APP_FAILURE; }
@@ -182,15 +276,8 @@ SDL_AppResult SDL_AppInit(void **appstate, int, char *[])
     if (!st-&gt;window) return fail("SDL_CreateWindow");
     SDL_GetWindowSizeInPixels(st-&gt;window, &amp;st-&gt;width, &amp;st-&gt;height);
 
-    bgfx::renderFrame();
-    bgfx::Init init;
-    init.type              = bgfx::RendererType::Count;
-    init.platformData.nwh  = nativeWindowHandle(st-&gt;window);
-    init.platformData.ndt  = nativeDisplayHandle(st-&gt;window);
-    init.resolution.width  = (uint32_t)st-&gt;width;
-    init.resolution.height = (uint32_t)st-&gt;height;
-    init.resolution.reset  = BGFX_RESET_VSYNC;
-    if (!bgfx::init(init)) return fail("bgfx::init");
+    if (!initBgfx(st-&gt;window)) return fail("bgfx::init");
+    st-&gt;ready = true;
 
     if (!(bgfx::getCaps()-&gt;supported &amp; BGFX_CAPS_COMPUTE)) return fail("compute unsupported");
 
@@ -199,16 +286,9 @@ SDL_AppResult SDL_AppInit(void **appstate, int, char *[])
         .add(bgfx::Attrib::Position,  4, bgfx::AttribType::Float)
         .add(bgfx::Attrib::TexCoord0, 4, bgfx::AttribType::Float).end();
 
-    // Seed the particles with staggered lifetimes so the fountain fills in.
-    std::vector&lt;Particle&gt; seed(N);
-    for (int i = 0; i &lt; N; ++i) {
-        float r = SDL_randf(), a = SDL_randf() * 6.2831f;
-        seed[i] = { { 0, -1.6f, 0, SDL_randf() * 2.0f },
-                    { SDL_cosf(a)*1.1f, 2.4f + r, SDL_sinf(a)*1.1f, 0 } };
-    }
-    st-&gt;buffer = bgfx::createDynamicVertexBuffer(
-        bgfx::copy(seed.data(), uint32_t(seed.size()*sizeof(Particle))), layout,
-        BGFX_BUFFER_COMPUTE_READ | BGFX_BUFFER_COMPUTE_WRITE);
+    // N particles, contents undefined for now: a buffer the GPU writes can't be
+    // filled from the CPU, so the first dispatch seeds it.
+    st-&gt;buffer = bgfx::createDynamicVertexBuffer(N, layout, BGFX_BUFFER_COMPUTE_READ_WRITE);
 
     st-&gt;compute  = loadComputeProgram("cs_particles");
     st-&gt;render   = loadProgram("vs_particle", "fs_particle");
@@ -226,7 +306,9 @@ SDL_AppResult SDL_AppEvent(void *appstate, SDL_Event *e)
     if (e-&gt;type == SDL_EVENT_KEY_DOWN &amp;&amp; e-&gt;key.scancode == SDL_SCANCODE_ESCAPE) return SDL_APP_SUCCESS;
     if (e-&gt;type == SDL_EVENT_WINDOW_PIXEL_SIZE_CHANGED) {
         st-&gt;width = e-&gt;window.data1; st-&gt;height = e-&gt;window.data2;
-        bgfx::reset((uint32_t)st-&gt;width, (uint32_t)st-&gt;height, BGFX_RESET_VSYNC);
+        bgfx::SwapChain sc;                          // fields we don't set keep their value
+        describeWindow(st-&gt;window, sc);
+        bgfx::reset(BGFX_RESET_VSYNC, &amp;sc);
     }
     return SDL_APP_CONTINUE;
 }
@@ -240,7 +322,8 @@ SDL_AppResult SDL_AppIterate(void *appstate)
     float time = (now - st-&gt;startNs) / 1.0e9f;
 
     // --- view 0: simulate ---
-    float params[4] = { dt, (float)N, time, 0 };
+    float params[4] = { dt, (float)N, time, st-&gt;seeded ? 0.0f : 1.0f };
+    st-&gt;seeded = true;
     bgfx::setUniform(st-&gt;u_params, params);
     bgfx::setBuffer(0, st-&gt;buffer, bgfx::Access::ReadWrite);
     bgfx::dispatch(0, st-&gt;compute, (N + 63) / 64, 1, 1);
@@ -272,30 +355,52 @@ void SDL_AppQuit(void *appstate, SDL_AppResult)
     if (bgfx::isValid(st-&gt;buffer))   bgfx::destroy(st-&gt;buffer);
     if (bgfx::isValid(st-&gt;render))   bgfx::destroy(st-&gt;render);
     if (bgfx::isValid(st-&gt;compute))  bgfx::destroy(st-&gt;compute);
-    bgfx::shutdown();
+    if (st-&gt;ready) bgfx::shutdown();
     SDL_DestroyWindow(st-&gt;window);
     delete st;
 }
 </code></pre>
-<pre><code># vs_particle.sc / fs_particle.sc — colour points by remaining life.
-# (vs)
-$input  a_position, a_texcoord0
+</section>
+
+<section>
+    <h2 id="shader-files">Shader files</h2>
+    <p>
+        This recipe's shaders go in <code>shaders/bgfx/16/</code>. Save each block
+        under the name in its header (including the ones shown above), or unzip
+        <a href="shaders.zip" download>shaders.zip</a> in the project root to get every
+        recipe's at once. Then compile them (<a href="04-shaders-with-shaderc.html">recipe
+        04</a> explains how):
+    </p>
+<pre><code class="language-bash">bash shaders/bgfx/build.sh 16
+</code></pre>
+<pre data-file="shaders/bgfx/16/varying.def.sc"><code class="language-glsl">vec4 v_color0    : COLOR0;
+
+vec4 a_position  : POSITION;      // xyz position, w life
+vec4 a_texcoord0 : TEXCOORD0;     // xyz velocity
+</code></pre>
+
+<pre data-file="shaders/bgfx/16/vs_particle.sc"><code class="language-glsl">$input  a_position, a_texcoord0
 $output v_color0
 #include "bgfx_shader.sh"
+// Colour points by remaining life.
 void main() {
     gl_Position = mul(u_modelViewProj, vec4(a_position.xyz, 1.0));
+    gl_PointSize = 2.0;                      // Vulkan requires a size for points
     float life  = a_position.w;
     v_color0    = vec4(0.6 + 0.4 * life, 0.45, 1.0 - 0.3 * life, 1.0);
 }
-# (fs)
-$input v_color0
+</code></pre>
+
+<pre data-file="shaders/bgfx/16/fs_particle.sc"><code class="language-glsl">$input v_color0
 #include "bgfx_shader.sh"
-void main() { gl_FragColor = v_color0; }
+void main() {
+    gl_FragColor = v_color0;
+}
 </code></pre>
 </section>
 
 <section>
-    <h2>Try it yourself</h2>
+    <h2 id="try-it-yourself">Try it yourself</h2>
     <ol>
         <li>Add mouse attraction: feed the cursor's world position in <code>u_params</code> and steer velocities toward it.</li>
         <li>Push <code>N</code> to a million. Only the dispatch count changes; the fountain just gets denser.</li>
@@ -312,7 +417,7 @@ void main() { gl_FragColor = v_color0; }
     </p>
 </section>
 
-<nav class="footnav">
+<nav class="footnav" aria-label="Recipes">
     <a href="15-post-processing-and-bloom.html">← Prev: Post-Processing &amp; Bloom</a>
     <a href="index.html">Index</a>
     <a href="17-skybox-and-cubemaps.html">Next: Skybox &amp; Cubemaps →</a>
@@ -324,8 +429,5 @@ void main() { gl_FragColor = v_color0; }
     <a href="../index.html">SDL3 Recipes</a> · <a href="index.html">bgfx Track</a> · Recipe 16
 </footer>
 
-<script src="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/prism.min.js"></script>
-<script src="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/components/prism-c.min.js"></script>
-<script src="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/components/prism-cpp.min.js"></script>
 </body>
 </html>

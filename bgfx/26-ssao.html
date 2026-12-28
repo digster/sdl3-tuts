@@ -4,18 +4,36 @@
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <title>26 · SSAO — bgfx Track — SDL3 Recipes</title>
+    <meta name="description" content="Contact shadow from the G-buffer you already built. A hemisphere sample kernel plus tiled noise darkens creases and corners; a box blur hides the grain.">
+    <link rel="canonical" href="https://digster.github.io/sdl3-tuts/bgfx/26-ssao.html">
+    <link rel="icon" href="../favicon.svg" type="image/svg+xml">
+    <meta property="og:type" content="article">
+    <meta property="og:site_name" content="SDL3 Recipes">
+    <meta property="og:title" content="26 · SSAO — bgfx Track — SDL3 Recipes">
+    <meta property="og:description" content="Contact shadow from the G-buffer you already built. A hemisphere sample kernel plus tiled noise darkens creases and corners; a box blur hides the grain.">
+    <meta property="og:url" content="https://digster.github.io/sdl3-tuts/bgfx/26-ssao.html">
+    <meta property="og:image" content="https://digster.github.io/sdl3-tuts/bgfx/img/26.webp">
+    <meta name="twitter:card" content="summary_large_image">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/prism/1.30.0/themes/prism-tomorrow.min.css" integrity="sha384-wFjoQjtV1y5jVHbt0p35Ui8aV8GVpEZkyF99OXWqP/eNJDU93D3Ugxkoyh6Y2I4A" crossorigin="anonymous">
     <link rel="stylesheet" href="../style.css">
-    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/themes/prism-tomorrow.min.css">
+    <script defer src="https://cdnjs.cloudflare.com/ajax/libs/prism/1.30.0/prism.min.js" integrity="sha384-xAgN7OCsK5s0d3G18tqRYrxy8hWsPA14E26TMh7Mi9ZM09vaz4EA0DBTl+80F5yC" crossorigin="anonymous"></script>
+    <script defer src="https://cdnjs.cloudflare.com/ajax/libs/prism/1.30.0/components/prism-c.min.js" integrity="sha384-gaD4ncierlmWk42Z3BmTp37/z+Dqt8V4Wf74UjTvFeo+M+SgnEI6Ysd98pWhksQv" crossorigin="anonymous"></script>
+    <script defer src="https://cdnjs.cloudflare.com/ajax/libs/prism/1.30.0/components/prism-cpp.min.js" integrity="sha384-NiOrAquf32LSG3Vuig99LKS03EZPUuM8a51NOp+XXsqx08hUVo3wbNWALY7K/2J8" crossorigin="anonymous"></script>
+    <script defer src="https://cdnjs.cloudflare.com/ajax/libs/prism/1.30.0/components/prism-glsl.min.js" integrity="sha384-pVTxhwiBtNI5Ft7QtXG/tusDcSM4EdV8GKzHytqK5M+rMWbpPRCvDGqjoF70fa21" crossorigin="anonymous"></script>
+    <script defer src="https://cdnjs.cloudflare.com/ajax/libs/prism/1.30.0/components/prism-bash.min.js" integrity="sha384-9WmlN8ABpoFSSHvBGGjhvB3E/D8UkNB9HpLJjBQFC2VSQsM1odiQDv4NbEo+7l15" crossorigin="anonymous"></script>
+    <script defer src="../site.js"></script>
 </head>
 <body>
 
-<nav class="topnav">
+<a class="skip-link" href="#main">Skip to content</a>
+
+<nav class="topnav" aria-label="Breadcrumb">
     <a href="../index.html">SDL3 Recipes</a> ›
     <a href="index.html">bgfx Track</a> ›
     <span>26. SSAO</span>
 </nav>
 
-<main>
+<main id="main">
 
 <header class="recipe-header">
     <span class="badge badge-advanced">Advanced</span>
@@ -26,10 +44,14 @@
         grain; a composite pass folds it into the lighting — the bgfx twin of 3D
         recipe 26, on recipe 24's deferred renderer.
     </p>
+    <p class="jump"><a href="#complete-listing">Jump to the complete listing</a></p>
+    <figure class="shot">
+        <img src="img/26.webp" width="960" height="540" alt="Pale boxes on a floor, with soft darkening where they meet it.">
+    </figure>
 </header>
 
 <section>
-    <h2>What you'll learn</h2>
+    <h2 id="what-youll-learn">What you'll learn</h2>
     <ul>
         <li>Writing a <strong>view-space</strong> G-buffer (position + normal) from bgfx's <code>u_modelView</code>.</li>
         <li>A hemisphere kernel uniform array plus a 4×4 <strong>noise</strong> texture tiled with a REPEAT sampler.</li>
@@ -39,7 +61,7 @@
 </section>
 
 <section>
-    <h2>Prerequisites</h2>
+    <h2 id="prerequisites">Prerequisites</h2>
     <p>
         <a href="24-deferred-rendering.html">Recipe 24 — Deferred Rendering</a> for
         the MRT framebuffer and fullscreen lighting view, and
@@ -51,16 +73,16 @@
 </section>
 
 <section>
-    <h2>Walkthrough</h2>
+    <h2 id="walkthrough">Walkthrough</h2>
 
-    <h3>A view-space G-buffer</h3>
+    <h3 id="a-view-space-g-buffer">A view-space G-buffer</h3>
     <p>
         SSAO works in view space so it can re-project sample points with just the
         projection matrix. bgfx hands the geometry shader <code>u_modelView</code>
         (<code>view · model</code>) as a built-in, so writing view-space position and
         normal is a one-line change from recipe 24's world-space G-buffer.
     </p>
-<pre><code># vs_gbuffer.sc (view space)
+<pre><code class="language-glsl">// vs_gbuffer.sc (view space) (excerpt)
 $input  a_position, a_normal
 $output v_vpos, v_vnormal
 #include "bgfx_shader.sh"
@@ -72,7 +94,7 @@ void main() {
 }
 </code></pre>
 
-    <h3>Kernel and noise</h3>
+    <h3 id="kernel-and-noise">Kernel and noise</h3>
     <p>
         A <code>u_kernel[24]</code> uniform array holds hemisphere points clustered
         near the origin; a 4×4 noise texture of random in-plane vectors, tiled with
@@ -89,61 +111,124 @@ for (int i = 0; i &lt; 24; ++i) {
 bgfx::setUniform(st-&gt;u_kernel, kernel, 24);
 </code></pre>
 
-    <h3>The SSAO fragment shader</h3>
+    <h3 id="the-ssao-fragment-shader">The SSAO fragment shader</h3>
     <p>
         Build a TBN frame from the pixel's normal and the noise vector, place each
         kernel sample in view space, project it with the scene's projection matrix,
         and compare the occluder depth stored there. A range check ignores occluders
         too far to matter.
     </p>
-<pre><code># fs_ssao.sc (excerpt)
+<pre><code class="language-glsl">// fs_ssao.sc (excerpt)
 vec3 sp  = P + mul(TBN, u_kernel[i].xyz) * u_ssaoParams.z;    // view-space sample
 vec4 off = mul(u_projMat, vec4(sp, 1.0));
 off.xyz /= off.w;
 vec2 uv  = off.xy * 0.5 + 0.5;
 if (u_flipY.x &gt; 0.5) uv.y = 1.0 - uv.y;                       // match the G-buffer orientation
-float sd = texture2D(s_pos, uv).z;                            // occluder view-space z
+float sd = texture2D(s_pos, uv).z;                            // what's really at that pixel
 float range = smoothstep(0.0, 1.0, u_ssaoParams.z / abs(P.z - sd));
-occ += (sd &gt;= sp.z + u_ssaoParams.w ? 1.0 : 0.0) * range;
+occ += (sd &lt;= sp.z - u_ssaoParams.w ? 1.0 : 0.0) * range;     // nearer than the sample? occluded
 </code></pre>
 
     <div class="note">
-        <strong>V-orientation is handled; sign and bias still tune.</strong> The
-        projected sample UV is flipped to match the G-buffer via a
+        <strong>Two conventions to get right.</strong> The depth test depends on
+        handedness: bgfx's view space is left-handed, so <em>smaller</em> z is nearer. The
+        <a href="../3d/26-ssao.html">SDL_GPU version</a> is right-handed and compares the
+        other way round. Copy the wrong one and you get bright halos around objects instead
+        of dark creases. The second is texture orientation: the projected UV is flipped by a
         <code>u_flipY</code> uniform driven by
-        <code>bgfx::getCaps()-&gt;originBottomLeft</code>, so AO no longer haloes on
-        non-GL backends. The depth comparison still assumes a right-handed view space,
-        so if AO inverts, flip the <code>sd &gt;= sp.z</code> test or nudge
-        <code>radius</code>/<code>bias</code> — the same knobs 3D recipe 26 carries.
+        <code>bgfx::getCaps()-&gt;originBottomLeft</code>. After that, only
+        <code>radius</code> and <code>bias</code> are left to taste.
     </div>
 </section>
 
 <section>
-    <h2>Complete listing</h2>
+    <h2 id="complete-listing">Complete listing</h2>
     <p>
         A pile of cubes over a floor, rendered to a view-space G-buffer, darkened by
         SSAO (blurred), then composited with one directional light. Press
-        <kbd>Space</kbd> to view the raw AO. Native-handle / <code>loadProgram</code>
-        helpers identical to recipe 03 (elided). Shaders: <code>vs_gbuffer</code> /
-        <code>fs_gbuffer</code>, plus fullscreen <code>fs_ssao</code> /
-        <code>fs_blur</code> / <code>fs_composite</code>.
+        <kbd>Space</kbd> to view the raw AO.
     </p>
 <pre><code class="language-cpp">/*
  * bgfx/26-ssao.cpp — view-space MRT G-buffer (recipe 24) -&gt; SSAO -&gt; blur -&gt; lit
- * composite. Native-handle + loadProgram helpers identical to recipe 03 (elided).
+ * composite.
  * Shaders: vs_gbuffer/fs_gbuffer, vs_fullscreen + fs_ssao/fs_blur/fs_composite.
  */
 #define SDL_MAIN_USE_CALLBACKS 1
 #include &lt;SDL3/SDL.h&gt;
 #include &lt;SDL3/SDL_main.h&gt;
 #include &lt;bgfx/bgfx.h&gt;
-#include &lt;bgfx/platform.h&gt;
 #include &lt;bx/math.h&gt;
 #include &lt;cstdint&gt;
 
-static void *nativeWindowHandle(SDL_Window *);
-static void *nativeDisplayHandle(SDL_Window *);
-static bgfx::ProgramHandle loadProgram(const char *vs, const char *fs);
+// ---- SDL3 &lt;-&gt; bgfx glue: the same in every recipe, explained in recipe 01 ----
+
+// Fill in the SDL window in bgfx's terms: native handles plus the size in pixels.
+// Everything else in sc is left alone.
+static void describeWindow(SDL_Window *window, bgfx::SwapChain &amp;sc)
+{
+    SDL_PropertiesID props = SDL_GetWindowProperties(window);
+#if defined(SDL_PLATFORM_MACOS)
+    sc.nwh = SDL_GetPointerProperty(props, SDL_PROP_WINDOW_COCOA_WINDOW_POINTER, nullptr);
+#elif defined(SDL_PLATFORM_WIN32)
+    sc.nwh = SDL_GetPointerProperty(props, SDL_PROP_WINDOW_WIN32_HWND_POINTER, nullptr);
+#elif defined(SDL_PLATFORM_LINUX)
+    if (SDL_strcmp(SDL_GetCurrentVideoDriver(), "wayland") == 0) {
+        sc.nwh = SDL_GetPointerProperty(props, SDL_PROP_WINDOW_WAYLAND_SURFACE_POINTER, nullptr);
+        sc.ndt = SDL_GetPointerProperty(props, SDL_PROP_WINDOW_WAYLAND_DISPLAY_POINTER, nullptr);
+    } else {                                         // an X11 window is an integer id
+        sc.nwh = (void *)(uintptr_t)SDL_GetNumberProperty(props, SDL_PROP_WINDOW_X11_WINDOW_NUMBER, 0);
+        sc.ndt = SDL_GetPointerProperty(props, SDL_PROP_WINDOW_X11_DISPLAY_POINTER, nullptr);
+    }
+#endif
+    int w = 0, h = 0;
+    SDL_GetWindowSizeInPixels(window, &amp;w, &amp;h);
+    sc.width = (uint32_t)w; sc.height = (uint32_t)h;
+}
+
+static bool initBgfx(SDL_Window *window)
+{
+    bgfx::renderFrame();                             // before init(): stay on this thread
+
+    bgfx::Init init;
+    init.type  = bgfx::RendererType::Count;          // let bgfx pick the backend
+    init.reset = BGFX_RESET_VSYNC;
+    describeWindow(window, init.swapChain);          // keeps Init's defaults, e.g. a depth buffer
+    if (SDL_strcmp(SDL_GetCurrentVideoDriver(), "wayland") == 0)
+        init.platformData.type = bgfx::NativeWindowHandleType::Wayland;
+    return bgfx::init(init);
+}
+
+// ---- shader loading: the same in every recipe, explained in recipe 03 ----
+
+static bgfx::ShaderHandle loadShader(const char *name)
+{
+    const char *api = "spirv";                       // Vulkan
+    switch (bgfx::getRendererType()) {
+        case bgfx::RendererType::Metal:      api = "metal"; break;
+        case bgfx::RendererType::Direct3D11: api = "dxbc";  break;
+        case bgfx::RendererType::Direct3D12: api = "dxil";  break;
+        case bgfx::RendererType::OpenGL:     api = "glsl";  break;
+        default: break;
+    }
+    char path[96];
+    SDL_snprintf(path, sizeof(path), "shaders/bgfx/26/%s/%s.bin", api, name);
+    size_t size = 0;
+    void *data = SDL_LoadFile(path, &amp;size);
+    if (!data) {
+        SDL_Log("missing %s - run: bash shaders/bgfx/build.sh 26", path);
+        return BGFX_INVALID_HANDLE;
+    }
+    const bgfx::Memory *mem = bgfx::copy(data, (uint32_t)size);
+    SDL_free(data);
+    return bgfx::createShader(mem);
+}
+
+static bgfx::ProgramHandle loadProgram(const char *vs, const char *fs)
+{
+    bgfx::ShaderHandle vsh = loadShader(vs), fsh = loadShader(fs);
+    if (!bgfx::isValid(vsh) || !bgfx::isValid(fsh)) return BGFX_INVALID_HANDLE;
+    return bgfx::createProgram(vsh, fsh, true);      // true: the program owns its shaders
+}
 
 struct PNVertex   { float px, py, pz; float nx, ny, nz; };
 struct PosUvVertex { float x, y; float u, v; };
@@ -156,9 +241,10 @@ static const PNVertex kCube[24] = {
     { -0.5f,-0.5f, 0.5f, 0,0,1 },{  0.5f,-0.5f, 0.5f, 0,0,1 },{  0.5f, 0.5f, 0.5f, 0,0,1 },{ -0.5f, 0.5f, 0.5f, 0,0,1 },
     {  0.5f,-0.5f,-0.5f, 0,0,-1 },{ -0.5f,-0.5f,-0.5f, 0,0,-1 },{ -0.5f, 0.5f,-0.5f, 0,0,-1 },{  0.5f, 0.5f,-0.5f, 0,0,-1 },
 };
+// Counter-clockwise on screen from outside: the faces BGFX_STATE_DEFAULT keeps (recipe 08).
 static const uint16_t kIdx[36] = {
-    0,1,2, 0,2,3, 4,5,6, 4,6,7, 8,9,10, 8,10,11,
-    12,13,14, 12,14,15, 16,17,18, 16,18,19, 20,21,22, 20,22,23,
+    0,2,1, 0,3,2, 4,6,5, 4,7,6, 8,10,9, 8,11,10,
+    12,14,13, 12,15,14, 16,18,17, 16,19,18, 20,22,21, 20,23,22,
 };
 
 struct AppState {
@@ -174,6 +260,7 @@ struct AppState {
     bgfx::UniformHandle s_pos = BGFX_INVALID_HANDLE, s_normal = BGFX_INVALID_HANDLE, s_noise = BGFX_INVALID_HANDLE;
     bgfx::UniformHandle s_albedo = BGFX_INVALID_HANDLE, s_ao = BGFX_INVALID_HANDLE;
     float kernel[24][4]; int mode = 0; Uint64 startNs = 0;
+    bool ready = false;                              // set once bgfx::init succeeds
 };
 
 static SDL_AppResult fail(const char *what) { SDL_Log("%s: %s", what, SDL_GetError()); return SDL_APP_FAILURE; }
@@ -223,14 +310,8 @@ SDL_AppResult SDL_AppInit(void **appstate, int, char *[])
     if (!st-&gt;window) return fail("SDL_CreateWindow");
     SDL_GetWindowSizeInPixels(st-&gt;window, &amp;st-&gt;width, &amp;st-&gt;height);
 
-    bgfx::renderFrame();
-    bgfx::Init init;
-    init.type = bgfx::RendererType::Count;
-    init.platformData.nwh = nativeWindowHandle(st-&gt;window);
-    init.platformData.ndt = nativeDisplayHandle(st-&gt;window);
-    init.resolution.width = (uint32_t)st-&gt;width; init.resolution.height = (uint32_t)st-&gt;height;
-    init.resolution.reset = BGFX_RESET_VSYNC;
-    if (!bgfx::init(init)) return fail("bgfx::init");
+    if (!initBgfx(st-&gt;window)) return fail("bgfx::init");
+    st-&gt;ready = true;
 
     st-&gt;layout.begin()
         .add(bgfx::Attrib::Position, 3, bgfx::AttribType::Float)
@@ -245,7 +326,8 @@ SDL_AppResult SDL_AppInit(void **appstate, int, char *[])
     st-&gt;ssao = loadProgram("vs_fullscreen", "fs_ssao");
     st-&gt;blur = loadProgram("vs_fullscreen", "fs_blur");
     st-&gt;comp = loadProgram("vs_fullscreen", "fs_composite");
-    if (!bgfx::isValid(st-&gt;geom) || !bgfx::isValid(st-&gt;ssao)) return fail("loadProgram");
+    if (!bgfx::isValid(st-&gt;geom) || !bgfx::isValid(st-&gt;ssao) ||
+        !bgfx::isValid(st-&gt;blur) || !bgfx::isValid(st-&gt;comp)) return fail("loadProgram");
 
     st-&gt;u_albedo     = bgfx::createUniform("u_albedo",     bgfx::UniformType::Vec4);
     st-&gt;u_projMat    = bgfx::createUniform("u_projMat",    bgfx::UniformType::Mat4);
@@ -276,7 +358,7 @@ SDL_AppResult SDL_AppInit(void **appstate, int, char *[])
         nm-&gt;data[i*4+2]=128; nm-&gt;data[i*4+3]=255;
     }
     st-&gt;noise = bgfx::createTexture2D(4, 4, false, 1, bgfx::TextureFormat::RGBA8,
-                                      BGFX_SAMPLER_POINT | BGFX_SAMPLER_U_REPEAT | BGFX_SAMPLER_V_REPEAT, nm);
+                                      BGFX_SAMPLER_POINT, nm);   // wrap mode defaults to repeat
 
     makeTargets(st, st-&gt;width, st-&gt;height);
     st-&gt;startNs = SDL_GetTicksNS();
@@ -293,7 +375,9 @@ SDL_AppResult SDL_AppEvent(void *appstate, SDL_Event *e)
     }
     if (e-&gt;type == SDL_EVENT_WINDOW_PIXEL_SIZE_CHANGED) {
         st-&gt;width = e-&gt;window.data1; st-&gt;height = e-&gt;window.data2;
-        bgfx::reset((uint32_t)st-&gt;width, (uint32_t)st-&gt;height, BGFX_RESET_VSYNC);
+        bgfx::SwapChain sc;                          // fields we don't set keep their value
+        describeWindow(st-&gt;window, sc);
+        bgfx::reset(BGFX_RESET_VSYNC, &amp;sc);
         makeTargets(st, st-&gt;width, st-&gt;height);
     }
     return SDL_APP_CONTINUE;
@@ -369,7 +453,7 @@ SDL_AppResult SDL_AppIterate(void *appstate)
     bgfx::setViewFrameBuffer(3, BGFX_INVALID_HANDLE);
     bgfx::setViewRect(3, 0, 0, (uint16_t)st-&gt;width, (uint16_t)st-&gt;height);
     bgfx::setViewClear(3, BGFX_CLEAR_COLOR, 0x05060aff, 1.0f, 0);
-    float ld[4] = { 0.4f, 0.7f, 0.6f, 0 };                   // view-space light dir
+    float ld[4] = { 0.4f, 0.7f, -0.6f, 0 };                  // view space: -z is toward the camera
     float cm[4] = { (float)st-&gt;mode, 0, 0, 0 };
     bgfx::setUniform(st-&gt;u_lightDir, ld);
     bgfx::setUniform(st-&gt;u_compMode, cm);
@@ -399,24 +483,46 @@ void SDL_AppQuit(void *appstate, SDL_AppResult)
     if (bgfx::isValid(st-&gt;vbh))      bgfx::destroy(st-&gt;vbh);
     bgfx::ProgramHandle ps[] = { st-&gt;comp, st-&gt;blur, st-&gt;ssao, st-&gt;geom };
     for (bgfx::ProgramHandle p : ps) if (bgfx::isValid(p)) bgfx::destroy(p);
-    bgfx::shutdown();
+    if (st-&gt;ready) bgfx::shutdown();
     SDL_DestroyWindow(st-&gt;window);
     delete st;
 }
 </code></pre>
-<pre><code># vs_gbuffer.sc / fs_gbuffer.sc — view-space position + normal + albedo
-# (vs)
-$input  a_position, a_normal
+</section>
+
+<section>
+    <h2 id="shader-files">Shader files</h2>
+    <p>
+        This recipe's shaders go in <code>shaders/bgfx/26/</code>. Save each block
+        under the name in its header, or unzip
+        <a href="shaders.zip" download>shaders.zip</a> in the project root to get every
+        recipe's at once. Then compile them (<a href="04-shaders-with-shaderc.html">recipe
+        04</a> explains how):
+    </p>
+<pre><code class="language-bash">bash shaders/bgfx/build.sh 26
+</code></pre>
+<pre data-file="shaders/bgfx/26/varying.def.sc"><code class="language-glsl">vec3 v_vpos      : TEXCOORD1;
+vec3 v_vnormal   : NORMAL;
+vec2 v_texcoord0 : TEXCOORD0;
+
+vec3 a_position  : POSITION;
+vec3 a_normal    : NORMAL;
+vec2 a_texcoord0 : TEXCOORD0;
+</code></pre>
+
+<pre data-file="shaders/bgfx/26/vs_gbuffer.sc"><code class="language-glsl">$input  a_position, a_normal
 $output v_vpos, v_vnormal
 #include "bgfx_shader.sh"
+// View-space position + normal.
 void main() {
     vec4 vp     = mul(u_modelView, vec4(a_position, 1.0));
     v_vpos      = vp.xyz;
     v_vnormal   = mul(u_modelView, vec4(a_normal, 0.0)).xyz;
     gl_Position = mul(u_modelViewProj, vec4(a_position, 1.0));
 }
-# (fs)
-$input v_vpos, v_vnormal
+</code></pre>
+
+<pre data-file="shaders/bgfx/26/fs_gbuffer.sc"><code class="language-glsl">$input v_vpos, v_vnormal
 #include "bgfx_shader.sh"
 uniform vec4 u_albedo;
 void main() {
@@ -425,9 +531,20 @@ void main() {
     gl_FragData[2] = vec4(v_vpos, 1.0);               // view-space position
 }
 </code></pre>
-<pre><code># fs_ssao.sc — hemisphere kernel occlusion in view space
-$input v_texcoord0
+
+<pre data-file="shaders/bgfx/26/vs_fullscreen.sc"><code class="language-glsl">$input  a_position, a_texcoord0
+$output v_texcoord0
 #include "bgfx_shader.sh"
+// Fullscreen triangle: positions are already in clip space.
+void main() {
+    gl_Position = vec4(a_position.xy, 0.0, 1.0);
+    v_texcoord0 = a_texcoord0;
+}
+</code></pre>
+
+<pre data-file="shaders/bgfx/26/fs_ssao.sc"><code class="language-glsl">$input v_texcoord0
+#include "bgfx_shader.sh"
+// Hemisphere-kernel occlusion in view space.
 SAMPLER2D(s_pos,    0);
 SAMPLER2D(s_normal, 1);
 SAMPLER2D(s_noise,  2);
@@ -437,7 +554,7 @@ uniform vec4 u_ssaoParams;                 // xy noiseScale, z radius, w bias
 uniform vec4 u_flipY;                      // x &gt; 0.5 : flip the projected sample V
 void main() {
     vec3 P = texture2D(s_pos, v_texcoord0).xyz;
-    if (P.z == 0.0) { gl_FragColor = vec4(1.0); return; }   // background
+    if (P.z == 0.0) { gl_FragColor = vec4_splat(1.0); return; }   // background
     vec3 N  = normalize(texture2D(s_normal, v_texcoord0).xyz);
     vec3 rv = normalize(texture2D(s_noise, v_texcoord0 * u_ssaoParams.xy).xyz * 2.0 - 1.0);
     vec3 T  = normalize(rv - N * dot(rv, N));
@@ -452,16 +569,17 @@ void main() {
         if (u_flipY.x &gt; 0.5) uv.y = 1.0 - uv.y;   // match screenTri's G-buffer orientation
         float sd = texture2D(s_pos, uv).z;
         float range = smoothstep(0.0, 1.0, u_ssaoParams.z / abs(P.z - sd));
-        occ += (sd &gt;= sp.z + u_ssaoParams.w ? 1.0 : 0.0) * range;
+        // Left-handed view space: a smaller z is closer to the camera, so occludes.
+        occ += (sd &lt;= sp.z - u_ssaoParams.w ? 1.0 : 0.0) * range;
     }
     float ao = 1.0 - occ / 24.0;
-    gl_FragColor = vec4(ao, ao, ao, 1.0);
+    gl_FragColor = vec4(vec3_splat(ao), 1.0);
 }
 </code></pre>
-<pre><code># fs_blur.sc / fs_composite.sc
-# (blur — 4x4 box that hides the noise tiling)
-$input v_texcoord0
+
+<pre data-file="shaders/bgfx/26/fs_blur.sc"><code class="language-glsl">$input v_texcoord0
 #include "bgfx_shader.sh"
+// A 4x4 box that hides the noise tiling.
 SAMPLER2D(s_ao, 0);
 uniform vec4 u_texel;                       // xy = 1/size
 void main() {
@@ -471,9 +589,11 @@ void main() {
             sum += texture2D(s_ao, v_texcoord0 + vec2(x, y) * u_texel.xy).r;
     gl_FragColor = vec4_splat(sum / 16.0);
 }
-# (composite — occlusion darkens the ambient term)
-$input v_texcoord0
+</code></pre>
+
+<pre data-file="shaders/bgfx/26/fs_composite.sc"><code class="language-glsl">$input v_texcoord0
 #include "bgfx_shader.sh"
+// Occlusion darkens the ambient term.
 SAMPLER2D(s_albedo, 0);
 SAMPLER2D(s_normal, 1);
 SAMPLER2D(s_ao,     2);
@@ -486,14 +606,14 @@ void main() {
     if (dot(N, N) &lt; 0.5) { gl_FragColor = vec4(0.02, 0.02, 0.03, 1.0); return; }
     vec3 albedo = texture2D(s_albedo, v_texcoord0).rgb;
     float diff = max(dot(normalize(N), normalize(u_lightDir.xyz)), 0.0);
-    vec3 col = albedo * 0.35 * ao + albedo * diff * 0.8;
+    vec3 col = albedo * 0.35 * ao + albedo * diff * 0.55;
     gl_FragColor = vec4(col, 1.0);
 }
 </code></pre>
 </section>
 
 <section>
-    <h2>Try it yourself</h2>
+    <h2 id="try-it-yourself">Try it yourself</h2>
     <ol>
         <li>Press <kbd>Space</kbd> to view the blurred AO, then bypass the blur view and watch the 4×4 noise grain reappear.</li>
         <li>Bind <code>radius</code> and <code>bias</code> in <code>u_ssaoParams</code> to keys and sweep them — too large occludes distant geometry, too small vanishes.</li>
@@ -502,7 +622,7 @@ void main() {
     </ol>
 </section>
 
-<nav class="footnav">
+<nav class="footnav" aria-label="Recipes">
     <a href="25-hdr-tone-mapping.html">← 25. HDR &amp; Tone Mapping</a>
     <a href="index.html">Index</a>
     <a href="27-occlusion-queries.html">Next: Occlusion Queries →</a>
@@ -514,8 +634,5 @@ void main() {
     <a href="../index.html">SDL3 Recipes</a> · <a href="index.html">bgfx Track</a> · Recipe 26
 </footer>
 
-<script src="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/prism.min.js"></script>
-<script src="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/components/prism-c.min.js"></script>
-<script src="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/components/prism-cpp.min.js"></script>
 </body>
 </html>

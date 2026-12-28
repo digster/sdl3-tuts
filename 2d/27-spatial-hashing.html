@@ -4,18 +4,34 @@
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <title>27 · Spatial Hashing — 2D Track — SDL3 Recipes</title>
+    <meta name="description" content="Collision that scales. Checking every pair of N objects is O(n²) and melts at a few hundred entities; a uniform-grid broad phase only compares objects in the same or neighbouring cells.">
+    <link rel="canonical" href="https://digster.github.io/sdl3-tuts/2d/27-spatial-hashing.html">
+    <link rel="icon" href="../favicon.svg" type="image/svg+xml">
+    <meta property="og:type" content="article">
+    <meta property="og:site_name" content="SDL3 Recipes">
+    <meta property="og:title" content="27 · Spatial Hashing — 2D Track — SDL3 Recipes">
+    <meta property="og:description" content="Collision that scales. Checking every pair of N objects is O(n²) and melts at a few hundred entities; a uniform-grid broad phase only compares objects in the same or neighbouring cells.">
+    <meta property="og:url" content="https://digster.github.io/sdl3-tuts/2d/27-spatial-hashing.html">
+    <meta property="og:image" content="https://digster.github.io/sdl3-tuts/2d/img/27.webp">
+    <meta name="twitter:card" content="summary_large_image">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/prism/1.30.0/themes/prism-tomorrow.min.css" integrity="sha384-wFjoQjtV1y5jVHbt0p35Ui8aV8GVpEZkyF99OXWqP/eNJDU93D3Ugxkoyh6Y2I4A" crossorigin="anonymous">
     <link rel="stylesheet" href="../style.css">
-    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/themes/prism-tomorrow.min.css">
+    <script defer src="https://cdnjs.cloudflare.com/ajax/libs/prism/1.30.0/prism.min.js" integrity="sha384-xAgN7OCsK5s0d3G18tqRYrxy8hWsPA14E26TMh7Mi9ZM09vaz4EA0DBTl+80F5yC" crossorigin="anonymous"></script>
+    <script defer src="https://cdnjs.cloudflare.com/ajax/libs/prism/1.30.0/components/prism-c.min.js" integrity="sha384-gaD4ncierlmWk42Z3BmTp37/z+Dqt8V4Wf74UjTvFeo+M+SgnEI6Ysd98pWhksQv" crossorigin="anonymous"></script>
+    <script defer src="https://cdnjs.cloudflare.com/ajax/libs/prism/1.30.0/components/prism-cpp.min.js" integrity="sha384-NiOrAquf32LSG3Vuig99LKS03EZPUuM8a51NOp+XXsqx08hUVo3wbNWALY7K/2J8" crossorigin="anonymous"></script>
+    <script defer src="../site.js"></script>
 </head>
 <body>
 
-<nav class="topnav">
+<a class="skip-link" href="#main">Skip to content</a>
+
+<nav class="topnav" aria-label="Breadcrumb">
     <a href="../index.html">SDL3 Recipes</a> ›
     <a href="index.html">2D Track</a> ›
     <span>27. Spatial Hashing</span>
 </nav>
 
-<main>
+<main id="main">
 
 <header class="recipe-header">
     <span class="badge badge-advanced">Advanced</span>
@@ -26,10 +42,14 @@
         objects in the same or neighbouring cells. Toggle the two and watch the
         millisecond counter.
     </p>
+    <p class="jump"><a href="#complete-listing">Jump to the complete listing</a></p>
+    <figure class="shot">
+        <img src="img/27.webp" width="900" height="640" alt="Hundreds of small blue balls colliding in a window, with a timing bar at the top.">
+    </figure>
 </header>
 
 <section>
-    <h2>What you'll learn</h2>
+    <h2 id="what-youll-learn">What you'll learn</h2>
     <ul>
         <li>Why brute-force pair testing is O(n²) and where it falls over.</li>
         <li>A <strong>uniform spatial hash</strong>: bucket objects by <code>(x/cell, y/cell)</code> each frame.</li>
@@ -39,7 +59,7 @@
 </section>
 
 <section>
-    <h2>Prerequisites</h2>
+    <h2 id="prerequisites">Prerequisites</h2>
     <p>
         <a href="07-collision-detection.html">Recipe 07 — Collision Detection</a>
         for the circle-circle test this accelerates, and
@@ -49,9 +69,9 @@
 </section>
 
 <section>
-    <h2>Walkthrough</h2>
+    <h2 id="walkthrough">Walkthrough</h2>
 
-    <h3>The O(n²) wall</h3>
+    <h3 id="the-o-n-wall">The O(n²) wall</h3>
     <p>
         The naive collision loop compares object <code>i</code> against every
         <code>j &gt; i</code>. That's <code>n(n−1)/2</code> tests: fine for 50
@@ -61,7 +81,7 @@
         runs on plausible ones.
     </p>
 
-    <h3>Bucket by cell</h3>
+    <h3 id="bucket-by-cell">Bucket by cell</h3>
     <p>
         Pick a cell size roughly the diameter of an object. Each frame, clear the
         grid and drop every object into the bucket for its cell. Hash the cell
@@ -80,7 +100,7 @@ for (int i = 0; i &lt; N; ++i) {
 }
 </code></pre>
 
-    <h3>Only nearby cells</h3>
+    <h3 id="only-nearby-cells">Only nearby cells</h3>
     <p>
         Two objects can only touch if they share a cell or sit in adjacent ones. So
         for each cell, test its members against each other <em>and</em> against the
@@ -116,7 +136,7 @@ for (int cy = 0; cy &lt; GH; ++cy)
 </section>
 
 <section>
-    <h2>Complete listing</h2>
+    <h2 id="complete-listing">Complete listing</h2>
     <p>
         Several hundred bouncing balls resolving elastic collisions. Press
         <kbd>Space</kbd> to switch between the grid broad phase and brute force, and
@@ -244,15 +264,15 @@ SDL_AppResult SDL_AppIterate(void *appstate)
 {
     AppState *st = static_cast&lt;AppState *&gt;(appstate);
     Uint64 now = SDL_GetTicksNS();
-    float dt = (now - st-&gt;last_ns) / 1.0e9f;
+    float dt = SDL_min((now - st-&gt;last_ns) / 1.0e9f, 0.05f);   // clamp: see recipe 04
     st-&gt;last_ns = now;
 
     for (auto &amp;b : st-&gt;balls) {                 // integrate + bounce off walls
         b.x += b.vx * dt; b.y += b.vy * dt;
-        if (b.x &lt; RADIUS)         { b.x = RADIUS;         b.vx = -b.vx; }
-        if (b.x &gt; WIN_W - RADIUS) { b.x = WIN_W - RADIUS; b.vx = -b.vx; }
-        if (b.y &lt; RADIUS)         { b.y = RADIUS;         b.vy = -b.vy; }
-        if (b.y &gt; WIN_H - RADIUS) { b.y = WIN_H - RADIUS; b.vy = -b.vy; }
+        if (b.x &lt; RADIUS)         { b.x = RADIUS;         b.vx =  SDL_fabsf(b.vx); }
+        if (b.x &gt; WIN_W - RADIUS) { b.x = WIN_W - RADIUS; b.vx = -SDL_fabsf(b.vx); }
+        if (b.y &lt; RADIUS)         { b.y = RADIUS;         b.vy =  SDL_fabsf(b.vy); }
+        if (b.y &gt; WIN_H - RADIUS) { b.y = WIN_H - RADIUS; b.vy = -SDL_fabsf(b.vy); }
     }
 
     // Time only the collision pass with the high-resolution counter.
@@ -292,7 +312,7 @@ void SDL_AppQuit(void *appstate, SDL_AppResult)
 </section>
 
 <section>
-    <h2>Try it yourself</h2>
+    <h2 id="try-it-yourself">Try it yourself</h2>
     <ol>
         <li>Push the count to a few thousand and watch the brute-force bar hit the ceiling while the grid bar barely moves — the O(n²) vs O(n) gap made visible.</li>
         <li>Sweep <code>CELL</code> from tiny to huge and note the U-shaped cost: both extremes are slow, one diameter is best.</li>
@@ -301,7 +321,7 @@ void SDL_AppQuit(void *appstate, SDL_AppResult)
     </ol>
 </section>
 
-<nav class="footnav">
+<nav class="footnav" aria-label="Recipes">
     <a href="26-astar-pathfinding.html">← 26. A* Pathfinding</a>
     <a href="index.html">Index</a>
     <a href="28-mini-game-asteroids.html">Next: Mini Game — Asteroids →</a>
@@ -313,8 +333,5 @@ void SDL_AppQuit(void *appstate, SDL_AppResult)
     <a href="../index.html">SDL3 Recipes</a> · <a href="index.html">2D Track</a> · Recipe 27
 </footer>
 
-<script src="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/prism.min.js"></script>
-<script src="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/components/prism-c.min.js"></script>
-<script src="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/components/prism-cpp.min.js"></script>
 </body>
 </html>

@@ -4,18 +4,34 @@
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <title>07 · Depth Testing — 3D Track — SDL3 Recipes</title>
+    <meta name="description" content="Fix the broken cube. Allocate a depth texture, attach it to the render pass, and let the GPU sort faces for you.">
+    <link rel="canonical" href="https://digster.github.io/sdl3-tuts/3d/07-depth-testing.html">
+    <link rel="icon" href="../favicon.svg" type="image/svg+xml">
+    <meta property="og:type" content="article">
+    <meta property="og:site_name" content="SDL3 Recipes">
+    <meta property="og:title" content="07 · Depth Testing — 3D Track — SDL3 Recipes">
+    <meta property="og:description" content="Fix the broken cube. Allocate a depth texture, attach it to the render pass, and let the GPU sort faces for you.">
+    <meta property="og:url" content="https://digster.github.io/sdl3-tuts/3d/07-depth-testing.html">
+    <meta property="og:image" content="https://digster.github.io/sdl3-tuts/3d/img/07.webp">
+    <meta name="twitter:card" content="summary_large_image">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/prism/1.30.0/themes/prism-tomorrow.min.css" integrity="sha384-wFjoQjtV1y5jVHbt0p35Ui8aV8GVpEZkyF99OXWqP/eNJDU93D3Ugxkoyh6Y2I4A" crossorigin="anonymous">
     <link rel="stylesheet" href="../style.css">
-    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/themes/prism-tomorrow.min.css">
+    <script defer src="https://cdnjs.cloudflare.com/ajax/libs/prism/1.30.0/prism.min.js" integrity="sha384-xAgN7OCsK5s0d3G18tqRYrxy8hWsPA14E26TMh7Mi9ZM09vaz4EA0DBTl+80F5yC" crossorigin="anonymous"></script>
+    <script defer src="https://cdnjs.cloudflare.com/ajax/libs/prism/1.30.0/components/prism-c.min.js" integrity="sha384-gaD4ncierlmWk42Z3BmTp37/z+Dqt8V4Wf74UjTvFeo+M+SgnEI6Ysd98pWhksQv" crossorigin="anonymous"></script>
+    <script defer src="https://cdnjs.cloudflare.com/ajax/libs/prism/1.30.0/components/prism-cpp.min.js" integrity="sha384-NiOrAquf32LSG3Vuig99LKS03EZPUuM8a51NOp+XXsqx08hUVo3wbNWALY7K/2J8" crossorigin="anonymous"></script>
+    <script defer src="../site.js"></script>
 </head>
 <body>
 
-<nav class="topnav">
+<a class="skip-link" href="#main">Skip to content</a>
+
+<nav class="topnav" aria-label="Breadcrumb">
     <a href="../index.html">SDL3 Recipes</a> ›
     <a href="index.html">3D Track</a> ›
     <span>07. Depth Testing</span>
 </nav>
 
-<main>
+<main id="main">
 
 <header class="recipe-header">
     <span class="badge badge-intermediate">Intermediate</span>
@@ -24,10 +40,14 @@
         Fix the broken cube. Allocate a depth texture, attach it to the render
         pass, and let the GPU sort faces for you.
     </p>
+    <p class="jump"><a href="#complete-listing">Jump to the complete listing</a></p>
+    <figure class="shot">
+        <img src="img/07.webp" width="800" height="600" alt="A solid cube with correctly hidden back faces: cyan and blue at the sides, green on top.">
+    </figure>
 </header>
 
 <section>
-    <h2>What you'll learn</h2>
+    <h2 id="what-youll-learn">What you'll learn</h2>
     <ul>
         <li>What the depth buffer is and why every 3D scene needs one.</li>
         <li>How to allocate an <code>SDL_GPUTexture</code> with a depth format.</li>
@@ -37,14 +57,14 @@
 </section>
 
 <section>
-    <h2>Prerequisites</h2>
+    <h2 id="prerequisites">Prerequisites</h2>
     <p><a href="06-the-3d-cube.html">Recipe 06 — The 3D Cube</a>.</p>
 </section>
 
 <section>
-    <h2>Walkthrough</h2>
+    <h2 id="walkthrough">Walkthrough</h2>
 
-    <h3>The idea</h3>
+    <h3 id="the-idea">The idea</h3>
     <p>
         Alongside the colour render target, the GPU also keeps a
         <em>depth target</em>: one float per pixel that records how far away
@@ -53,7 +73,7 @@
         further, it's discarded — the closer pixel wins. End of overdraw bug.
     </p>
 
-    <h3>Create a depth texture</h3>
+    <h3 id="create-a-depth-texture">Create a depth texture</h3>
     <p>
         Allocate it at the current swapchain size. If the window resizes, you
         re-create — for this recipe we'll handle resize lazily by tracking the
@@ -74,7 +94,7 @@
 }
 </code></pre>
 
-    <h3>Pipeline changes</h3>
+    <h3 id="pipeline-changes">Pipeline changes</h3>
     <p>
         Tell the pipeline which depth format you'll use, then enable
         depth-test + depth-write with the standard "less than" comparison:
@@ -87,7 +107,7 @@ pci.depth_stencil_state.enable_depth_write = true;
 pci.depth_stencil_state.compare_op         = SDL_GPU_COMPAREOP_LESS;
 </code></pre>
 
-    <h3>Render-pass changes</h3>
+    <h3 id="render-pass-changes">Render-pass changes</h3>
 <pre><code class="language-cpp">SDL_GPUDepthStencilTargetInfo dti{};
 dti.texture     = st-&gt;depth;
 dti.clear_depth = 1.0f;                          // farthest possible
@@ -103,7 +123,7 @@ SDL_GPURenderPass *pass = SDL_BeginGPURenderPass(cmd, &amp;cti, 1, &amp;dti);
         memory.
     </p>
 
-    <h3>Handling resize</h3>
+    <h3 id="handling-resize">Handling resize</h3>
     <p>
         We re-create the depth texture only when the swapchain reports a
         different size than the one we used last time:
@@ -126,7 +146,7 @@ SDL_GPURenderPass *pass = SDL_BeginGPURenderPass(cmd, &amp;cti, 1, &amp;dti);
 </section>
 
 <section>
-    <h2>Complete listing</h2>
+    <h2 id="complete-listing">Complete listing</h2>
     <p>The recipe-06 cube, plus everything above.</p>
 <pre><code class="language-cpp">/*
  * 07-depth-testing.cpp — the 3D cube with a depth attachment that actually
@@ -188,10 +208,36 @@ struct AppState {
 };
 
 static SDL_AppResult fail(const char *w){ SDL_Log("%s: %s", w, SDL_GetError()); return SDL_APP_FAILURE; }
-static SDL_GPUShader *make_shader(SDL_GPUDevice *d, const char *src, SDL_GPUShaderStage s, const char *e, Uint32 ubo){
-    SDL_GPUShaderCreateInfo i{}; i.code=(const Uint8*)src; i.code_size=std::strlen(src);
-    i.entrypoint=e; i.format=SDL_GPU_SHADERFORMAT_MSL; i.stage=s; i.num_uniform_buffers=ubo;
-    return SDL_CreateGPUShader(d, &amp;i);
+// SPIR-V twin of a shader, for every backend except Metal. The files come from
+// this site's shaders.zip, unzipped in the project root (recipe 02 explains).
+static void *load_spirv(const char *entry, size_t *size)
+{
+    char path[64];
+    SDL_snprintf(path, sizeof(path), "shaders/3d/07/%s.spv", entry);
+    void *data = SDL_LoadFile(path, size);
+    if (!data) SDL_Log("missing %s - unzip shaders.zip in the project root", path);
+    return data;
+}
+
+// Metal compiles the MSL string at runtime; other backends take the SPIR-V twin.
+static SDL_GPUShader *make_shader(SDL_GPUDevice *dev, const char *msl, SDL_GPUShaderStage stage,
+                                  const char *entry, Uint32 ubo = 0, Uint32 samplers = 0)
+{
+    SDL_GPUShaderCreateInfo i{};
+    i.stage = stage; i.num_uniform_buffers = ubo; i.num_samplers = samplers;
+    void *spv = nullptr;
+    if (SDL_GetGPUShaderFormats(dev) &amp; SDL_GPU_SHADERFORMAT_MSL) {
+        i.format = SDL_GPU_SHADERFORMAT_MSL;   i.entrypoint = entry;
+        i.code = (const Uint8 *)msl;           i.code_size = SDL_strlen(msl);
+    } else {
+        spv = load_spirv(entry, &amp;i.code_size);
+        if (!spv) return nullptr;
+        i.format = SDL_GPU_SHADERFORMAT_SPIRV; i.entrypoint = "main";
+        i.code = (const Uint8 *)spv;
+    }
+    SDL_GPUShader *shader = SDL_CreateGPUShader(dev, &amp;i);
+    SDL_free(spv);
+    return shader;
 }
 static bool upload(SDL_GPUDevice *dev, SDL_GPUBuffer *dst, const void *src, Uint32 size){
     SDL_GPUTransferBufferCreateInfo tbi{}; tbi.usage=SDL_GPU_TRANSFERBUFFERUSAGE_UPLOAD; tbi.size=size;
@@ -223,9 +269,10 @@ SDL_AppResult SDL_AppInit(void **appstate, int, char *[])
     SDL_SetAppMetadata("Depth Testing", "1.0", "com.example.sdl3.depth");
     if (!SDL_Init(SDL_INIT_VIDEO)) return fail("init");
     AppState *st = new AppState(); *appstate = st;
-    st-&gt;device = SDL_CreateGPUDevice(SDL_GPU_SHADERFORMAT_MSL, true, nullptr);
-    st-&gt;window = SDL_CreateWindow("Depth Testing", 800, 600, SDL_WINDOW_RESIZABLE);
-    SDL_ClaimWindowForGPUDevice(st-&gt;device, st-&gt;window);
+    st-&gt;device = SDL_CreateGPUDevice(SDL_GPU_SHADERFORMAT_MSL | SDL_GPU_SHADERFORMAT_SPIRV, true, nullptr);
+    if (!st-&gt;device) return fail("CreateGPUDevice");
+    st-&gt;window = SDL_CreateWindow("Depth Testing", 800, 600, SDL_WINDOW_RESIZABLE | SDL_WINDOW_HIGH_PIXEL_DENSITY);
+    if (!st-&gt;window || !SDL_ClaimWindowForGPUDevice(st-&gt;device, st-&gt;window)) return fail("window");
 
     SDL_GPUBufferCreateInfo vbi{}; vbi.usage=SDL_GPU_BUFFERUSAGE_VERTEX; vbi.size=sizeof(kCube);
     st-&gt;vbuf = SDL_CreateGPUBuffer(st-&gt;device, &amp;vbi);
@@ -236,6 +283,7 @@ SDL_AppResult SDL_AppInit(void **appstate, int, char *[])
 
     SDL_GPUShader *vs = make_shader(st-&gt;device, kVS, SDL_GPU_SHADERSTAGE_VERTEX,   "vertexMain", 1);
     SDL_GPUShader *fs = make_shader(st-&gt;device, kFS, SDL_GPU_SHADERSTAGE_FRAGMENT, "fragmentMain", 0);
+    if (!vs || !fs) return fail("shader");
 
     SDL_GPUVertexBufferDescription vb{}; vb.slot=0; vb.pitch=sizeof(Vertex); vb.input_rate=SDL_GPU_VERTEXINPUTRATE_VERTEX;
     SDL_GPUVertexAttribute attrs[2]{};
@@ -337,7 +385,7 @@ void SDL_AppQuit(void *appstate, SDL_AppResult)
 </section>
 
 <section>
-    <h2>Try it yourself</h2>
+    <h2 id="try-it-yourself">Try it yourself</h2>
     <ol>
         <li>Disable depth-write but keep depth-test. The cube still renders correctly until any face draws into a place that was already further — then ghost faces reappear.</li>
         <li>Change <code>compare_op</code> to <code>GREATER</code>. Now far faces hide near ones — the cube looks inside-out.</li>
@@ -345,7 +393,7 @@ void SDL_AppQuit(void *appstate, SDL_AppResult)
     </ol>
 </section>
 
-<nav class="footnav">
+<nav class="footnav" aria-label="Recipes">
     <a href="06-the-3d-cube.html">← 06. The 3D Cube</a>
     <a href="index.html">Index</a>
     <a href="08-textures-and-samplers.html">Next: Textures &amp; Samplers →</a>
@@ -357,8 +405,5 @@ void SDL_AppQuit(void *appstate, SDL_AppResult)
     <a href="../index.html">SDL3 Recipes</a> · <a href="index.html">3D Track</a> · Recipe 07
 </footer>
 
-<script src="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/prism.min.js"></script>
-<script src="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/components/prism-c.min.js"></script>
-<script src="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/components/prism-cpp.min.js"></script>
 </body>
 </html>

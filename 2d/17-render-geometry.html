@@ -4,18 +4,34 @@
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <title>17 · SDL_RenderGeometry Meshes — 2D Track — SDL3 Recipes</title>
+    <meta name="description" content="Drop below the set-then-draw primitive API and feed the renderer raw triangles. Per-vertex colour, per-vertex texture coordinates, arbitrary polygons — all from one call.">
+    <link rel="canonical" href="https://digster.github.io/sdl3-tuts/2d/17-render-geometry.html">
+    <link rel="icon" href="../favicon.svg" type="image/svg+xml">
+    <meta property="og:type" content="article">
+    <meta property="og:site_name" content="SDL3 Recipes">
+    <meta property="og:title" content="17 · SDL_RenderGeometry Meshes — 2D Track — SDL3 Recipes">
+    <meta property="og:description" content="Drop below the set-then-draw primitive API and feed the renderer raw triangles. Per-vertex colour, per-vertex texture coordinates, arbitrary polygons — all from one call.">
+    <meta property="og:url" content="https://digster.github.io/sdl3-tuts/2d/17-render-geometry.html">
+    <meta property="og:image" content="https://digster.github.io/sdl3-tuts/2d/img/17.webp">
+    <meta name="twitter:card" content="summary_large_image">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/prism/1.30.0/themes/prism-tomorrow.min.css" integrity="sha384-wFjoQjtV1y5jVHbt0p35Ui8aV8GVpEZkyF99OXWqP/eNJDU93D3Ugxkoyh6Y2I4A" crossorigin="anonymous">
     <link rel="stylesheet" href="../style.css">
-    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/themes/prism-tomorrow.min.css">
+    <script defer src="https://cdnjs.cloudflare.com/ajax/libs/prism/1.30.0/prism.min.js" integrity="sha384-xAgN7OCsK5s0d3G18tqRYrxy8hWsPA14E26TMh7Mi9ZM09vaz4EA0DBTl+80F5yC" crossorigin="anonymous"></script>
+    <script defer src="https://cdnjs.cloudflare.com/ajax/libs/prism/1.30.0/components/prism-c.min.js" integrity="sha384-gaD4ncierlmWk42Z3BmTp37/z+Dqt8V4Wf74UjTvFeo+M+SgnEI6Ysd98pWhksQv" crossorigin="anonymous"></script>
+    <script defer src="https://cdnjs.cloudflare.com/ajax/libs/prism/1.30.0/components/prism-cpp.min.js" integrity="sha384-NiOrAquf32LSG3Vuig99LKS03EZPUuM8a51NOp+XXsqx08hUVo3wbNWALY7K/2J8" crossorigin="anonymous"></script>
+    <script defer src="../site.js"></script>
 </head>
 <body>
 
-<nav class="topnav">
+<a class="skip-link" href="#main">Skip to content</a>
+
+<nav class="topnav" aria-label="Breadcrumb">
     <a href="../index.html">SDL3 Recipes</a> ›
     <a href="index.html">2D Track</a> ›
     <span>17. SDL_RenderGeometry Meshes</span>
 </nav>
 
-<main>
+<main id="main">
 
 <header class="recipe-header">
     <span class="badge badge-intermediate">Intermediate</span>
@@ -25,10 +41,14 @@
         triangles. Per-vertex colour, per-vertex texture coordinates, arbitrary
         polygons — all from one call.
     </p>
+    <p class="jump"><a href="#complete-listing">Jump to the complete listing</a></p>
+    <figure class="shot">
+        <img src="img/17.webp" width="800" height="480" alt="A smoothly blended colour wheel next to a yellow and navy checkerboard, both drawn as triangle meshes.">
+    </figure>
 </header>
 
 <section>
-    <h2>What you'll learn</h2>
+    <h2 id="what-youll-learn">What you'll learn</h2>
     <ul>
         <li>The <code>SDL_Vertex</code> struct — a position, a colour, and a texture coordinate per corner.</li>
         <li>Drawing a mesh with <code>SDL_RenderGeometry</code> and an optional index array.</li>
@@ -38,7 +58,7 @@
 </section>
 
 <section>
-    <h2>Prerequisites</h2>
+    <h2 id="prerequisites">Prerequisites</h2>
     <p>
         <a href="02-drawing-primitives.html">Recipe 02 — Drawing Primitives</a>
         for the set-then-draw model we're contrasting against, and
@@ -48,9 +68,9 @@
 </section>
 
 <section>
-    <h2>Walkthrough</h2>
+    <h2 id="walkthrough">Walkthrough</h2>
 
-    <h3>One vertex, three pieces of data</h3>
+    <h3 id="one-vertex-three-pieces-of-data">One vertex, three pieces of data</h3>
     <p>
         Everything in recipe 02 used the renderer's <em>current</em> draw colour:
         you set one colour, then drew one shape in it. That model can't make a
@@ -72,7 +92,7 @@
         sampling vary smoothly between the corners.
     </p>
 
-    <h3>A gradient triangle</h3>
+    <h3 id="a-gradient-triangle">A gradient triangle</h3>
     <p>
         The simplest mesh is three vertices, no index array, no texture. Give
         each corner a different colour and the face becomes a smooth gradient —
@@ -94,7 +114,7 @@ SDL_RenderGeometry(renderer, nullptr, tri, 3, nullptr, 0);
         in order, three at a time".
     </p>
 
-    <h3>A polygon as a triangle fan</h3>
+    <h3 id="a-polygon-as-a-triangle-fan">A polygon as a triangle fan</h3>
     <p>
         A filled circle or regular polygon is a <strong>fan</strong>: one centre
         vertex, then a ring of rim vertices, and a triangle joining the centre to
@@ -128,7 +148,7 @@ SDL_RenderGeometry(renderer, nullptr, v, SEG + 1, idx, SEG * 3);
         polygon rounds into a disc — the only cost is more triangles.
     </p>
 
-    <h3>A textured quad</h3>
+    <h3 id="a-textured-quad">A textured quad</h3>
     <p>
         Bind a texture and the <code>tex_coord</code> field comes alive. A quad
         is two triangles — four corner vertices, six indices. The texture
@@ -162,7 +182,7 @@ SDL_RenderGeometry(renderer, tex, q, 4, qi, 6);
 </section>
 
 <section>
-    <h2>Complete listing</h2>
+    <h2 id="complete-listing">Complete listing</h2>
     <p>
         A smooth multi-colour polygon fan spins on the left while a textured quad
         sits on the right, sampling a checkerboard we build in code. The fan's
@@ -249,7 +269,7 @@ SDL_AppResult SDL_AppIterate(void *appstate)
 {
     AppState *st = static_cast&lt;AppState *&gt;(appstate);
     Uint64 now = SDL_GetTicksNS();
-    float dt = (now - st-&gt;last_ns) / 1.0e9f;
+    float dt = SDL_min((now - st-&gt;last_ns) / 1.0e9f, 0.05f);   // clamp: see recipe 04
     st-&gt;last_ns = now;
     st-&gt;angle += dt * 0.6f;
 
@@ -304,7 +324,7 @@ void SDL_AppQuit(void *appstate, SDL_AppResult)
 </section>
 
 <section>
-    <h2>Try it yourself</h2>
+    <h2 id="try-it-yourself">Try it yourself</h2>
     <ol>
         <li>Turn the fan into a perfectly smooth disc by raising <code>SEG</code> to 96 or 128 — count the triangles and notice the edges vanish.</li>
         <li>Texture-map the fan: give each rim vertex a <code>tex_coord</code> on a unit circle (<code>0.5 + 0.5*cos</code>, <code>0.5 + 0.5*sin</code>) and pass the checker texture instead of <code>nullptr</code>.</li>
@@ -313,7 +333,7 @@ void SDL_AppQuit(void *appstate, SDL_AppResult)
     </ol>
 </section>
 
-<nav class="footnav">
+<nav class="footnav" aria-label="Recipes">
     <a href="16-render-targets.html">← 16. Render Targets</a>
     <a href="index.html">Index</a>
     <a href="18-sprite-transforms.html">Next: Sprite Rotation &amp; Flip →</a>
@@ -325,8 +345,5 @@ void SDL_AppQuit(void *appstate, SDL_AppResult)
     <a href="../index.html">SDL3 Recipes</a> · <a href="index.html">2D Track</a> · Recipe 17
 </footer>
 
-<script src="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/prism.min.js"></script>
-<script src="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/components/prism-c.min.js"></script>
-<script src="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/components/prism-cpp.min.js"></script>
 </body>
 </html>

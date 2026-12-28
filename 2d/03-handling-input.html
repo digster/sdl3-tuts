@@ -4,18 +4,34 @@
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <title>03 · Handling Input — 2D Track — SDL3 Recipes</title>
+    <meta name="description" content="React to keys, the mouse, and window resizes inside SDL_AppEvent — and learn the right place to store &quot;is the key held right now&quot;.">
+    <link rel="canonical" href="https://digster.github.io/sdl3-tuts/2d/03-handling-input.html">
+    <link rel="icon" href="../favicon.svg" type="image/svg+xml">
+    <meta property="og:type" content="article">
+    <meta property="og:site_name" content="SDL3 Recipes">
+    <meta property="og:title" content="03 · Handling Input — 2D Track — SDL3 Recipes">
+    <meta property="og:description" content="React to keys, the mouse, and window resizes inside SDL_AppEvent — and learn the right place to store &quot;is the key held right now&quot;.">
+    <meta property="og:url" content="https://digster.github.io/sdl3-tuts/2d/03-handling-input.html">
+    <meta property="og:image" content="https://digster.github.io/sdl3-tuts/2d/img/03.webp">
+    <meta name="twitter:card" content="summary_large_image">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/prism/1.30.0/themes/prism-tomorrow.min.css" integrity="sha384-wFjoQjtV1y5jVHbt0p35Ui8aV8GVpEZkyF99OXWqP/eNJDU93D3Ugxkoyh6Y2I4A" crossorigin="anonymous">
     <link rel="stylesheet" href="../style.css">
-    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/themes/prism-tomorrow.min.css">
+    <script defer src="https://cdnjs.cloudflare.com/ajax/libs/prism/1.30.0/prism.min.js" integrity="sha384-xAgN7OCsK5s0d3G18tqRYrxy8hWsPA14E26TMh7Mi9ZM09vaz4EA0DBTl+80F5yC" crossorigin="anonymous"></script>
+    <script defer src="https://cdnjs.cloudflare.com/ajax/libs/prism/1.30.0/components/prism-c.min.js" integrity="sha384-gaD4ncierlmWk42Z3BmTp37/z+Dqt8V4Wf74UjTvFeo+M+SgnEI6Ysd98pWhksQv" crossorigin="anonymous"></script>
+    <script defer src="https://cdnjs.cloudflare.com/ajax/libs/prism/1.30.0/components/prism-cpp.min.js" integrity="sha384-NiOrAquf32LSG3Vuig99LKS03EZPUuM8a51NOp+XXsqx08hUVo3wbNWALY7K/2J8" crossorigin="anonymous"></script>
+    <script defer src="../site.js"></script>
 </head>
 <body>
 
-<nav class="topnav">
+<a class="skip-link" href="#main">Skip to content</a>
+
+<nav class="topnav" aria-label="Breadcrumb">
     <a href="../index.html">SDL3 Recipes</a> ›
     <a href="index.html">2D Track</a> ›
     <span>03. Handling Input</span>
 </nav>
 
-<main>
+<main id="main">
 
 <header class="recipe-header">
     <span class="badge badge-beginner">Beginner</span>
@@ -24,10 +40,14 @@
         React to keys, the mouse, and window resizes inside <code>SDL_AppEvent</code> —
         and learn the right place to store "is the key held right now".
     </p>
+    <p class="jump"><a href="#complete-listing">Jump to the complete listing</a></p>
+    <figure class="shot">
+        <img src="img/03.webp" width="800" height="600" alt="A blue square moved by the keyboard, a small cross at the mouse position, a red circle where the mouse was clicked, and three green dots counting space-bar presses.">
+    </figure>
 </header>
 
 <section>
-    <h2>What you'll learn</h2>
+    <h2 id="what-youll-learn">What you'll learn</h2>
     <ul>
         <li>How key / mouse / window events flow into <code>SDL_AppEvent</code>.</li>
         <li>The difference between <em>edge-triggered</em> input (events) and <em>state-polled</em> input (per-frame).</li>
@@ -37,14 +57,14 @@
 </section>
 
 <section>
-    <h2>Prerequisites</h2>
+    <h2 id="prerequisites">Prerequisites</h2>
     <p>
         <a href="02-drawing-primitives.html">Recipe 02 — Drawing Primitives</a>.
     </p>
 </section>
 
 <section>
-    <h2>Walkthrough</h2>
+    <h2 id="walkthrough">Walkthrough</h2>
 
     <p>
         SDL3 calls our <code>SDL_AppEvent</code> function once for every event
@@ -54,7 +74,7 @@
         <code>e-&gt;motion</code>, <code>e-&gt;window</code> …) holds the data.
     </p>
 
-    <h3>Two flavours of input</h3>
+    <h3 id="two-flavours-of-input">Two flavours of input</h3>
     <p>
         Most game input falls into two patterns, and the distinction matters:
     </p>
@@ -68,7 +88,7 @@
         Good for movement, charging, accelerating.</li>
     </ul>
 
-    <h3>Edge events: key down, mouse click, quit</h3>
+    <h3 id="edge-events-key-down-mouse-click-quit">Edge events: key down, mouse click, quit</h3>
 <pre><code class="language-cpp">SDL_AppResult SDL_AppEvent(void *appstate, SDL_Event *e)
 {
     AppState *st = static_cast&lt;AppState *&gt;(appstate);
@@ -110,7 +130,7 @@
 }
 </code></pre>
 
-    <h3>Held state: polling the keyboard each frame</h3>
+    <h3 id="held-state-polling-the-keyboard-each-frame">Held state: polling the keyboard each frame</h3>
     <p>
         For movement you want "while held". Don't track key-down/key-up
         manually — SDL keeps a live array for you:
@@ -141,7 +161,7 @@
 </section>
 
 <section>
-    <h2>Complete listing</h2>
+    <h2 id="complete-listing">Complete listing</h2>
 <pre><code class="language-cpp">/*
  * 03-handling-input.cpp — a draggable square that follows the mouse,
  * WASD/arrow movement, Space to flash a counter, Esc to quit.
@@ -251,7 +271,7 @@ void SDL_AppQuit(void *appstate, SDL_AppResult)
 </section>
 
 <section>
-    <h2>Try it yourself</h2>
+    <h2 id="try-it-yourself">Try it yourself</h2>
     <ol>
         <li>Hold Space and notice the counter <em>doesn't</em> race — key-repeat fires events, but only on OS-level repeat intervals. For "fire while held," use <code>SDL_GetKeyboardState</code> instead.</li>
         <li>Swap a <code>scancode</code> check for a <code>key.key == SDLK_W</code> check and try it with an AZERTY-layout simulator. Scancode = physical key, key = logical character.</li>
@@ -260,7 +280,7 @@ void SDL_AppQuit(void *appstate, SDL_AppResult)
     </ol>
 </section>
 
-<nav class="footnav">
+<nav class="footnav" aria-label="Recipes">
     <a href="02-drawing-primitives.html">← 02. Drawing Primitives</a>
     <a href="index.html">Index</a>
     <a href="04-delta-time.html">Next: Delta Time →</a>
@@ -272,8 +292,5 @@ void SDL_AppQuit(void *appstate, SDL_AppResult)
     <a href="../index.html">SDL3 Recipes</a> · <a href="index.html">2D Track</a> · Recipe 03
 </footer>
 
-<script src="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/prism.min.js"></script>
-<script src="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/components/prism-c.min.js"></script>
-<script src="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/components/prism-cpp.min.js"></script>
 </body>
 </html>

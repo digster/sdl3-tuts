@@ -4,18 +4,34 @@
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <title>11 · Particle Systems — 2D Track — SDL3 Recipes</title>
+    <meta name="description" content="Hundreds of tiny dots, each with their own physics and lifetime. The spawn / update / cull rhythm every particle engine boils down to.">
+    <link rel="canonical" href="https://digster.github.io/sdl3-tuts/2d/11-particle-systems.html">
+    <link rel="icon" href="../favicon.svg" type="image/svg+xml">
+    <meta property="og:type" content="article">
+    <meta property="og:site_name" content="SDL3 Recipes">
+    <meta property="og:title" content="11 · Particle Systems — 2D Track — SDL3 Recipes">
+    <meta property="og:description" content="Hundreds of tiny dots, each with their own physics and lifetime. The spawn / update / cull rhythm every particle engine boils down to.">
+    <meta property="og:url" content="https://digster.github.io/sdl3-tuts/2d/11-particle-systems.html">
+    <meta property="og:image" content="https://digster.github.io/sdl3-tuts/2d/img/11.webp">
+    <meta name="twitter:card" content="summary_large_image">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/prism/1.30.0/themes/prism-tomorrow.min.css" integrity="sha384-wFjoQjtV1y5jVHbt0p35Ui8aV8GVpEZkyF99OXWqP/eNJDU93D3Ugxkoyh6Y2I4A" crossorigin="anonymous">
     <link rel="stylesheet" href="../style.css">
-    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/themes/prism-tomorrow.min.css">
+    <script defer src="https://cdnjs.cloudflare.com/ajax/libs/prism/1.30.0/prism.min.js" integrity="sha384-xAgN7OCsK5s0d3G18tqRYrxy8hWsPA14E26TMh7Mi9ZM09vaz4EA0DBTl+80F5yC" crossorigin="anonymous"></script>
+    <script defer src="https://cdnjs.cloudflare.com/ajax/libs/prism/1.30.0/components/prism-c.min.js" integrity="sha384-gaD4ncierlmWk42Z3BmTp37/z+Dqt8V4Wf74UjTvFeo+M+SgnEI6Ysd98pWhksQv" crossorigin="anonymous"></script>
+    <script defer src="https://cdnjs.cloudflare.com/ajax/libs/prism/1.30.0/components/prism-cpp.min.js" integrity="sha384-NiOrAquf32LSG3Vuig99LKS03EZPUuM8a51NOp+XXsqx08hUVo3wbNWALY7K/2J8" crossorigin="anonymous"></script>
+    <script defer src="../site.js"></script>
 </head>
 <body>
 
-<nav class="topnav">
+<a class="skip-link" href="#main">Skip to content</a>
+
+<nav class="topnav" aria-label="Breadcrumb">
     <a href="../index.html">SDL3 Recipes</a> ›
     <a href="index.html">2D Track</a> ›
     <span>11. Particle Systems</span>
 </nav>
 
-<main>
+<main id="main">
 
 <header class="recipe-header">
     <span class="badge badge-advanced">Advanced</span>
@@ -24,10 +40,14 @@
         Hundreds of tiny dots, each with their own physics and lifetime.
         The spawn / update / cull rhythm every particle engine boils down to.
     </p>
+    <p class="jump"><a href="#complete-listing">Jump to the complete listing</a></p>
+    <figure class="shot">
+        <img src="img/11.webp" width="800" height="600" alt="Three bursts of glowing orange and yellow particles, arcing outward and fading.">
+    </figure>
 </header>
 
 <section>
-    <h2>What you'll learn</h2>
+    <h2 id="what-youll-learn">What you'll learn</h2>
     <ul>
         <li>The minimal <code>Particle</code> struct: position, velocity, life, colour.</li>
         <li>The spawn → integrate → cull loop, and why "swap-and-pop" beats <code>erase</code>.</li>
@@ -37,14 +57,14 @@
 </section>
 
 <section>
-    <h2>Prerequisites</h2>
+    <h2 id="prerequisites">Prerequisites</h2>
     <p><a href="04-delta-time.html">Recipe 04</a> for the dt model, and any of recipes 02/05 for drawing.</p>
 </section>
 
 <section>
-    <h2>Walkthrough</h2>
+    <h2 id="walkthrough">Walkthrough</h2>
 
-    <h3>The particle</h3>
+    <h3 id="the-particle">The particle</h3>
 <pre><code class="language-cpp">struct Particle {
     float x, y;        // position
     float vx, vy;      // velocity (px/sec)
@@ -54,7 +74,7 @@
 };
 </code></pre>
 
-    <h3>Spawning</h3>
+    <h3 id="spawning">Spawning</h3>
     <p>
         On every click (or any event you like), push N particles into the
         vector with a random spread:
@@ -78,7 +98,7 @@
 }
 </code></pre>
 
-    <h3>Integrating and culling</h3>
+    <h3 id="integrating-and-culling">Integrating and culling</h3>
     <p>
         Walk the vector. Move each particle, age it, fade it. When one dies,
         swap with the last element and <code>pop_back</code>: O(1) deletion,
@@ -103,7 +123,7 @@
 }
 </code></pre>
 
-    <h3>Drawing with fade</h3>
+    <h3 id="drawing-with-fade">Drawing with fade</h3>
 <pre><code class="language-cpp">for (const Particle &amp;p : ps) {
     Uint8 a = (Uint8)(255.0f * (p.life / p.life_max));
     gfx::set_color(renderer, p.r, p.g, p.b, a);
@@ -126,7 +146,7 @@
 </section>
 
 <section>
-    <h2>Complete listing</h2>
+    <h2 id="complete-listing">Complete listing</h2>
 <pre><code class="language-cpp">/*
  * 11-particle-systems.cpp — click to burst, watch particles arc and fade.
  */
@@ -252,7 +272,7 @@ void SDL_AppQuit(void *appstate, SDL_AppResult)
 </section>
 
 <section>
-    <h2>Try it yourself</h2>
+    <h2 id="try-it-yourself">Try it yourself</h2>
     <ol>
         <li>Add air drag: <code>p.vx *= (1.0f - 1.5f * dt); p.vy *= ...;</code>. The fountain becomes "snowfall".</li>
         <li>Replace gravity with a target-attractor: each particle accelerates toward the mouse position.</li>
@@ -261,7 +281,7 @@ void SDL_AppQuit(void *appstate, SDL_AppResult)
     </ol>
 </section>
 
-<nav class="footnav">
+<nav class="footnav" aria-label="Recipes">
     <a href="10-tilemap-rendering.html">← 10. Tilemap Rendering</a>
     <a href="index.html">Index</a>
     <a href="12-mini-game-pong.html">Next: Mini Game: Pong →</a>
@@ -273,8 +293,5 @@ void SDL_AppQuit(void *appstate, SDL_AppResult)
     <a href="../index.html">SDL3 Recipes</a> · <a href="index.html">2D Track</a> · Recipe 11
 </footer>
 
-<script src="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/prism.min.js"></script>
-<script src="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/components/prism-c.min.js"></script>
-<script src="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/components/prism-cpp.min.js"></script>
 </body>
 </html>

@@ -4,17 +4,33 @@
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <title>bgfx Track — SDL3 Recipes</title>
-    <meta name="description" content="Twenty-eight C++ callback-style SDL3 recipes that drive bgfx — a graphics-API-agnostic renderer (Metal / Vulkan / D3D / OpenGL behind one API). From wiring SDL3's native window handle into bgfx to a lit, textured, instanced scene, mesh loading, picking, bloom, GPU compute, skybox cubemaps, normal and shadow mapping, transient/dynamic buffers, PBR with image-based lighting, compute particles, stencil reflections, deferred rendering, HDR tone mapping, SSAO, occlusion queries and GPU-driven indirect rendering — with the full shaderc cross-backend shader workflow.">
+    <meta name="description" content="Twenty-eight C++ callback-style SDL3 recipes that drive bgfx — a graphics-API-agnostic renderer (Metal / Vulkan / D3D / OpenGL behind one API). From wiring SDL3&#x27;s native window handle into bgfx to a lit, textured, instanced scene, mesh loading, picking, bloom, GPU compute, skybox cubemaps, normal and shadow mapping, transient/dynamic buffers, PBR with image-based lighting, compute particles, stencil reflections, deferred rendering, HDR tone mapping, SSAO, occlusion queries and GPU-driven indirect rendering — with the full shaderc cross-backend shader workflow.">
+    <link rel="canonical" href="https://digster.github.io/sdl3-tuts/bgfx/">
+    <link rel="icon" href="../favicon.svg" type="image/svg+xml">
+    <meta property="og:type" content="website">
+    <meta property="og:site_name" content="SDL3 Recipes">
+    <meta property="og:title" content="bgfx Track — SDL3 Recipes">
+    <meta property="og:description" content="Twenty-eight C++ callback-style SDL3 recipes that drive bgfx — a graphics-API-agnostic renderer (Metal / Vulkan / D3D / OpenGL behind one API). From wiring SDL3&#x27;s native window handle into bgfx to a lit, textured, instanced scene, mesh loading, picking, bloom, GPU compute, skybox cubemaps, normal and shadow mapping, transient/dynamic buffers, PBR with image-based lighting, compute particles, stencil reflections, deferred rendering, HDR tone mapping, SSAO, occlusion queries and GPU-driven indirect rendering — with the full shaderc cross-backend shader workflow.">
+    <meta property="og:url" content="https://digster.github.io/sdl3-tuts/bgfx/">
+    <meta property="og:image" content="https://digster.github.io/sdl3-tuts/bgfx/img/24.webp">
+    <meta name="twitter:card" content="summary_large_image">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/prism/1.30.0/themes/prism-tomorrow.min.css" integrity="sha384-wFjoQjtV1y5jVHbt0p35Ui8aV8GVpEZkyF99OXWqP/eNJDU93D3Ugxkoyh6Y2I4A" crossorigin="anonymous">
     <link rel="stylesheet" href="../style.css">
+    <script defer src="https://cdnjs.cloudflare.com/ajax/libs/prism/1.30.0/prism.min.js" integrity="sha384-xAgN7OCsK5s0d3G18tqRYrxy8hWsPA14E26TMh7Mi9ZM09vaz4EA0DBTl+80F5yC" crossorigin="anonymous"></script>
+    <script defer src="https://cdnjs.cloudflare.com/ajax/libs/prism/1.30.0/components/prism-bash.min.js" integrity="sha384-9WmlN8ABpoFSSHvBGGjhvB3E/D8UkNB9HpLJjBQFC2VSQsM1odiQDv4NbEo+7l15" crossorigin="anonymous"></script>
+    <script defer src="https://cdnjs.cloudflare.com/ajax/libs/prism/1.30.0/components/prism-cmake.min.js" integrity="sha384-N/R9aEWuB6s4BOuh/QelSwBnfARmerMJJI8ffDEpotQfjjUiRUBlEM/uZzItj0pi" crossorigin="anonymous"></script>
+    <script defer src="../site.js"></script>
 </head>
 <body>
 
-<nav class="topnav">
+<a class="skip-link" href="#main">Skip to content</a>
+
+<nav class="topnav" aria-label="Breadcrumb">
     <a href="../index.html">SDL3 Recipes</a> ›
     <span>bgfx Track</span>
 </nav>
 
-<main>
+<main id="main">
 
 <header class="hero">
     <h1>bgfx Track</h1>
@@ -38,190 +54,242 @@
 </header>
 
 <section>
-    <h2>Curriculum</h2>
+    <h2 id="curriculum">Curriculum</h2>
     <ul class="recipe-list">
 
         <li><span class="num">01</span>
-            <span class="title"><a href="01-hello-bgfx.html">Hello bgfx</a>
-            <div class="blurb">SDL3 window → native handle via <code>SDL_GetWindowProperties</code> → <code>bgfx::PlatformData</code>; init, reset, the clear view, <code>touch</code> + <code>frame()</code> in the callback loop.</div></span>
+            <span class="thumb"></span>
+            <div class="title"><a href="01-hello-bgfx.html">Hello bgfx</a>
+            <div class="blurb">SDL3 window → native handle via <code>SDL_GetWindowProperties</code> → <code>bgfx::SwapChain</code>; init, reset, the clear view, <code>touch</code> + <code>frame()</code> in the callback loop.</div></div>
             <span class="badge badge-beginner">Beginner</span></li>
 
         <li><span class="num">02</span>
-            <span class="title"><a href="02-debug-text-and-frame-model.html">Debug Text &amp; the Frame Model</a>
-            <div class="blurb">Single-threaded mode (<code>renderFrame</code> before <code>init</code>), the stats/text overlay, and what <code>bgfx::frame()</code> actually does — no shaders required.</div></span>
+            <img class="thumb" src="img/02.webp" alt="" width="84" height="56" loading="lazy">
+            <div class="title"><a href="02-debug-text-and-frame-model.html">Debug Text &amp; the Frame Model</a>
+            <div class="blurb">Single-threaded mode (<code>renderFrame</code> before <code>init</code>), the stats/text overlay, and what <code>bgfx::frame()</code> actually does — no shaders required.</div></div>
             <span class="badge badge-beginner">Beginner</span></li>
 
         <li><span class="num">03</span>
-            <span class="title"><a href="03-hello-triangle.html">Hello Triangle</a>
-            <div class="blurb">A <code>bgfx::VertexLayout</code>, a transient vertex buffer, your first shader <code>program</code>, one <code>submit</code>.</div></span>
+            <img class="thumb" src="img/03.webp" alt="" width="84" height="56" loading="lazy">
+            <div class="title"><a href="03-hello-triangle.html">Hello Triangle</a>
+            <div class="blurb">A <code>bgfx::VertexLayout</code>, a transient vertex buffer, your first shader <code>program</code>, one <code>submit</code>.</div></div>
             <span class="badge badge-beginner">Beginner</span></li>
 
         <li><span class="num">04</span>
-            <span class="title"><a href="04-shaders-with-shaderc.html">Shaders with shaderc</a>
-            <div class="blurb">Author <code>.sc</code> shaders once; compile with <code>shaderc</code> to Metal / SPIR-V / DXBC. Loading <code>.bin</code> at runtime vs. embedding with <code>BGFX_EMBEDDED_SHADER</code>.</div></span>
+            <span class="thumb"></span>
+            <div class="title"><a href="04-shaders-with-shaderc.html">Shaders with shaderc</a>
+            <div class="blurb">Author <code>.sc</code> shaders once; compile with <code>shaderc</code> to Metal / SPIR-V / DXIL. Loading <code>.bin</code> at runtime vs. embedding with <code>BGFX_EMBEDDED_SHADER</code>.</div></div>
             <span class="badge badge-intermediate">Intermediate</span></li>
 
         <li><span class="num">05</span>
-            <span class="title"><a href="05-vertex-and-index-buffers.html">Vertex &amp; Index Buffers</a>
-            <div class="blurb">Static <code>createVertexBuffer</code> / <code>createIndexBuffer</code>, interleaved layouts, a colored indexed quad.</div></span>
+            <img class="thumb" src="img/05.webp" alt="" width="84" height="56" loading="lazy">
+            <div class="title"><a href="05-vertex-and-index-buffers.html">Vertex &amp; Index Buffers</a>
+            <div class="blurb">Static <code>createVertexBuffer</code> / <code>createIndexBuffer</code>, interleaved layouts, a colored indexed quad.</div></div>
             <span class="badge badge-intermediate">Intermediate</span></li>
 
         <li><span class="num">06</span>
-            <span class="title"><a href="06-uniforms-and-transforms.html">Uniforms &amp; Transforms</a>
-            <div class="blurb"><code>createUniform</code> / <code>setUniform</code>, <code>setTransform</code> for the model matrix, <code>setViewTransform</code> for view + projection — the MVP pipeline, bgfx-style.</div></span>
+            <img class="thumb" src="img/06.webp" alt="" width="84" height="56" loading="lazy">
+            <div class="title"><a href="06-uniforms-and-transforms.html">Uniforms &amp; Transforms</a>
+            <div class="blurb"><code>createUniform</code> / <code>setUniform</code>, <code>setTransform</code> for the model matrix, <code>setViewTransform</code> for view + projection — the MVP pipeline, bgfx-style.</div></div>
             <span class="badge badge-intermediate">Intermediate</span></li>
 
         <li><span class="num">07</span>
-            <span class="title"><a href="07-spinning-cube.html">The Spinning Cube</a>
-            <div class="blurb">8 vertices, 36 indices, a time-driven rotation. bgfx's classic <code>01-cubes</code> rebuilt on the SDL3 skeleton.</div></span>
+            <img class="thumb" src="img/07.webp" alt="" width="84" height="56" loading="lazy">
+            <div class="title"><a href="07-spinning-cube.html">The Spinning Cube</a>
+            <div class="blurb">8 vertices, 36 indices, a time-driven rotation. bgfx's classic <code>01-cubes</code> rebuilt on the SDL3 skeleton.</div></div>
             <span class="badge badge-intermediate">Intermediate</span></li>
 
         <li><span class="num">08</span>
-            <span class="title"><a href="08-depth-and-render-state.html">Depth &amp; Render State</a>
-            <div class="blurb">The <code>BGFX_STATE_*</code> bitmask — write masks, <code>DEPTH_TEST_LESS</code>, culling — and why the cube looks wrong without Z.</div></span>
+            <img class="thumb" src="img/08.webp" alt="" width="84" height="56" loading="lazy">
+            <div class="title"><a href="08-depth-and-render-state.html">Depth &amp; Render State</a>
+            <div class="blurb">The <code>BGFX_STATE_*</code> bitmask — write masks, <code>DEPTH_TEST_LESS</code>, culling — and why the cube looks wrong without Z.</div></div>
             <span class="badge badge-intermediate">Intermediate</span></li>
 
         <li><span class="num">09</span>
-            <span class="title"><a href="09-textures-and-samplers.html">Textures &amp; Samplers</a>
-            <div class="blurb"><code>createTexture2D</code>, a <code>SAMPLER</code> uniform, <code>setTexture</code>, UVs in the layout — a hand-built checkerboard, no image loader needed.</div></span>
+            <img class="thumb" src="img/09.webp" alt="" width="84" height="56" loading="lazy">
+            <div class="title"><a href="09-textures-and-samplers.html">Textures &amp; Samplers</a>
+            <div class="blurb"><code>createTexture2D</code>, a <code>SAMPLER</code> uniform, <code>setTexture</code>, UVs in the layout — a hand-built checkerboard, no image loader needed.</div></div>
             <span class="badge badge-advanced">Advanced</span></li>
 
         <li><span class="num">10</span>
-            <span class="title"><a href="10-views-and-render-to-texture.html">Views &amp; Render-to-Texture</a>
-            <div class="blurb">Views as the organizing idea — <code>createFrameBuffer</code>, render the scene to an offscreen view, then a fullscreen pass that samples it.</div></span>
+            <img class="thumb" src="img/10.webp" alt="" width="84" height="56" loading="lazy">
+            <div class="title"><a href="10-views-and-render-to-texture.html">Views &amp; Render-to-Texture</a>
+            <div class="blurb">Views as the organizing idea — <code>createFrameBuffer</code>, render the scene to an offscreen view, then a fullscreen pass that samples it.</div></div>
             <span class="badge badge-advanced">Advanced</span></li>
 
         <li><span class="num">11</span>
-            <span class="title"><a href="11-instancing.html">Instancing</a>
-            <div class="blurb"><code>allocInstanceDataBuffer</code> / <code>setInstanceDataBuffer</code> — a whole grid of cubes drawn in one submit.</div></span>
+            <img class="thumb" src="img/11.webp" alt="" width="84" height="56" loading="lazy">
+            <div class="title"><a href="11-instancing.html">Instancing</a>
+            <div class="blurb"><code>allocInstanceDataBuffer</code> / <code>setInstanceDataBuffer</code> — a whole grid of cubes drawn in one submit.</div></div>
             <span class="badge badge-advanced">Advanced</span></li>
 
         <li><span class="num">12</span>
-            <span class="title"><a href="12-capstone-scene.html">Capstone: Lit, Textured, Instanced Scene</a>
-            <div class="blurb">Everything from 01–11 in one file — shaderc shaders, a textured + lit instanced grid, an SDL3 mouse-driven orbit camera, and the live stats overlay.</div></span>
+            <img class="thumb" src="img/12.webp" alt="" width="84" height="56" loading="lazy">
+            <div class="title"><a href="12-capstone-scene.html">Capstone: Lit, Textured, Instanced Scene</a>
+            <div class="blurb">Everything from 01–11 in one file — shaderc shaders, a textured + lit instanced grid, an SDL3 mouse-driven orbit camera, and the live stats overlay.</div></div>
             <span class="badge badge-advanced">Advanced</span></li>
 
         <li><span class="num">13</span>
-            <span class="title"><a href="13-loading-a-mesh.html">Loading a Mesh</a>
-            <div class="blurb">Parse an embedded Wavefront <code>.obj</code> into <code>createVertexBuffer</code> / <code>createIndexBuffer</code> — and when to <code>copy</code> vs <code>makeRef</code>.</div></span>
+            <img class="thumb" src="img/13.webp" alt="" width="84" height="56" loading="lazy">
+            <div class="title"><a href="13-loading-a-mesh.html">Loading a Mesh</a>
+            <div class="blurb">Parse an embedded Wavefront <code>.obj</code> into <code>createVertexBuffer</code> / <code>createIndexBuffer</code> — and when to <code>copy</code> vs <code>makeRef</code>.</div></div>
             <span class="badge badge-intermediate">Intermediate</span></li>
 
         <li><span class="num">14</span>
-            <span class="title"><a href="14-mouse-picking.html">Mouse Picking</a>
-            <div class="blurb">Unproject the cursor into a world ray through the inverse view-projection, ray-AABB the grid, highlight the hit.</div></span>
+            <img class="thumb" src="img/14.webp" alt="" width="84" height="56" loading="lazy">
+            <div class="title"><a href="14-mouse-picking.html">Mouse Picking</a>
+            <div class="blurb">Unproject the cursor into a world ray through the inverse view-projection, ray-AABB the grid, highlight the hit.</div></div>
             <span class="badge badge-advanced">Advanced</span></li>
 
         <li><span class="num">15</span>
-            <span class="title"><a href="15-post-processing-and-bloom.html">Post-Processing &amp; Bloom</a>
-            <div class="blurb">A five-view chain — scene into an HDR framebuffer, bright-pass, separable Gaussian blur, additive composite.</div></span>
+            <img class="thumb" src="img/15.webp" alt="" width="84" height="56" loading="lazy">
+            <div class="title"><a href="15-post-processing-and-bloom.html">Post-Processing &amp; Bloom</a>
+            <div class="blurb">A five-view chain — scene into an HDR framebuffer, bright-pass, separable Gaussian blur, additive composite.</div></div>
             <span class="badge badge-advanced">Advanced</span></li>
 
         <li><span class="num">16</span>
-            <span class="title"><a href="16-compute-shaders.html">Compute Shaders</a>
-            <div class="blurb"><code>BUFFER_RW</code> + <code>bgfx::dispatch</code> step a particle buffer the next view draws as points — all on the GPU.</div></span>
+            <img class="thumb" src="img/16.webp" alt="" width="84" height="56" loading="lazy">
+            <div class="title"><a href="16-compute-shaders.html">Compute Shaders</a>
+            <div class="blurb"><code>BUFFER_RW</code> + <code>bgfx::dispatch</code> step a particle buffer the next view draws as points — all on the GPU.</div></div>
             <span class="badge badge-advanced">Advanced</span></li>
 
         <li><span class="num">17</span>
-            <span class="title"><a href="17-skybox-and-cubemaps.html">Skybox &amp; Cubemaps</a>
-            <div class="blurb"><code>createTextureCube</code> from six procedural faces; a cube whose positions are sample directions, pinned to the camera with <code>LEQUAL</code> depth and no Z-write.</div></span>
+            <img class="thumb" src="img/17.webp" alt="" width="84" height="56" loading="lazy">
+            <div class="title"><a href="17-skybox-and-cubemaps.html">Skybox &amp; Cubemaps</a>
+            <div class="blurb"><code>createTextureCube</code> from six procedural faces; a cube whose positions are sample directions, pinned to the camera with <code>LEQUAL</code> depth and no Z-write.</div></div>
             <span class="badge badge-advanced">Advanced</span></li>
 
         <li><span class="num">18</span>
-            <span class="title"><a href="18-normal-mapping.html">Normal Mapping</a>
-            <div class="blurb">Tangent + normal attributes, a procedural normal map, a TBN matrix, and Blinn-Phong over the per-pixel perturbed normal.</div></span>
+            <img class="thumb" src="img/18.webp" alt="" width="84" height="56" loading="lazy">
+            <div class="title"><a href="18-normal-mapping.html">Normal Mapping</a>
+            <div class="blurb">Tangent + normal attributes, a procedural normal map, a TBN matrix, and Blinn-Phong over the per-pixel perturbed normal.</div></div>
             <span class="badge badge-advanced">Advanced</span></li>
 
         <li><span class="num">19</span>
-            <span class="title"><a href="19-shadow-mapping.html">Shadow Mapping</a>
-            <div class="blurb">A depth-only light pass into a <code>D16</code> framebuffer, then a <code>SAMPLER2DSHADOW</code> hardware compare in the lit pass — two views, real cast shadows.</div></span>
+            <img class="thumb" src="img/19.webp" alt="" width="84" height="56" loading="lazy">
+            <div class="title"><a href="19-shadow-mapping.html">Shadow Mapping</a>
+            <div class="blurb">A depth-only light pass into a <code>D16</code> framebuffer, then a <code>SAMPLER2DSHADOW</code> hardware compare in the lit pass — two views, real cast shadows.</div></div>
             <span class="badge badge-advanced">Advanced</span></li>
 
         <li><span class="num">20</span>
-            <span class="title"><a href="20-transient-and-dynamic-buffers.html">Transient &amp; Dynamic Buffers</a>
-            <div class="blurb"><code>allocTransientVertexBuffer</code> for geometry rebuilt every frame, <code>createDynamicVertexBuffer</code> + <code>update</code> for occasional edits — an immediate-mode debug overlay.</div></span>
+            <img class="thumb" src="img/20.webp" alt="" width="84" height="56" loading="lazy">
+            <div class="title"><a href="20-transient-and-dynamic-buffers.html">Transient &amp; Dynamic Buffers</a>
+            <div class="blurb"><code>allocTransientVertexBuffer</code> for geometry rebuilt every frame, <code>createDynamicVertexBuffer</code> + <code>update</code> for occasional edits — an immediate-mode debug overlay.</div></div>
             <span class="badge badge-intermediate">Intermediate</span></li>
 
         <li><span class="num">21</span>
-            <span class="title"><a href="21-pbr-and-ibl.html">PBR &amp; Image-Based Lighting</a>
-            <div class="blurb">A Cook-Torrance metallic/roughness BRDF lit by analytic lights and a cubemap environment, across a material grid.</div></span>
+            <img class="thumb" src="img/21.webp" alt="" width="84" height="56" loading="lazy">
+            <div class="title"><a href="21-pbr-and-ibl.html">PBR &amp; Image-Based Lighting</a>
+            <div class="blurb">A Cook-Torrance metallic/roughness BRDF lit by analytic lights and a cubemap environment, across a material grid.</div></div>
             <span class="badge badge-advanced">Advanced</span></li>
 
         <li><span class="num">22</span>
-            <span class="title"><a href="22-compute-particles.html">Compute Particles</a>
-            <div class="blurb">A flow-field GPU particle system with an interactive attractor and additive glow — built on the recipe-16 dispatch.</div></span>
+            <img class="thumb" src="img/22.webp" alt="" width="84" height="56" loading="lazy">
+            <div class="title"><a href="22-compute-particles.html">Compute Particles</a>
+            <div class="blurb">A flow-field GPU particle system with an interactive attractor and additive glow — built on the recipe-16 dispatch.</div></div>
             <span class="badge badge-advanced">Advanced</span></li>
 
         <li><span class="num">23</span>
-            <span class="title"><a href="23-stencil-reflections.html">Stencil Reflections &amp; Outlines</a>
-            <div class="blurb">Mark a floor into the stencil buffer, then draw the scene mirrored only there — a planar reflection, plus the outline trick.</div></span>
+            <img class="thumb" src="img/23.webp" alt="" width="84" height="56" loading="lazy">
+            <div class="title"><a href="23-stencil-reflections.html">Stencil Reflections &amp; Outlines</a>
+            <div class="blurb">Mark a floor into the stencil buffer, then draw the scene mirrored only there — a planar reflection, plus the outline trick.</div></div>
             <span class="badge badge-advanced">Advanced</span></li>
 
         <li><span class="num">24</span>
-            <span class="title"><a href="24-deferred-rendering.html">Deferred Rendering</a>
-            <div class="blurb">A multi-attachment <code>FrameBuffer</code> G-buffer and a fullscreen lighting view — the bgfx counterpart to 3D recipe 25.</div></span>
+            <img class="thumb" src="img/24.webp" alt="" width="84" height="56" loading="lazy">
+            <div class="title"><a href="24-deferred-rendering.html">Deferred Rendering</a>
+            <div class="blurb">A multi-attachment <code>FrameBuffer</code> G-buffer and a fullscreen lighting view — the bgfx counterpart to 3D recipe 25.</div></div>
             <span class="badge badge-advanced">Advanced</span></li>
 
         <li><span class="num">25</span>
-            <span class="title"><a href="25-hdr-tone-mapping.html">HDR &amp; Tone Mapping</a>
-            <div class="blurb">An <code>RGBA16F</code> framebuffer tone-mapped (clamp / Reinhard / ACES) with exposure and gamma — the bgfx twin of 3D recipe 23.</div></span>
+            <img class="thumb" src="img/25.webp" alt="" width="84" height="56" loading="lazy">
+            <div class="title"><a href="25-hdr-tone-mapping.html">HDR &amp; Tone Mapping</a>
+            <div class="blurb">An <code>RGBA16F</code> framebuffer tone-mapped (clamp / Reinhard / ACES) with exposure and gamma — the bgfx twin of 3D recipe 23.</div></div>
             <span class="badge badge-intermediate">Intermediate</span></li>
 
         <li><span class="num">26</span>
-            <span class="title"><a href="26-ssao.html">Screen-Space Ambient Occlusion</a>
-            <div class="blurb">A hemisphere kernel + tiled noise over recipe 24's view-space G-buffer, blurred and composited — the bgfx twin of 3D recipe 26.</div></span>
+            <img class="thumb" src="img/26.webp" alt="" width="84" height="56" loading="lazy">
+            <div class="title"><a href="26-ssao.html">Screen-Space Ambient Occlusion</a>
+            <div class="blurb">A hemisphere kernel + tiled noise over recipe 24's view-space G-buffer, blurred and composited — the bgfx twin of 3D recipe 26.</div></div>
             <span class="badge badge-advanced">Advanced</span></li>
 
         <li><span class="num">27</span>
-            <span class="title"><a href="27-occlusion-queries.html">Occlusion Queries</a>
-            <div class="blurb"><code>createOcclusionQuery</code> + <code>getResult</code> + <code>setCondition</code> — skip drawing what's hidden behind an occluder. A bgfx-native feature.</div></span>
+            <img class="thumb" src="img/27.webp" alt="" width="84" height="56" loading="lazy">
+            <div class="title"><a href="27-occlusion-queries.html">Occlusion Queries</a>
+            <div class="blurb"><code>createOcclusionQuery</code> + <code>getResult</code> + <code>setCondition</code> — skip drawing what's hidden behind an occluder. A bgfx-native feature.</div></div>
             <span class="badge badge-advanced">Advanced</span></li>
 
         <li><span class="num">28</span>
-            <span class="title"><a href="28-gpu-driven-indirect.html">GPU-Driven Indirect Rendering</a>
-            <div class="blurb">Compute culls and compacts instances and writes the draw itself via <code>drawIndexedIndirect</code> into a <code>createIndirectBuffer</code>.</div></span>
+            <img class="thumb" src="img/28.webp" alt="" width="84" height="56" loading="lazy">
+            <div class="title"><a href="28-gpu-driven-indirect.html">GPU-Driven Indirect Rendering</a>
+            <div class="blurb">Compute culls and compacts instances and writes the draw itself via <code>drawIndexedIndirect</code> into a <code>createIndirectBuffer</code>.</div></div>
             <span class="badge badge-advanced">Advanced</span></li>
 
     </ul>
 </section>
 
 <section>
-    <h2>How to run the code</h2>
+    <h2 id="setup">How to run the code</h2>
     <p>
-        Unlike the 2D and 3D tracks, <strong>bgfx is not part of
-        <code>brew install sdl3</code></strong> — it's a separate library you
-        build yourself. The usual route is to clone
-        <a href="https://github.com/bkaradzic/bgfx">bgfx</a> together with its
-        siblings <a href="https://github.com/bkaradzic/bx">bx</a> and
-        <a href="https://github.com/bkaradzic/bimg">bimg</a> and build them with
-        bgfx's GENie/make setup (<code>make</code> on macOS produces the static
-        libs and the <code>shaderc</code> tool under <code>.build/</code>). A
-        package manager works too — <code>vcpkg install bgfx</code> or the
-        equivalent conan recipe.
+        Unlike the other two tracks, <strong>bgfx is not part of SDL</strong>: it's a
+        separate library you build yourself, once. It also changes its API from time to
+        time, so use the version these recipes are tested against:
+        <strong>API 178</strong>, packaged as
+        <a href="https://github.com/bkaradzic/bgfx.cmake">bgfx.cmake</a>
+        <code>v1.178.9699-627</code>.
     </p>
+
+    <h3 id="1-build-bgfx-and-its-shader-compiler">1. Build bgfx and its shader compiler</h3>
     <p>
-        Each recipe's <em>Complete listing</em> is a drop-in replacement for
-        <a href="../../examples/cpp-bgfx/main.cpp"><code>examples/cpp-bgfx/main.cpp</code></a>
-        in the parent template — replace that file's contents, then build with
-        <code>make run-bgfx</code> from the repo root. That folder's
-        <code>Makefile</code> fragment links <code>libbgfx</code>,
-        <code>libbx</code> and <code>libbimg</code> alongside SDL3, the same way
-        <a href="../../examples/cpp-gpu/">cpp-gpu/</a> links SDL3 on its own.
+        In an empty project folder. This takes around ten minutes and needs CMake 3.21,
+        Git and a C++20 compiler.
     </p>
+<pre><code class="language-bash">git clone --depth 1 --branch v1.178.9699-627 https://github.com/bkaradzic/bgfx.cmake
+cmake -S bgfx.cmake -B bgfx.cmake/build -DCMAKE_BUILD_TYPE=Release -DBGFX_BUILD_EXAMPLES=OFF \
+      -DCMAKE_INSTALL_PREFIX="$PWD/third_party/bgfx-install/install"
+cmake --build bgfx.cmake/build --config Release --parallel 8
+cmake --install bgfx.cmake/build --config Release
+</code></pre>
+    <p>
+        On Debian or Ubuntu, first install the window-system headers:
+        <code>sudo apt install libgl-dev libx11-dev libwayland-dev</code>.
+    </p>
+
+    <h3 id="2-add-a-cmakelists-txt">2. Add a CMakeLists.txt</h3>
+    <p>
+        bgfx's CMake package knows which system libraries each platform needs, so this
+        short file works everywhere. Save it next to <code>main.cpp</code>:
+    </p>
+<pre data-file="CMakeLists.txt"><code class="language-cmake">cmake_minimum_required(VERSION 3.21)
+project(recipe CXX)
+set(CMAKE_CXX_STANDARD 20)            # bgfx's headers require C++20
+
+find_package(SDL3 REQUIRED CONFIG)
+find_package(bgfx REQUIRED CONFIG)    # brings bx, include paths and platform libraries
+
+add_executable(recipe main.cpp)
+target_link_libraries(recipe PRIVATE SDL3::SDL3 bgfx::bgfx bgfx::bx)
+</code></pre>
+
+    <h3 id="3-paste-a-listing-and-run-it">3. Paste a listing and run it</h3>
+    <p>
+        Put a recipe's <em>Complete listing</em> in <code>main.cpp</code>, then:
+    </p>
+<pre><code class="language-bash">cmake -B build -DCMAKE_PREFIX_PATH="$PWD/third_party/bgfx-install/install"
+cmake --build build
+./build/recipe
+</code></pre>
     <div class="note">
-        <strong>Shaders are compiled offline.</strong> bgfx does not accept
-        shader source at runtime — you author <code>.sc</code> files and compile
-        them with <code>shaderc</code> into per-backend binaries.
-        <a href="04-shaders-with-shaderc.html">Recipe 04</a> covers the whole
-        workflow; recipes 03 and 05–12 assume the compiled shaders it produces
-        live in <code>examples/cpp-bgfx/shaders/</code>.
+        <strong>Shaders are compiled offline.</strong> bgfx does not accept shader source
+        at runtime: you compile <code>.sc</code> files with <code>shaderc</code> first.
+        From recipe 03 on, each page lists its shader files and the one command that
+        compiles them. <a href="shaders.zip" download>shaders.zip</a> has all of them;
+        unzip it in the project folder. <a href="04-shaders-with-shaderc.html">Recipe
+        04</a> explains what happens.
     </div>
-    <p>
-        New to the build setup? See the
-        <a href="../../README.md">root README</a>.
-    </p>
 </section>
 
-<nav class="footnav">
+<nav class="footnav" aria-label="Recipes">
     <a href="../index.html">← All tracks</a>
     <span></span>
     <a href="01-hello-bgfx.html">Start with Recipe 01 →</a>

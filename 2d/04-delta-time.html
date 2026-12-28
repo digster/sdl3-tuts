@@ -4,18 +4,34 @@
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <title>04 · Delta Time &amp; Movement — 2D Track — SDL3 Recipes</title>
+    <meta name="description" content="Move things in pixels per second, not pixels per frame. The bug recipe 03 ended with, fixed once and for all.">
+    <link rel="canonical" href="https://digster.github.io/sdl3-tuts/2d/04-delta-time.html">
+    <link rel="icon" href="../favicon.svg" type="image/svg+xml">
+    <meta property="og:type" content="article">
+    <meta property="og:site_name" content="SDL3 Recipes">
+    <meta property="og:title" content="04 · Delta Time &amp; Movement — 2D Track — SDL3 Recipes">
+    <meta property="og:description" content="Move things in pixels per second, not pixels per frame. The bug recipe 03 ended with, fixed once and for all.">
+    <meta property="og:url" content="https://digster.github.io/sdl3-tuts/2d/04-delta-time.html">
+    <meta property="og:image" content="https://digster.github.io/sdl3-tuts/2d/img/04.webp">
+    <meta name="twitter:card" content="summary_large_image">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/prism/1.30.0/themes/prism-tomorrow.min.css" integrity="sha384-wFjoQjtV1y5jVHbt0p35Ui8aV8GVpEZkyF99OXWqP/eNJDU93D3Ugxkoyh6Y2I4A" crossorigin="anonymous">
     <link rel="stylesheet" href="../style.css">
-    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/themes/prism-tomorrow.min.css">
+    <script defer src="https://cdnjs.cloudflare.com/ajax/libs/prism/1.30.0/prism.min.js" integrity="sha384-xAgN7OCsK5s0d3G18tqRYrxy8hWsPA14E26TMh7Mi9ZM09vaz4EA0DBTl+80F5yC" crossorigin="anonymous"></script>
+    <script defer src="https://cdnjs.cloudflare.com/ajax/libs/prism/1.30.0/components/prism-c.min.js" integrity="sha384-gaD4ncierlmWk42Z3BmTp37/z+Dqt8V4Wf74UjTvFeo+M+SgnEI6Ysd98pWhksQv" crossorigin="anonymous"></script>
+    <script defer src="https://cdnjs.cloudflare.com/ajax/libs/prism/1.30.0/components/prism-cpp.min.js" integrity="sha384-NiOrAquf32LSG3Vuig99LKS03EZPUuM8a51NOp+XXsqx08hUVo3wbNWALY7K/2J8" crossorigin="anonymous"></script>
+    <script defer src="../site.js"></script>
 </head>
 <body>
 
-<nav class="topnav">
+<a class="skip-link" href="#main">Skip to content</a>
+
+<nav class="topnav" aria-label="Breadcrumb">
     <a href="../index.html">SDL3 Recipes</a> ›
     <a href="index.html">2D Track</a> ›
     <span>04. Delta Time</span>
 </nav>
 
-<main>
+<main id="main">
 
 <header class="recipe-header">
     <span class="badge badge-beginner">Beginner</span>
@@ -24,10 +40,14 @@
         Move things in pixels per second, not pixels per frame. The bug recipe 03
         ended with, fixed once and for all.
     </p>
+    <p class="jump"><a href="#complete-listing">Jump to the complete listing</a></p>
+    <figure class="shot">
+        <img src="img/04.webp" width="800" height="600" alt="A white ball bouncing around a dark window.">
+    </figure>
 </header>
 
 <section>
-    <h2>What you'll learn</h2>
+    <h2 id="what-youll-learn">What you'll learn</h2>
     <ul>
         <li>What "delta time" is and why a fixed step-per-frame is wrong.</li>
         <li>How to measure <code>dt</code> with <code>SDL_GetTicksNS</code>.</li>
@@ -37,12 +57,12 @@
 </section>
 
 <section>
-    <h2>Prerequisites</h2>
+    <h2 id="prerequisites">Prerequisites</h2>
     <p><a href="03-handling-input.html">Recipe 03 — Handling Input</a>.</p>
 </section>
 
 <section>
-    <h2>Walkthrough</h2>
+    <h2 id="walkthrough">Walkthrough</h2>
 
     <p>
         Recipe 03 moved the player <code>4 pixels per frame</code>. On a 60 Hz
@@ -56,7 +76,7 @@
         second" — a real-world speed that doesn't care about refresh rate.
     </p>
 
-    <h3>Measuring <code>dt</code></h3>
+    <h3 id="measuring-dt">Measuring <code>dt</code></h3>
     <p>
         SDL gives us a high-precision nanosecond timer. Stash the previous
         timestamp on the <code>AppState</code> and subtract:
@@ -91,7 +111,7 @@
         elapsed time) and the ball will teleport.
     </p>
 
-    <h3>Bouncing off walls</h3>
+    <h3 id="bouncing-off-walls">Bouncing off walls</h3>
     <p>
         After moving, clamp the position back inside the window and flip the
         velocity. Doing both prevents a "ball that escaped" bug where motion
@@ -118,7 +138,7 @@ if (st-&gt;ball_y + st-&gt;ball_r &gt; (float)win_h)    { st-&gt;ball_y = (float
 </section>
 
 <section>
-    <h2>Complete listing</h2>
+    <h2 id="complete-listing">Complete listing</h2>
 <pre><code class="language-cpp">/*
  * 04-delta-time.cpp — a ball that bounces in pixels-per-second,
  * not pixels-per-frame.
@@ -205,7 +225,7 @@ void SDL_AppQuit(void *appstate, SDL_AppResult)
 </section>
 
 <section>
-    <h2>Try it yourself</h2>
+    <h2 id="try-it-yourself">Try it yourself</h2>
     <ol>
         <li>Disable vsync (<code>SDL_SetRenderVSync(st-&gt;renderer, 0)</code>) and confirm the ball moves at the same visible speed — it's now uncapped, but motion stays correct.</li>
         <li>Add gravity: <code>st-&gt;ball_vy += 800.0f * dt;</code> before the position update. The ball now arcs.</li>
@@ -214,7 +234,7 @@ void SDL_AppQuit(void *appstate, SDL_AppResult)
     </ol>
 </section>
 
-<nav class="footnav">
+<nav class="footnav" aria-label="Recipes">
     <a href="03-handling-input.html">← 03. Handling Input</a>
     <a href="index.html">Index</a>
     <a href="05-loading-textures.html">Next: Loading Textures →</a>
@@ -226,8 +246,5 @@ void SDL_AppQuit(void *appstate, SDL_AppResult)
     <a href="../index.html">SDL3 Recipes</a> · <a href="index.html">2D Track</a> · Recipe 04
 </footer>
 
-<script src="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/prism.min.js"></script>
-<script src="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/components/prism-c.min.js"></script>
-<script src="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/components/prism-cpp.min.js"></script>
 </body>
 </html>

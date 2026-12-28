@@ -5,16 +5,31 @@
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <title>2D Track — SDL3 Recipes</title>
     <meta name="description" content="Twenty-eight C++ callback-style SDL3 recipes for 2D games, using SDL_Renderer. Beginner to advanced.">
+    <link rel="canonical" href="https://digster.github.io/sdl3-tuts/2d/">
+    <link rel="icon" href="../favicon.svg" type="image/svg+xml">
+    <meta property="og:type" content="website">
+    <meta property="og:site_name" content="SDL3 Recipes">
+    <meta property="og:title" content="2D Track — SDL3 Recipes">
+    <meta property="og:description" content="Twenty-eight C++ callback-style SDL3 recipes for 2D games, using SDL_Renderer. Beginner to advanced.">
+    <meta property="og:url" content="https://digster.github.io/sdl3-tuts/2d/">
+    <meta property="og:image" content="https://digster.github.io/sdl3-tuts/2d/img/22.webp">
+    <meta name="twitter:card" content="summary_large_image">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/prism/1.30.0/themes/prism-tomorrow.min.css" integrity="sha384-wFjoQjtV1y5jVHbt0p35Ui8aV8GVpEZkyF99OXWqP/eNJDU93D3Ugxkoyh6Y2I4A" crossorigin="anonymous">
     <link rel="stylesheet" href="../style.css">
+    <script defer src="https://cdnjs.cloudflare.com/ajax/libs/prism/1.30.0/prism.min.js" integrity="sha384-xAgN7OCsK5s0d3G18tqRYrxy8hWsPA14E26TMh7Mi9ZM09vaz4EA0DBTl+80F5yC" crossorigin="anonymous"></script>
+    <script defer src="https://cdnjs.cloudflare.com/ajax/libs/prism/1.30.0/components/prism-bash.min.js" integrity="sha384-9WmlN8ABpoFSSHvBGGjhvB3E/D8UkNB9HpLJjBQFC2VSQsM1odiQDv4NbEo+7l15" crossorigin="anonymous"></script>
+    <script defer src="../site.js"></script>
 </head>
 <body>
 
-<nav class="topnav">
+<a class="skip-link" href="#main">Skip to content</a>
+
+<nav class="topnav" aria-label="Breadcrumb">
     <a href="../index.html">SDL3 Recipes</a> ›
     <span>2D Track</span>
 </nav>
 
-<main>
+<main id="main">
 
 <header class="hero">
     <h1>2D Track</h1>
@@ -31,258 +46,286 @@
 </header>
 
 <section>
-    <h2>Curriculum</h2>
+    <h2 id="curriculum">Curriculum</h2>
     <ul class="recipe-list">
 
         <li>
             <span class="num">01</span>
-            <span class="title">
+            <span class="thumb"></span>
+            <div class="title">
                 <a href="01-hello-window.html">Hello Window</a>
                 <div class="blurb">The four <code>SDL_App*</code> callbacks, opening a window, clearing the screen.</div>
-            </span>
+            </div>
             <span class="badge badge-beginner">Beginner</span>
         </li>
 
         <li>
             <span class="num">02</span>
-            <span class="title">
+            <img class="thumb" src="img/02.webp" alt="" width="84" height="56" loading="lazy">
+            <div class="title">
                 <a href="02-drawing-primitives.html">Drawing Primitives</a>
                 <div class="blurb">Set-then-draw colour model, rectangles, lines, points, the <code>gfx::</code> helpers.</div>
-            </span>
+            </div>
             <span class="badge badge-beginner">Beginner</span>
         </li>
 
         <li>
             <span class="num">03</span>
-            <span class="title">
+            <img class="thumb" src="img/03.webp" alt="" width="84" height="56" loading="lazy">
+            <div class="title">
                 <a href="03-handling-input.html">Handling Input</a>
                 <div class="blurb">Keyboard and mouse events inside <code>SDL_AppEvent</code>; quitting cleanly.</div>
-            </span>
+            </div>
             <span class="badge badge-beginner">Beginner</span>
         </li>
 
         <li>
             <span class="num">04</span>
-            <span class="title">
+            <img class="thumb" src="img/04.webp" alt="" width="84" height="56" loading="lazy">
+            <div class="title">
                 <a href="04-delta-time.html">Delta Time &amp; Movement</a>
                 <div class="blurb">Frame-rate-independent motion with <code>SDL_GetTicksNS</code>.</div>
-            </span>
+            </div>
             <span class="badge badge-beginner">Beginner</span>
         </li>
 
         <li>
             <span class="num">05</span>
-            <span class="title">
+            <img class="thumb" src="img/05.webp" alt="" width="84" height="56" loading="lazy">
+            <div class="title">
                 <a href="05-loading-textures.html">Loading Textures</a>
                 <div class="blurb">Surfaces, textures, BMP loading, source/destination rects.</div>
-            </span>
+            </div>
             <span class="badge badge-intermediate">Intermediate</span>
         </li>
 
         <li>
             <span class="num">06</span>
-            <span class="title">
+            <img class="thumb" src="img/06.webp" alt="" width="84" height="56" loading="lazy">
+            <div class="title">
                 <a href="06-sprite-animation.html">Sprite Animation</a>
                 <div class="blurb">Sprite sheets, frame timers, source-rect cycling.</div>
-            </span>
+            </div>
             <span class="badge badge-intermediate">Intermediate</span>
         </li>
 
         <li>
             <span class="num">07</span>
-            <span class="title">
+            <img class="thumb" src="img/07.webp" alt="" width="84" height="56" loading="lazy">
+            <div class="title">
                 <a href="07-collision-detection.html">Collision Detection</a>
                 <div class="blurb">AABB intersection, point-in-rect, circle-circle distance checks.</div>
-            </span>
+            </div>
             <span class="badge badge-intermediate">Intermediate</span>
         </li>
 
         <li>
             <span class="num">08</span>
-            <span class="title">
+            <img class="thumb" src="img/08.webp" alt="" width="84" height="56" loading="lazy">
+            <div class="title">
                 <a href="08-audio-basics.html">Audio Basics</a>
                 <div class="blurb">Loading a WAV with <code>SDL_LoadWAV</code>, audio streams, one-shot effects.</div>
-            </span>
+            </div>
             <span class="badge badge-intermediate">Intermediate</span>
         </li>
 
         <li>
             <span class="num">09</span>
-            <span class="title">
+            <img class="thumb" src="img/09.webp" alt="" width="84" height="56" loading="lazy">
+            <div class="title">
                 <a href="09-text-rendering.html">Text Rendering</a>
                 <div class="blurb">A dependency-free bitmap-font approach — draw characters from a sprite sheet.</div>
-            </span>
+            </div>
             <span class="badge badge-intermediate">Intermediate</span>
         </li>
 
         <li>
             <span class="num">10</span>
-            <span class="title">
+            <img class="thumb" src="img/10.webp" alt="" width="84" height="56" loading="lazy">
+            <div class="title">
                 <a href="10-tilemap-rendering.html">Tilemap Rendering</a>
                 <div class="blurb">A 2D grid + tileset, scrolling camera, viewport-culled drawing.</div>
-            </span>
+            </div>
             <span class="badge badge-advanced">Advanced</span>
         </li>
 
         <li>
             <span class="num">11</span>
-            <span class="title">
+            <img class="thumb" src="img/11.webp" alt="" width="84" height="56" loading="lazy">
+            <div class="title">
                 <a href="11-particle-systems.html">Particle Systems</a>
                 <div class="blurb">A pool of particles with lifetime, velocity, fade; spawn-update-cull.</div>
-            </span>
+            </div>
             <span class="badge badge-advanced">Advanced</span>
         </li>
 
         <li>
             <span class="num">12</span>
-            <span class="title">
+            <img class="thumb" src="img/12.webp" alt="" width="84" height="56" loading="lazy">
+            <div class="title">
                 <a href="12-mini-game-pong.html">Mini Game: Pong</a>
                 <div class="blurb">Capstone — paddles, ball, scoring, simple AI. Everything from 01–11 in one file.</div>
-            </span>
+            </div>
             <span class="badge badge-advanced">Advanced</span>
         </li>
 
         <li>
             <span class="num">13</span>
-            <span class="title">
+            <img class="thumb" src="img/13.webp" alt="" width="84" height="56" loading="lazy">
+            <div class="title">
                 <a href="13-gamepad-input.html">Gamepad Input</a>
                 <div class="blurb">Hot-plug a controller; read sticks, triggers and buttons with <code>SDL_Gamepad</code> — dead zone and all.</div>
-            </span>
+            </div>
             <span class="badge badge-intermediate">Intermediate</span>
         </li>
 
         <li>
             <span class="num">14</span>
-            <span class="title">
+            <img class="thumb" src="img/14.webp" alt="" width="84" height="56" loading="lazy">
+            <div class="title">
                 <a href="14-music-and-mixing.html">Music &amp; Mixing</a>
                 <div class="blurb">A looping music bed plus layered one-shot SFX — multiple audio streams, per-stream gain.</div>
-            </span>
+            </div>
             <span class="badge badge-intermediate">Intermediate</span>
         </li>
 
         <li>
             <span class="num">15</span>
-            <span class="title">
+            <img class="thumb" src="img/15.webp" alt="" width="84" height="56" loading="lazy">
+            <div class="title">
                 <a href="15-save-load-and-ui.html">Save/Load &amp; Simple UI</a>
                 <div class="blurb">Persist a high score with <code>SDL_GetPrefPath</code> / <code>SDL_IOStream</code>; immediate-mode buttons and a menu.</div>
-            </span>
+            </div>
             <span class="badge badge-intermediate">Intermediate</span>
         </li>
 
         <li>
             <span class="num">16</span>
-            <span class="title">
+            <img class="thumb" src="img/16.webp" alt="" width="84" height="56" loading="lazy">
+            <div class="title">
                 <a href="16-render-targets.html">Render Targets &amp; Screen Effects</a>
                 <div class="blurb">Render at a fixed internal resolution to a target texture; letterbox scaling, screen shake, flash.</div>
-            </span>
+            </div>
             <span class="badge badge-advanced">Advanced</span>
         </li>
 
         <li>
             <span class="num">17</span>
-            <span class="title">
+            <img class="thumb" src="img/17.webp" alt="" width="84" height="56" loading="lazy">
+            <div class="title">
                 <a href="17-render-geometry.html">SDL_RenderGeometry Meshes</a>
                 <div class="blurb">Feed the renderer raw triangles with per-vertex colour and UVs — gradient fans and textured quads from one call.</div>
-            </span>
+            </div>
             <span class="badge badge-intermediate">Intermediate</span>
         </li>
 
         <li>
             <span class="num">18</span>
-            <span class="title">
+            <img class="thumb" src="img/18.webp" alt="" width="84" height="56" loading="lazy">
+            <div class="title">
                 <a href="18-sprite-transforms.html">Sprite Rotation &amp; Flip</a>
                 <div class="blurb">Spin, orbit and mirror a sprite with <code>SDL_RenderTextureRotated</code> — degrees, pivots and flip modes.</div>
-            </span>
+            </div>
             <span class="badge badge-intermediate">Intermediate</span>
         </li>
 
         <li>
             <span class="num">19</span>
-            <span class="title">
+            <img class="thumb" src="img/19.webp" alt="" width="84" height="56" loading="lazy">
+            <div class="title">
                 <a href="19-fixed-timestep.html">Fixed Timestep</a>
                 <div class="blurb">Deterministic physics with an accumulator loop and render interpolation — no more frame-rate-dependent motion.</div>
-            </span>
+            </div>
             <span class="badge badge-intermediate">Intermediate</span>
         </li>
 
         <li>
             <span class="num">20</span>
-            <span class="title">
+            <img class="thumb" src="img/20.webp" alt="" width="84" height="56" loading="lazy">
+            <div class="title">
                 <a href="20-blend-modes-and-lighting.html">Blend Modes &amp; 2D Lighting</a>
                 <div class="blurb">The four blend modes plus a render-target light map composited with multiply for moody coloured lighting.</div>
-            </span>
+            </div>
             <span class="badge badge-advanced">Advanced</span>
         </li>
 
         <li>
             <span class="num">21</span>
-            <span class="title">
+            <img class="thumb" src="img/21.webp" alt="" width="84" height="56" loading="lazy">
+            <div class="title">
                 <a href="21-clipping-and-viewports.html">Clipping &amp; Viewports</a>
                 <div class="blurb"><code>SDL_SetRenderViewport</code> for split-screen and <code>SDL_SetRenderClipRect</code> for a scissor-masked minimap.</div>
-            </span>
+            </div>
             <span class="badge badge-intermediate">Intermediate</span>
         </li>
 
         <li>
             <span class="num">22</span>
-            <span class="title">
+            <img class="thumb" src="img/22.webp" alt="" width="84" height="56" loading="lazy">
+            <div class="title">
                 <a href="22-camera-and-parallax.html">Camera &amp; Parallax Scrolling</a>
                 <div class="blurb">A reusable <code>Camera</code> with smoothed follow, plus multi-layer parallax scrolled at fractional rates.</div>
-            </span>
+            </div>
             <span class="badge badge-intermediate">Intermediate</span>
         </li>
 
         <li>
             <span class="num">23</span>
-            <span class="title">
+            <img class="thumb" src="img/23.webp" alt="" width="84" height="56" loading="lazy">
+            <div class="title">
                 <a href="23-tweening-and-easing.html">Tweening &amp; Easing</a>
                 <div class="blurb">Easing functions (quad, back, elastic, bounce) and a reusable <code>Tween</code> for snappy, springy motion.</div>
-            </span>
+            </div>
             <span class="badge badge-intermediate">Intermediate</span>
         </li>
 
         <li>
             <span class="num">24</span>
-            <span class="title">
+            <img class="thumb" src="img/24.webp" alt="" width="84" height="56" loading="lazy">
+            <div class="title">
                 <a href="24-scene-state-stack.html">Scene/State Stack</a>
                 <div class="blurb">A polymorphic <code>Scene</code> stack — menu, play, a translucent pause overlay — with deferred push/pop transitions.</div>
-            </span>
+            </div>
             <span class="badge badge-advanced">Advanced</span>
         </li>
 
         <li>
             <span class="num">25</span>
-            <span class="title">
+            <img class="thumb" src="img/25.webp" alt="" width="84" height="56" loading="lazy">
+            <div class="title">
                 <a href="25-streaming-textures.html">Streaming Textures &amp; Pixel Effects</a>
                 <div class="blurb"><code>SDL_TEXTUREACCESS_STREAMING</code> + <code>SDL_LockTexture</code>: a rolling fire and a plasma field written pixel-by-pixel, honouring the row pitch.</div>
-            </span>
+            </div>
             <span class="badge badge-intermediate">Intermediate</span>
         </li>
 
         <li>
             <span class="num">26</span>
-            <span class="title">
+            <img class="thumb" src="img/26.webp" alt="" width="84" height="56" loading="lazy">
+            <div class="title">
                 <a href="26-astar-pathfinding.html">A* Pathfinding</a>
                 <div class="blurb">Shortest paths over a tile grid with a binary-heap open set and a Manhattan heuristic; click to send an agent around the walls.</div>
-            </span>
+            </div>
             <span class="badge badge-intermediate">Intermediate</span>
         </li>
 
         <li>
             <span class="num">27</span>
-            <span class="title">
+            <img class="thumb" src="img/27.webp" alt="" width="84" height="56" loading="lazy">
+            <div class="title">
                 <a href="27-spatial-hashing.html">Spatial Hashing</a>
                 <div class="blurb">A uniform-grid broad phase for hundreds of colliding entities — brute force vs. grid, timed live with <code>SDL_GetPerformanceCounter</code>.</div>
-            </span>
+            </div>
             <span class="badge badge-advanced">Advanced</span>
         </li>
 
         <li>
             <span class="num">28</span>
-            <span class="title">
+            <img class="thumb" src="img/28.webp" alt="" width="84" height="56" loading="lazy">
+            <div class="title">
                 <a href="28-mini-game-asteroids.html">Mini Game: Asteroids</a>
                 <div class="blurb">Capstone — wrap-around vector flight, splitting rocks, particle bursts and screen shake on a fixed-timestep core.</div>
-            </span>
+            </div>
             <span class="badge badge-advanced">Advanced</span>
         </li>
 
@@ -290,22 +333,28 @@
 </section>
 
 <section>
-    <h2>How to run the code</h2>
+    <h2 id="setup">How to run the code</h2>
     <p>
-        Every recipe's <em>Complete listing</em> is a drop-in replacement for
-        <a href="../../examples/cpp/callbacks.cpp">examples/cpp/callbacks.cpp</a>.
-        Replace that file's contents, then build with <code>make run-cpp</code>
-        from the repo root. The recipe will compile against the existing
-        <a href="../../examples/cpp/gfx.hpp">gfx.hpp</a> / <code>gfx.cpp</code>
-        in that folder.
+        The recipes drop into <a href="https://github.com/digster/sdl3-2d">sdl3-2d</a>, a small starter
+        template with the build already set up. Install SDL3 (<code>brew install
+        sdl3</code> on macOS; your distribution's SDL3 package, 3.2 or newer, on Linux),
+        then check that the template runs:
     </p>
+<pre><code class="language-bash">git clone https://github.com/digster/sdl3-2d
+cd sdl3-2d
+make run-cpp
+</code></pre>
     <p>
-        New to the build setup? See the
-        <a href="../../README.md">root README</a>.
+        From there, every recipe's <em>Complete listing</em> is a drop-in replacement for
+        <a href="https://github.com/digster/sdl3-2d/blob/main/examples/cpp/callbacks.cpp">examples/cpp/callbacks.cpp</a>:
+        replace that file's contents and run <code>make run-cpp</code> again. The
+        listings use the shape helpers in
+        <a href="https://github.com/digster/sdl3-2d/blob/main/examples/cpp/gfx.hpp">gfx.hpp</a>, which sits in the
+        same folder.
     </p>
 </section>
 
-<nav class="footnav">
+<nav class="footnav" aria-label="Recipes">
     <a href="../index.html">← All tracks</a>
     <span></span>
     <a href="01-hello-window.html">Start with Recipe 01 →</a>
