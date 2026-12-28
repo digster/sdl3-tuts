@@ -4,18 +4,34 @@
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <title>18 · Sprite Rotation &amp; Flip — 2D Track — SDL3 Recipes</title>
+    <meta name="description" content="Spin a sprite about its centre, orbit it around an off-centre pivot, and mirror it on either axis — all with one call, SDL_RenderTextureRotated.">
+    <link rel="canonical" href="https://digster.github.io/sdl3-tuts/2d/18-sprite-transforms.html">
+    <link rel="icon" href="../favicon.svg" type="image/svg+xml">
+    <meta property="og:type" content="article">
+    <meta property="og:site_name" content="SDL3 Recipes">
+    <meta property="og:title" content="18 · Sprite Rotation &amp; Flip — 2D Track — SDL3 Recipes">
+    <meta property="og:description" content="Spin a sprite about its centre, orbit it around an off-centre pivot, and mirror it on either axis — all with one call, SDL_RenderTextureRotated.">
+    <meta property="og:url" content="https://digster.github.io/sdl3-tuts/2d/18-sprite-transforms.html">
+    <meta property="og:image" content="https://digster.github.io/sdl3-tuts/2d/img/18.webp">
+    <meta name="twitter:card" content="summary_large_image">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/prism/1.30.0/themes/prism-tomorrow.min.css" integrity="sha384-wFjoQjtV1y5jVHbt0p35Ui8aV8GVpEZkyF99OXWqP/eNJDU93D3Ugxkoyh6Y2I4A" crossorigin="anonymous">
     <link rel="stylesheet" href="../style.css">
-    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/themes/prism-tomorrow.min.css">
+    <script defer src="https://cdnjs.cloudflare.com/ajax/libs/prism/1.30.0/prism.min.js" integrity="sha384-xAgN7OCsK5s0d3G18tqRYrxy8hWsPA14E26TMh7Mi9ZM09vaz4EA0DBTl+80F5yC" crossorigin="anonymous"></script>
+    <script defer src="https://cdnjs.cloudflare.com/ajax/libs/prism/1.30.0/components/prism-c.min.js" integrity="sha384-gaD4ncierlmWk42Z3BmTp37/z+Dqt8V4Wf74UjTvFeo+M+SgnEI6Ysd98pWhksQv" crossorigin="anonymous"></script>
+    <script defer src="https://cdnjs.cloudflare.com/ajax/libs/prism/1.30.0/components/prism-cpp.min.js" integrity="sha384-NiOrAquf32LSG3Vuig99LKS03EZPUuM8a51NOp+XXsqx08hUVo3wbNWALY7K/2J8" crossorigin="anonymous"></script>
+    <script defer src="../site.js"></script>
 </head>
 <body>
 
-<nav class="topnav">
+<a class="skip-link" href="#main">Skip to content</a>
+
+<nav class="topnav" aria-label="Breadcrumb">
     <a href="../index.html">SDL3 Recipes</a> ›
     <a href="index.html">2D Track</a> ›
     <span>18. Sprite Rotation &amp; Flip</span>
 </nav>
 
-<main>
+<main id="main">
 
 <header class="recipe-header">
     <span class="badge badge-intermediate">Intermediate</span>
@@ -25,10 +41,14 @@
         mirror it on either axis — all with one call,
         <code>SDL_RenderTextureRotated</code>.
     </p>
+    <p class="jump"><a href="#complete-listing">Jump to the complete listing</a></p>
+    <figure class="shot">
+        <img src="img/18.webp" width="640" height="480" alt="A blue arrow sprite rotating around an off-centre pivot marked with a small dot.">
+    </figure>
 </header>
 
 <section>
-    <h2>What you'll learn</h2>
+    <h2 id="what-youll-learn">What you'll learn</h2>
     <ul>
         <li>Rotating a texture with <code>SDL_RenderTextureRotated</code> and what each argument controls.</li>
         <li>The angle convention: <strong>degrees, clockwise</strong> — not radians.</li>
@@ -38,7 +58,7 @@
 </section>
 
 <section>
-    <h2>Prerequisites</h2>
+    <h2 id="prerequisites">Prerequisites</h2>
     <p>
         <a href="05-loading-textures.html">Recipe 05 — Loading Textures</a> for
         creating and drawing a texture, and
@@ -48,9 +68,9 @@
 </section>
 
 <section>
-    <h2>Walkthrough</h2>
+    <h2 id="walkthrough">Walkthrough</h2>
 
-    <h3>The rotated blit</h3>
+    <h3 id="the-rotated-blit">The rotated blit</h3>
     <p>
         Plain <code>SDL_RenderTexture</code> can only place an axis-aligned copy
         of a texture. To rotate or mirror it, reach for the longer form:
@@ -74,7 +94,7 @@
         top-left of <code>dst</code>.
     </p>
 
-    <h3>Spinning about the centre</h3>
+    <h3 id="spinning-about-the-centre">Spinning about the centre</h3>
     <p>
         Pass <code>nullptr</code> for <code>center</code> and SDL pivots around
         the middle of <code>dst</code> — the usual "spin in place". Drive the
@@ -86,7 +106,7 @@ SDL_FRect dst = { x - w/2, y - h/2, w, h };
 SDL_RenderTextureRotated(r, tex, nullptr, &amp;dst, st-&gt;spin, nullptr, SDL_FLIP_NONE);
 </code></pre>
 
-    <h3>Off-centre pivot — spin becomes orbit</h3>
+    <h3 id="off-centre-pivot-spin-becomes-orbit">Off-centre pivot — spin becomes orbit</h3>
     <p>
         Move the pivot away from the centre and the sprite swings <em>around</em>
         that point instead of turning on the spot. Because <code>center</code> is
@@ -103,7 +123,7 @@ SDL_RenderTextureRotated(r, tex, nullptr, &amp;dst, st-&gt;spin, &amp;pivot, SDL
         hand.
     </p>
 
-    <h3>Flipping</h3>
+    <h3 id="flipping">Flipping</h3>
     <p>
         <code>SDL_FlipMode</code> mirrors the texture before it's drawn.
         The three values are <code>SDL_FLIP_NONE</code>,
@@ -128,7 +148,7 @@ if (key == SDL_SCANCODE_3) flip = SDL_FLIP_VERTICAL;
 </section>
 
 <section>
-    <h2>Complete listing</h2>
+    <h2 id="complete-listing">Complete listing</h2>
     <p>
         A procedurally-built arrow texture spins under delta time. Keys
         <kbd>1</kbd>/<kbd>2</kbd>/<kbd>3</kbd> set the flip mode, and the pivot
@@ -220,7 +240,7 @@ SDL_AppResult SDL_AppIterate(void *appstate)
 {
     AppState *st = static_cast&lt;AppState *&gt;(appstate);
     Uint64 now = SDL_GetTicksNS();
-    float dt = (now - st-&gt;last_ns) / 1.0e9f;
+    float dt = SDL_min((now - st-&gt;last_ns) / 1.0e9f, 0.05f);   // clamp: see recipe 04
     st-&gt;last_ns = now;
 
     st-&gt;spin += dt * 90.0;             // 90 deg/s, clockwise
@@ -263,7 +283,7 @@ void SDL_AppQuit(void *appstate, SDL_AppResult)
 </section>
 
 <section>
-    <h2>Try it yourself</h2>
+    <h2 id="try-it-yourself">Try it yourself</h2>
     <ol>
         <li>Make a wide orbit: fix the pivot far outside the sprite (say <code>{ tw*0.5f, th*0.5f + 200 }</code>) and watch the arrow sweep a big circle instead of pendulum-swinging.</li>
         <li>Combine flip and rotation: hold a horizontal flip while spinning and confirm the mirror is applied before the rotation — the arrow still circles the same pivot.</li>
@@ -272,7 +292,7 @@ void SDL_AppQuit(void *appstate, SDL_AppResult)
     </ol>
 </section>
 
-<nav class="footnav">
+<nav class="footnav" aria-label="Recipes">
     <a href="17-render-geometry.html">← 17. SDL_RenderGeometry Meshes</a>
     <a href="index.html">Index</a>
     <a href="19-fixed-timestep.html">Next: Fixed Timestep →</a>
@@ -284,8 +304,5 @@ void SDL_AppQuit(void *appstate, SDL_AppResult)
     <a href="../index.html">SDL3 Recipes</a> · <a href="index.html">2D Track</a> · Recipe 18
 </footer>
 
-<script src="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/prism.min.js"></script>
-<script src="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/components/prism-c.min.js"></script>
-<script src="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/components/prism-cpp.min.js"></script>
 </body>
 </html>

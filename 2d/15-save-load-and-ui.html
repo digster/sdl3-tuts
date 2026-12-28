@@ -4,18 +4,34 @@
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <title>15 · Save/Load &amp; Simple UI — 2D Track — SDL3 Recipes</title>
+    <meta name="description" content="Persist a high score to the right place on disk, and build clickable buttons with hover and a tiny menu state machine — no UI library, just rectangles and the mouse.">
+    <link rel="canonical" href="https://digster.github.io/sdl3-tuts/2d/15-save-load-and-ui.html">
+    <link rel="icon" href="../favicon.svg" type="image/svg+xml">
+    <meta property="og:type" content="article">
+    <meta property="og:site_name" content="SDL3 Recipes">
+    <meta property="og:title" content="15 · Save/Load &amp; Simple UI — 2D Track — SDL3 Recipes">
+    <meta property="og:description" content="Persist a high score to the right place on disk, and build clickable buttons with hover and a tiny menu state machine — no UI library, just rectangles and the mouse.">
+    <meta property="og:url" content="https://digster.github.io/sdl3-tuts/2d/15-save-load-and-ui.html">
+    <meta property="og:image" content="https://digster.github.io/sdl3-tuts/2d/img/15.webp">
+    <meta name="twitter:card" content="summary_large_image">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/prism/1.30.0/themes/prism-tomorrow.min.css" integrity="sha384-wFjoQjtV1y5jVHbt0p35Ui8aV8GVpEZkyF99OXWqP/eNJDU93D3Ugxkoyh6Y2I4A" crossorigin="anonymous">
     <link rel="stylesheet" href="../style.css">
-    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/themes/prism-tomorrow.min.css">
+    <script defer src="https://cdnjs.cloudflare.com/ajax/libs/prism/1.30.0/prism.min.js" integrity="sha384-xAgN7OCsK5s0d3G18tqRYrxy8hWsPA14E26TMh7Mi9ZM09vaz4EA0DBTl+80F5yC" crossorigin="anonymous"></script>
+    <script defer src="https://cdnjs.cloudflare.com/ajax/libs/prism/1.30.0/components/prism-c.min.js" integrity="sha384-gaD4ncierlmWk42Z3BmTp37/z+Dqt8V4Wf74UjTvFeo+M+SgnEI6Ysd98pWhksQv" crossorigin="anonymous"></script>
+    <script defer src="https://cdnjs.cloudflare.com/ajax/libs/prism/1.30.0/components/prism-cpp.min.js" integrity="sha384-NiOrAquf32LSG3Vuig99LKS03EZPUuM8a51NOp+XXsqx08hUVo3wbNWALY7K/2J8" crossorigin="anonymous"></script>
+    <script defer src="../site.js"></script>
 </head>
 <body>
 
-<nav class="topnav">
+<a class="skip-link" href="#main">Skip to content</a>
+
+<nav class="topnav" aria-label="Breadcrumb">
     <a href="../index.html">SDL3 Recipes</a> ›
     <a href="index.html">2D Track</a> ›
     <span>15. Save/Load &amp; Simple UI</span>
 </nav>
 
-<main>
+<main id="main">
 
 <header class="recipe-header">
     <span class="badge badge-intermediate">Intermediate</span>
@@ -25,10 +41,14 @@
         buttons with hover and a tiny menu state machine — no UI library, just
         rectangles and the mouse.
     </p>
+    <p class="jump"><a href="#complete-listing">Jump to the complete listing</a></p>
+    <figure class="shot">
+        <img src="img/15.webp" width="640" height="400" alt="A menu titled “RECIPE 15” with the best score and two buttons, PLAY (highlighted) and RESET.">
+    </figure>
 </header>
 
 <section>
-    <h2>What you'll learn</h2>
+    <h2 id="what-youll-learn">What you'll learn</h2>
     <ul>
         <li>Where save data belongs: <code>SDL_GetPrefPath</code>, not next to the binary.</li>
         <li>Reading and writing a small file with <code>SDL_LoadFile</code> and <code>SDL_IOStream</code>.</li>
@@ -38,19 +58,18 @@
 </section>
 
 <section>
-    <h2>Prerequisites</h2>
+    <h2 id="prerequisites">Prerequisites</h2>
     <p>
         <a href="03-handling-input.html">Recipe 03</a> for mouse events and
         <a href="09-text-rendering.html">recipe 09</a> for the bitmap-font
-        <code>draw_text</code> — we reuse it verbatim to label the buttons (its
-        glyph table is elided in the listing below).
+        <code>draw_text</code> — we reuse it verbatim to label the buttons.
     </p>
 </section>
 
 <section>
-    <h2>Walkthrough</h2>
+    <h2 id="walkthrough">Walkthrough</h2>
 
-    <h3>Where does save data go?</h3>
+    <h3 id="where-does-save-data-go">Where does save data go?</h3>
     <p>
         Writing next to your executable breaks the moment the app is installed
         somewhere read-only — which is every real install. SDL hands you the
@@ -59,11 +78,11 @@
         and returns a string you own.
     </p>
 <pre><code class="language-cpp">char *base = SDL_GetPrefPath("ExampleCo", "Recipes");   // e.g. ~/Library/Application Support/...
-SDL_snprintf(st-&gt;save_path, sizeof(st-&gt;save_path), "%ssave.dat", base);
+SDL_snprintf(st-&gt;save_path, sizeof(st-&gt;save_path), "%ssave.dat", base ? base : "");
 SDL_free(base);
 </code></pre>
 
-    <h3>Loading: one call</h3>
+    <h3 id="loading-one-call">Loading: one call</h3>
     <p>
         <code>SDL_LoadFile</code> slurps an entire file into a freshly allocated
         buffer and tells you the size. A missing file just returns
@@ -76,7 +95,7 @@ if (data &amp;&amp; len &gt;= sizeof(int)) SDL_memcpy(&amp;st-&gt;hi_score, data
 SDL_free(data);                                  // free() handles nullptr fine
 </code></pre>
 
-    <h3>Saving: open, write, close</h3>
+    <h3 id="saving-open-write-close">Saving: open, write, close</h3>
     <p>
         For writing we open an <code>SDL_IOStream</code> in binary-write mode,
         push the bytes, and close it. Here the payload is a single
@@ -92,7 +111,7 @@ SDL_free(data);                                  // free() handles nullptr fine
 }
 </code></pre>
 
-    <h3>A button you can click</h3>
+    <h3 id="a-button-you-can-click">A button you can click</h3>
     <p>
         No widget toolkit required. A button is a rectangle, a label, and two
         questions each frame: is the cursor inside it (hover), and was it
@@ -112,6 +131,7 @@ static bool button(AppState *st, const SDL_FRect &amp;r, const char *label)
     if (hot) gfx::set_color(st-&gt;renderer, 90, 130, 200, 255);
     else     gfx::set_color(st-&gt;renderer, 60,  80, 120, 255);
     gfx::fill_rect(st-&gt;renderer, r.x, r.y, r.w, r.h);
+    gfx::set_color(st-&gt;renderer, 235, 240, 250, 255);     // draw_text uses the current colour
     draw_text(st-&gt;renderer, label, r.x + 16, r.y + 14, 2.0f);
     return hot &amp;&amp; st-&gt;clicked;
 }
@@ -124,12 +144,12 @@ static bool button(AppState *st, const SDL_FRect &amp;r, const char *label)
 </section>
 
 <section>
-    <h2>Complete listing</h2>
+    <h2 id="complete-listing">Complete listing</h2>
     <p>
         A title screen with Play and Reset buttons. Playing bumps the score;
         beating the stored best saves it to the prefs directory, so it survives
-        a restart. Paste <code>glyph_for</code> / <code>draw_glyph</code> /
-        <code>draw_text</code> from recipe 09 where marked.
+        a restart. The bitmap font in the middle is copied unchanged from
+        recipe 09, so the file builds on its own.
     </p>
 <pre><code class="language-cpp">/*
  * 15-save-load-and-ui.cpp — persistent high score + immediate-mode buttons.
@@ -152,9 +172,91 @@ struct AppState {
     char   save_path[1024] = {0};
 };
 
-// ---- bitmap font from recipe 09 (glyph_for / draw_glyph / draw_text) ----
-// Paste those three functions here unchanged; elided for length.
-static void draw_text(SDL_Renderer *r, const char *s, float x, float y, float scale);
+// ---- bitmap font, unchanged from recipe 09 ----
+/* Glyph table. Each glyph is 7 rows, each row a 5-bit mask (MSB = leftmost). */
+static const Uint8 GLYPH_BLANK[7] = {0,0,0,0,0,0,0};
+static const Uint8 G_A[7] = {0b01110,0b10001,0b10001,0b11111,0b10001,0b10001,0b10001};
+static const Uint8 G_B[7] = {0b11110,0b10001,0b10001,0b11110,0b10001,0b10001,0b11110};
+static const Uint8 G_C[7] = {0b01111,0b10000,0b10000,0b10000,0b10000,0b10000,0b01111};
+static const Uint8 G_D[7] = {0b11110,0b10001,0b10001,0b10001,0b10001,0b10001,0b11110};
+static const Uint8 G_E[7] = {0b11111,0b10000,0b10000,0b11110,0b10000,0b10000,0b11111};
+static const Uint8 G_F[7] = {0b11111,0b10000,0b10000,0b11110,0b10000,0b10000,0b10000};
+static const Uint8 G_G[7] = {0b01111,0b10000,0b10000,0b10011,0b10001,0b10001,0b01111};
+static const Uint8 G_H[7] = {0b10001,0b10001,0b10001,0b11111,0b10001,0b10001,0b10001};
+static const Uint8 G_I[7] = {0b11111,0b00100,0b00100,0b00100,0b00100,0b00100,0b11111};
+static const Uint8 G_J[7] = {0b00111,0b00010,0b00010,0b00010,0b00010,0b10010,0b01100};
+static const Uint8 G_K[7] = {0b10001,0b10010,0b10100,0b11000,0b10100,0b10010,0b10001};
+static const Uint8 G_L[7] = {0b10000,0b10000,0b10000,0b10000,0b10000,0b10000,0b11111};
+static const Uint8 G_M[7] = {0b10001,0b11011,0b10101,0b10001,0b10001,0b10001,0b10001};
+static const Uint8 G_N[7] = {0b10001,0b11001,0b10101,0b10011,0b10001,0b10001,0b10001};
+static const Uint8 G_O[7] = {0b01110,0b10001,0b10001,0b10001,0b10001,0b10001,0b01110};
+static const Uint8 G_P[7] = {0b11110,0b10001,0b10001,0b11110,0b10000,0b10000,0b10000};
+static const Uint8 G_Q[7] = {0b01110,0b10001,0b10001,0b10001,0b10101,0b10010,0b01101};
+static const Uint8 G_R[7] = {0b11110,0b10001,0b10001,0b11110,0b10100,0b10010,0b10001};
+static const Uint8 G_S[7] = {0b01111,0b10000,0b10000,0b01110,0b00001,0b00001,0b11110};
+static const Uint8 G_T[7] = {0b11111,0b00100,0b00100,0b00100,0b00100,0b00100,0b00100};
+static const Uint8 G_U[7] = {0b10001,0b10001,0b10001,0b10001,0b10001,0b10001,0b01110};
+static const Uint8 G_V[7] = {0b10001,0b10001,0b10001,0b10001,0b10001,0b01010,0b00100};
+static const Uint8 G_W[7] = {0b10001,0b10001,0b10001,0b10001,0b10101,0b11011,0b10001};
+static const Uint8 G_X[7] = {0b10001,0b10001,0b01010,0b00100,0b01010,0b10001,0b10001};
+static const Uint8 G_Y[7] = {0b10001,0b10001,0b01010,0b00100,0b00100,0b00100,0b00100};
+static const Uint8 G_Z[7] = {0b11111,0b00001,0b00010,0b00100,0b01000,0b10000,0b11111};
+static const Uint8 G_0[7] = {0b01110,0b10011,0b10101,0b10101,0b10101,0b11001,0b01110};
+static const Uint8 G_1[7] = {0b00100,0b01100,0b00100,0b00100,0b00100,0b00100,0b01110};
+static const Uint8 G_2[7] = {0b01110,0b10001,0b00001,0b00110,0b01000,0b10000,0b11111};
+static const Uint8 G_3[7] = {0b11110,0b00001,0b00001,0b01110,0b00001,0b00001,0b11110};
+static const Uint8 G_4[7] = {0b00010,0b00110,0b01010,0b10010,0b11111,0b00010,0b00010};
+static const Uint8 G_5[7] = {0b11111,0b10000,0b11110,0b00001,0b00001,0b10001,0b01110};
+static const Uint8 G_6[7] = {0b01110,0b10000,0b11110,0b10001,0b10001,0b10001,0b01110};
+static const Uint8 G_7[7] = {0b11111,0b00001,0b00010,0b00100,0b01000,0b01000,0b01000};
+static const Uint8 G_8[7] = {0b01110,0b10001,0b10001,0b01110,0b10001,0b10001,0b01110};
+static const Uint8 G_9[7] = {0b01110,0b10001,0b10001,0b01111,0b00001,0b00001,0b01110};
+static const Uint8 G_DOT[7]  = {0,0,0,0,0,0,0b00100};
+static const Uint8 G_COL[7]  = {0,0,0b00100,0,0b00100,0,0};
+static const Uint8 G_DASH[7] = {0,0,0,0b01110,0,0,0};
+
+static const Uint8 *glyph_for(char c)
+{
+    if (c &gt;= 'a' &amp;&amp; c &lt;= 'z') c = (char)(c - 'a' + 'A');
+    switch (c) {
+    case 'A': return G_A; case 'B': return G_B; case 'C': return G_C; case 'D': return G_D;
+    case 'E': return G_E; case 'F': return G_F; case 'G': return G_G; case 'H': return G_H;
+    case 'I': return G_I; case 'J': return G_J; case 'K': return G_K; case 'L': return G_L;
+    case 'M': return G_M; case 'N': return G_N; case 'O': return G_O; case 'P': return G_P;
+    case 'Q': return G_Q; case 'R': return G_R; case 'S': return G_S; case 'T': return G_T;
+    case 'U': return G_U; case 'V': return G_V; case 'W': return G_W; case 'X': return G_X;
+    case 'Y': return G_Y; case 'Z': return G_Z;
+    case '0': return G_0; case '1': return G_1; case '2': return G_2; case '3': return G_3;
+    case '4': return G_4; case '5': return G_5; case '6': return G_6; case '7': return G_7;
+    case '8': return G_8; case '9': return G_9;
+    case '.': return G_DOT; case ':': return G_COL; case '-': return G_DASH;
+    case ' ': return GLYPH_BLANK;
+    default:  return nullptr;
+    }
+}
+
+static void draw_glyph(SDL_Renderer *r, const Uint8 rows[7],
+                       float x, float y, float scale)
+{
+    for (int row = 0; row &lt; 7; ++row) {
+        for (int col = 0; col &lt; 5; ++col) {
+            if (rows[row] &amp; (1 &lt;&lt; (4 - col))) {
+                gfx::fill_rect(r, x + col * scale, y + row * scale, scale, scale);
+            }
+        }
+    }
+}
+
+static void draw_text(SDL_Renderer *r, const char *s,
+                      float x, float y, float scale)
+{
+    while (*s) {
+        const Uint8 *g = glyph_for(*s);
+        if (g) draw_glyph(r, g, x, y, scale);
+        x += 6.0f * scale;
+        ++s;
+    }
+}
 
 static bool in_rect(float px, float py, const SDL_FRect &amp;r)
 {
@@ -166,6 +268,7 @@ static bool button(AppState *st, const SDL_FRect &amp;r, const char *label)
     bool hot = in_rect(st-&gt;mx, st-&gt;my, r);
     gfx::set_color(st-&gt;renderer, hot ? 90 : 60, hot ? 130 : 80, hot ? 200 : 120, 255);
     gfx::fill_rect(st-&gt;renderer, r.x, r.y, r.w, r.h);
+    gfx::set_color(st-&gt;renderer, 235, 240, 250, 255);     // draw_text uses the current colour
     draw_text(st-&gt;renderer, label, r.x + 16, r.y + 14, 2.0f);
     return hot &amp;&amp; st-&gt;clicked;
 }
@@ -188,18 +291,18 @@ static void save_score(const char *path, int score)
 
 SDL_AppResult SDL_AppInit(void **appstate, int, char *[])
 {
-    SDL_SetAppMetadata("Save/Load & UI", "1.0", "com.example.sdl3.saveui");
+    SDL_SetAppMetadata("Save/Load &amp; UI", "1.0", "com.example.sdl3.saveui");
     if (!SDL_Init(SDL_INIT_VIDEO)) { SDL_Log("%s", SDL_GetError()); return SDL_APP_FAILURE; }
 
     AppState *st = new AppState();
-    if (!SDL_CreateWindowAndRenderer("Save/Load & UI", 640, 400,
+    if (!SDL_CreateWindowAndRenderer("Save/Load &amp; UI", 640, 400,
                                      SDL_WINDOW_RESIZABLE, &amp;st-&gt;window, &amp;st-&gt;renderer)) {
         SDL_Log("%s", SDL_GetError()); delete st; return SDL_APP_FAILURE;
     }
     SDL_SetRenderVSync(st-&gt;renderer, 1);
 
     char *base = SDL_GetPrefPath("ExampleCo", "Recipes");
-    SDL_snprintf(st-&gt;save_path, sizeof(st-&gt;save_path), "%ssave.dat", base);
+    SDL_snprintf(st-&gt;save_path, sizeof(st-&gt;save_path), "%ssave.dat", base ? base : "");
     SDL_free(base);
     load_score(st);
 
@@ -239,6 +342,7 @@ SDL_AppResult SDL_AppIterate(void *appstate)
     gfx::clear(st-&gt;renderer, 18, 20, 30);
 
     char buf[64];
+    gfx::set_color(st-&gt;renderer, 235, 240, 250, 255);      // clear() left the background colour set
     if (st-&gt;screen == MENU) {
         draw_text(st-&gt;renderer, "RECIPE 15", 40, 40, 4.0f);
         SDL_snprintf(buf, sizeof(buf), "BEST %d", st-&gt;hi_score);
@@ -275,7 +379,7 @@ void SDL_AppQuit(void *appstate, SDL_AppResult)
 </section>
 
 <section>
-    <h2>Try it yourself</h2>
+    <h2 id="try-it-yourself">Try it yourself</h2>
     <ol>
         <li>Store more than a number. Serialise a small struct (name, score, settings) and version it with a leading magic/version field so old saves migrate.</li>
         <li>Add a keyboard fallback for the menu — arrow keys move a highlight, Enter activates — so the UI works without a mouse.</li>
@@ -284,7 +388,7 @@ void SDL_AppQuit(void *appstate, SDL_AppResult)
     </ol>
 </section>
 
-<nav class="footnav">
+<nav class="footnav" aria-label="Recipes">
     <a href="14-music-and-mixing.html">← 14. Music &amp; Mixing</a>
     <a href="index.html">Index</a>
     <a href="16-render-targets.html">Next: Render Targets &amp; Screen Effects →</a>
@@ -296,8 +400,5 @@ void SDL_AppQuit(void *appstate, SDL_AppResult)
     <a href="../index.html">SDL3 Recipes</a> · <a href="index.html">2D Track</a> · Recipe 15
 </footer>
 
-<script src="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/prism.min.js"></script>
-<script src="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/components/prism-c.min.js"></script>
-<script src="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/components/prism-cpp.min.js"></script>
 </body>
 </html>

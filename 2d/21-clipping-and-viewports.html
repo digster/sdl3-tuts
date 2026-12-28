@@ -4,18 +4,34 @@
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <title>21 · Clipping &amp; Viewports — 2D Track — SDL3 Recipes</title>
+    <meta name="description" content="Carve the window into independent drawing regions with SDL_SetRenderViewport for split-screen, then mask a minimap to a neat border with SDL_SetRenderClipRect — two remaps that compose into HUDs…">
+    <link rel="canonical" href="https://digster.github.io/sdl3-tuts/2d/21-clipping-and-viewports.html">
+    <link rel="icon" href="../favicon.svg" type="image/svg+xml">
+    <meta property="og:type" content="article">
+    <meta property="og:site_name" content="SDL3 Recipes">
+    <meta property="og:title" content="21 · Clipping &amp; Viewports — 2D Track — SDL3 Recipes">
+    <meta property="og:description" content="Carve the window into independent drawing regions with SDL_SetRenderViewport for split-screen, then mask a minimap to a neat border with SDL_SetRenderClipRect — two remaps that compose into HUDs…">
+    <meta property="og:url" content="https://digster.github.io/sdl3-tuts/2d/21-clipping-and-viewports.html">
+    <meta property="og:image" content="https://digster.github.io/sdl3-tuts/2d/img/21.webp">
+    <meta name="twitter:card" content="summary_large_image">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/prism/1.30.0/themes/prism-tomorrow.min.css" integrity="sha384-wFjoQjtV1y5jVHbt0p35Ui8aV8GVpEZkyF99OXWqP/eNJDU93D3Ugxkoyh6Y2I4A" crossorigin="anonymous">
     <link rel="stylesheet" href="../style.css">
-    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/themes/prism-tomorrow.min.css">
+    <script defer src="https://cdnjs.cloudflare.com/ajax/libs/prism/1.30.0/prism.min.js" integrity="sha384-xAgN7OCsK5s0d3G18tqRYrxy8hWsPA14E26TMh7Mi9ZM09vaz4EA0DBTl+80F5yC" crossorigin="anonymous"></script>
+    <script defer src="https://cdnjs.cloudflare.com/ajax/libs/prism/1.30.0/components/prism-c.min.js" integrity="sha384-gaD4ncierlmWk42Z3BmTp37/z+Dqt8V4Wf74UjTvFeo+M+SgnEI6Ysd98pWhksQv" crossorigin="anonymous"></script>
+    <script defer src="https://cdnjs.cloudflare.com/ajax/libs/prism/1.30.0/components/prism-cpp.min.js" integrity="sha384-NiOrAquf32LSG3Vuig99LKS03EZPUuM8a51NOp+XXsqx08hUVo3wbNWALY7K/2J8" crossorigin="anonymous"></script>
+    <script defer src="../site.js"></script>
 </head>
 <body>
 
-<nav class="topnav">
+<a class="skip-link" href="#main">Skip to content</a>
+
+<nav class="topnav" aria-label="Breadcrumb">
     <a href="../index.html">SDL3 Recipes</a> ›
     <a href="index.html">2D Track</a> ›
     <span>21. Clipping &amp; Viewports</span>
 </nav>
 
-<main>
+<main id="main">
 
 <header class="recipe-header">
     <span class="badge badge-intermediate">Intermediate</span>
@@ -26,10 +42,14 @@
         to a neat border with <code>SDL_SetRenderClipRect</code> — two remaps that
         compose into HUDs, picture-in-picture and co-op cameras.
     </p>
+    <p class="jump"><a href="#complete-listing">Jump to the complete listing</a></p>
+    <figure class="shot">
+        <img src="img/21.webp" width="880" height="460" alt="A split-screen view of one world, each half following a different ball, with a minimap in the corner.">
+    </figure>
 </header>
 
 <section>
-    <h2>What you'll learn</h2>
+    <h2 id="what-youll-learn">What you'll learn</h2>
     <ul>
         <li>How a <strong>viewport</strong> both <em>moves the origin</em> and bounds drawing to a sub-rectangle of the window.</li>
         <li>How a <strong>clip rect</strong> is a pure scissor mask — it discards pixels but does not shift coordinates.</li>
@@ -39,7 +59,7 @@
 </section>
 
 <section>
-    <h2>Prerequisites</h2>
+    <h2 id="prerequisites">Prerequisites</h2>
     <p>
         <a href="16-render-targets.html">Recipe 16 — Render Targets</a> for the
         idea of a separate drawing surface, and
@@ -50,9 +70,9 @@
 </section>
 
 <section>
-    <h2>Walkthrough</h2>
+    <h2 id="walkthrough">Walkthrough</h2>
 
-    <h3>A viewport moves the origin</h3>
+    <h3 id="a-viewport-moves-the-origin">A viewport moves the origin</h3>
     <p>
         <code>SDL_SetRenderViewport</code> takes an <code>SDL_Rect</code> (integer
         pixels) and makes every subsequent draw call relative to that rect's
@@ -67,7 +87,7 @@ SDL_SetRenderViewport(st-&gt;renderer, &amp;left);   // origin + clip to the lef
 SDL_SetRenderViewport(st-&gt;renderer, nullptr); // back to the whole window
 </code></pre>
 
-    <h3>A camera offset per viewport</h3>
+    <h3 id="a-camera-offset-per-viewport">A camera offset per viewport</h3>
     <p>
         The viewport gives each player their own canvas; a per-view translation
         gives each their own camera. We place the followed object at the viewport
@@ -80,7 +100,7 @@ float oy = vp.h * 0.5f - cam_y;
 gfx::fill_circle(st-&gt;renderer, ox + ball.x, oy + ball.y, 16);
 </code></pre>
 
-    <h3>A clip rect masks, it doesn't move</h3>
+    <h3 id="a-clip-rect-masks-it-doesnt-move">A clip rect masks, it doesn't move</h3>
     <p>
         For the minimap we want a <em>small</em> corner panel that shows the whole
         world scaled down — but with a clean inset border so the scaled markers
@@ -106,7 +126,7 @@ SDL_SetRenderClipRect(st-&gt;renderer, nullptr);           // clear the scissor
 </section>
 
 <section>
-    <h2>Complete listing</h2>
+    <h2 id="complete-listing">Complete listing</h2>
     <p>
         Six balls bounce in a world larger than the window. The screen is split
         into two camera views — the left follows the cyan ball, the right follows
@@ -220,7 +240,7 @@ SDL_AppResult SDL_AppIterate(void *appstate)
 {
     AppState *st = static_cast&lt;AppState *&gt;(appstate);
     Uint64 now = SDL_GetTicksNS();
-    float dt = (now - st-&gt;last_ns) / 1.0e9f;
+    float dt = SDL_min((now - st-&gt;last_ns) / 1.0e9f, 0.05f);   // clamp: see recipe 04
     st-&gt;last_ns = now;
 
     for (int i = 0; i &lt; N; ++i) {
@@ -263,7 +283,7 @@ void SDL_AppQuit(void *appstate, SDL_AppResult)
 </section>
 
 <section>
-    <h2>Try it yourself</h2>
+    <h2 id="try-it-yourself">Try it yourself</h2>
     <ol>
         <li>Switch to a <em>vertical</em> split (stack the two viewports top/bottom). Only the rects change — the draw code is identical, which is the whole point of viewport-relative coordinates.</li>
         <li>Add a third small viewport for a spectator camera that frames both players (centre on the midpoint, zoom out by scaling the offset).</li>
@@ -272,7 +292,7 @@ void SDL_AppQuit(void *appstate, SDL_AppResult)
     </ol>
 </section>
 
-<nav class="footnav">
+<nav class="footnav" aria-label="Recipes">
     <a href="20-blend-modes-and-lighting.html">← 20. Blend Modes &amp; 2D Lighting</a>
     <a href="index.html">Index</a>
     <a href="22-camera-and-parallax.html">Next: Camera &amp; Parallax →</a>
@@ -284,8 +304,5 @@ void SDL_AppQuit(void *appstate, SDL_AppResult)
     <a href="../index.html">SDL3 Recipes</a> · <a href="index.html">2D Track</a> · Recipe 21
 </footer>
 
-<script src="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/prism.min.js"></script>
-<script src="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/components/prism-c.min.js"></script>
-<script src="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/components/prism-cpp.min.js"></script>
 </body>
 </html>

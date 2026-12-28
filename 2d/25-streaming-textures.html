@@ -4,18 +4,34 @@
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <title>25 · Streaming Textures &amp; Pixel Effects — 2D Track — SDL3 Recipes</title>
+    <meta name="description" content="Write pixels by hand. A streaming texture hands you its raw memory every frame, so you can compute colour per pixel on the CPU — a classic rolling fire and a plasma field — and upload the whole…">
+    <link rel="canonical" href="https://digster.github.io/sdl3-tuts/2d/25-streaming-textures.html">
+    <link rel="icon" href="../favicon.svg" type="image/svg+xml">
+    <meta property="og:type" content="article">
+    <meta property="og:site_name" content="SDL3 Recipes">
+    <meta property="og:title" content="25 · Streaming Textures &amp; Pixel Effects — 2D Track — SDL3 Recipes">
+    <meta property="og:description" content="Write pixels by hand. A streaming texture hands you its raw memory every frame, so you can compute colour per pixel on the CPU — a classic rolling fire and a plasma field — and upload the whole…">
+    <meta property="og:url" content="https://digster.github.io/sdl3-tuts/2d/25-streaming-textures.html">
+    <meta property="og:image" content="https://digster.github.io/sdl3-tuts/2d/img/25.webp">
+    <meta name="twitter:card" content="summary_large_image">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/prism/1.30.0/themes/prism-tomorrow.min.css" integrity="sha384-wFjoQjtV1y5jVHbt0p35Ui8aV8GVpEZkyF99OXWqP/eNJDU93D3Ugxkoyh6Y2I4A" crossorigin="anonymous">
     <link rel="stylesheet" href="../style.css">
-    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/themes/prism-tomorrow.min.css">
+    <script defer src="https://cdnjs.cloudflare.com/ajax/libs/prism/1.30.0/prism.min.js" integrity="sha384-xAgN7OCsK5s0d3G18tqRYrxy8hWsPA14E26TMh7Mi9ZM09vaz4EA0DBTl+80F5yC" crossorigin="anonymous"></script>
+    <script defer src="https://cdnjs.cloudflare.com/ajax/libs/prism/1.30.0/components/prism-c.min.js" integrity="sha384-gaD4ncierlmWk42Z3BmTp37/z+Dqt8V4Wf74UjTvFeo+M+SgnEI6Ysd98pWhksQv" crossorigin="anonymous"></script>
+    <script defer src="https://cdnjs.cloudflare.com/ajax/libs/prism/1.30.0/components/prism-cpp.min.js" integrity="sha384-NiOrAquf32LSG3Vuig99LKS03EZPUuM8a51NOp+XXsqx08hUVo3wbNWALY7K/2J8" crossorigin="anonymous"></script>
+    <script defer src="../site.js"></script>
 </head>
 <body>
 
-<nav class="topnav">
+<a class="skip-link" href="#main">Skip to content</a>
+
+<nav class="topnav" aria-label="Breadcrumb">
     <a href="../index.html">SDL3 Recipes</a> ›
     <a href="index.html">2D Track</a> ›
     <span>25. Streaming Textures &amp; Pixel Effects</span>
 </nav>
 
-<main>
+<main id="main">
 
 <header class="recipe-header">
     <span class="badge badge-intermediate">Intermediate</span>
@@ -26,10 +42,14 @@
         rolling fire and a plasma field — and upload the whole buffer with one
         <code>SDL_UnlockTexture</code>.
     </p>
+    <p class="jump"><a href="#complete-listing">Jump to the complete listing</a></p>
+    <figure class="shot">
+        <img src="img/25.webp" width="800" height="600" alt="Pixelated flames rising from the bottom of the window, with a separate flame painted by the mouse.">
+    </figure>
 </header>
 
 <section>
-    <h2>What you'll learn</h2>
+    <h2 id="what-youll-learn">What you'll learn</h2>
     <ul>
         <li>The three texture access modes and why effects need <code>SDL_TEXTUREACCESS_STREAMING</code>.</li>
         <li>Locking a texture for CPU writes with <code>SDL_LockTexture</code> / <code>SDL_UnlockTexture</code>.</li>
@@ -39,7 +59,7 @@
 </section>
 
 <section>
-    <h2>Prerequisites</h2>
+    <h2 id="prerequisites">Prerequisites</h2>
     <p>
         <a href="05-loading-textures.html">Recipe 05 — Loading Textures</a> for
         textures and destination rects, and <a href="16-render-targets.html">recipe
@@ -50,9 +70,9 @@
 </section>
 
 <section>
-    <h2>Walkthrough</h2>
+    <h2 id="walkthrough">Walkthrough</h2>
 
-    <h3>Three access modes</h3>
+    <h3 id="three-access-modes">Three access modes</h3>
     <p>
         A texture is created with one of three access hints.
         <code>STATIC</code> (recipe 05) is uploaded rarely with
@@ -66,7 +86,7 @@
 SDL_SetTextureScaleMode(st-&gt;tex, SDL_SCALEMODE_NEAREST);           // crisp, chunky pixels
 </code></pre>
 
-    <h3>Lock, write, unlock</h3>
+    <h3 id="lock-write-unlock">Lock, write, unlock</h3>
     <p>
         <code>SDL_LockTexture</code> gives you a raw pointer plus a
         <strong>pitch</strong>: the number of <em>bytes</em> from the start of one
@@ -83,23 +103,26 @@ for (int y = 0; y &lt; FH; ++y) {
 SDL_UnlockTexture(st-&gt;tex);                                   // uploads the whole buffer
 </code></pre>
 
-    <h3>The fire, one row at a time</h3>
+    <h3 id="the-fire-one-row-at-a-time">The fire, one row at a time</h3>
     <p>
         The rolling-fire trick keeps a <code>heat</code> field the size of the
-        texture. The bottom row is reseeded hot each frame; every pixel above cools
-        as it copies heat upward from its neighbours. A palette maps heat →
+        texture. The bottom row holds embers that flare and die in clumps; every
+        pixel above takes the average heat of its neighbours below, minus a little
+        random cooling. The averaging is what makes tongues of flame rather than
+        static. A palette maps heat →
         black → red → orange → yellow → white.
     </p>
-<pre><code class="language-cpp">for (int x = 0; x &lt; FW; ++x)                        // reseed the base
-    heat[(FH - 1) * FW + x] = on ? 200 + (Uint8)(SDL_rand(56)) : 0;
+<pre><code class="language-cpp">for (int x = 0; x &lt; FW; x += 8)                     // embers: 8-pixel clumps flare and die
+    if (SDL_rand(3) == 0) SDL_memset(&amp;heat[(FH - 1) * FW + x], SDL_rand(3) ? 255 : 60, 8);
 
-for (int y = 0; y &lt; FH - 1; ++y)                    // propagate + cool upward
+for (int y = 0; y &lt; FH - 1; ++y) {                  // propagate + cool upward
+    const Uint8 *below = &amp;heat[(y + 1) * FW], *below2 = &amp;heat[SDL_min(y + 2, FH - 1) * FW];
     for (int x = 0; x &lt; FW; ++x) {
-        int below = (y + 1) * FW + ((x + (int)SDL_rand(3) - 1 + FW) % FW);
-        int decay = (int)SDL_rand(3);               // random cooling
-        int v = heat[below] - decay;
-        heat[y * FW + x] = (Uint8)(v &lt; 0 ? 0 : v);
+        int sum = below[(x + FW - 1) % FW] + below[x] + below[(x + 1) % FW] + below2[x];
+        int v = sum / 4 - (int)SDL_rand(4);         // average the heat below, then cool a little
+        heat[y * FW + x] = (Uint8)SDL_max(v, 0);
     }
+}
 </code></pre>
 
     <div class="note">
@@ -112,7 +135,7 @@ for (int y = 0; y &lt; FH - 1; ++y)                    // propagate + cool upwar
 </section>
 
 <section>
-    <h2>Complete listing</h2>
+    <h2 id="complete-listing">Complete listing</h2>
     <p>
         A streaming texture updated every frame. Press <kbd>Space</kbd> to switch
         between the rolling fire and a plasma field; hold the mouse button to paint
@@ -194,8 +217,8 @@ SDL_AppResult SDL_AppEvent(void *appstate, SDL_Event *e)
 static void step_fire(AppState *st)
 {
     Uint8 *h = st-&gt;heat.data();
-    for (int x = 0; x &lt; FW; ++x)
-        h[(FH - 1) * FW + x] = 180 + (Uint8)SDL_rand(76);   // hot base row
+    for (int x = 0; x &lt; FW; x += 8)                         // embers: 8-pixel clumps flare and die
+        if (SDL_rand(3) == 0) SDL_memset(&amp;h[(FH - 1) * FW + x], SDL_rand(3) ? 255 : 60, 8);
 
     if (st-&gt;painting) {                                     // inject a hot blob at the cursor
         int cx = (int)st-&gt;mx, cy = (int)st-&gt;my;
@@ -205,12 +228,14 @@ static void step_fire(AppState *st)
                 if (px &gt;= 0 &amp;&amp; px &lt; FW &amp;&amp; py &gt;= 0 &amp;&amp; py &lt; FH) h[py * FW + px] = 255;
             }
     }
-    for (int y = 0; y &lt; FH - 1; ++y)                        // each cell cools its neighbour below
+    for (int y = 0; y &lt; FH - 1; ++y) {                      // heat rises: average the cells below, cool
+        const Uint8 *below = &amp;h[(y + 1) * FW], *below2 = &amp;h[SDL_min(y + 2, FH - 1) * FW];
         for (int x = 0; x &lt; FW; ++x) {
-            int src_x = (x + (int)SDL_rand(3) - 1 + FW) % FW;
-            int v = h[(y + 1) * FW + src_x] - (int)SDL_rand(3);
-            h[y * FW + x] = (Uint8)(v &lt; 0 ? 0 : v);
+            int sum = below[(x + FW - 1) % FW] + below[x] + below[(x + 1) % FW] + below2[x];
+            int v = sum / 4 - (int)SDL_rand(4);
+            h[y * FW + x] = (Uint8)SDL_max(v, 0);
         }
+    }
 }
 
 SDL_AppResult SDL_AppIterate(void *appstate)
@@ -263,7 +288,7 @@ void SDL_AppQuit(void *appstate, SDL_AppResult)
 </section>
 
 <section>
-    <h2>Try it yourself</h2>
+    <h2 id="try-it-yourself">Try it yourself</h2>
     <ol>
         <li>Only part of the texture changed? Pass a non-null rect to <code>SDL_LockTexture</code> to lock and upload just that sub-region.</li>
         <li>Swap the fire palette for a green "toxic" or blue "cold" ramp by remapping the channels in <code>fire_color</code>.</li>
@@ -272,7 +297,7 @@ void SDL_AppQuit(void *appstate, SDL_AppResult)
     </ol>
 </section>
 
-<nav class="footnav">
+<nav class="footnav" aria-label="Recipes">
     <a href="24-scene-state-stack.html">← 24. Scene/State Stack</a>
     <a href="index.html">Index</a>
     <a href="26-astar-pathfinding.html">Next: A* Pathfinding →</a>
@@ -284,8 +309,5 @@ void SDL_AppQuit(void *appstate, SDL_AppResult)
     <a href="../index.html">SDL3 Recipes</a> · <a href="index.html">2D Track</a> · Recipe 25
 </footer>
 
-<script src="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/prism.min.js"></script>
-<script src="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/components/prism-c.min.js"></script>
-<script src="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/components/prism-cpp.min.js"></script>
 </body>
 </html>

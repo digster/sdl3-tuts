@@ -4,18 +4,34 @@
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <title>16 · Render Targets &amp; Screen Effects — 2D Track — SDL3 Recipes</title>
+    <meta name="description" content="Render the whole game into an offscreen texture at a fixed low resolution, then blit it to the window — and get crisp pixel-art scaling, letterboxing, screen shake and flash transitions for free.">
+    <link rel="canonical" href="https://digster.github.io/sdl3-tuts/2d/16-render-targets.html">
+    <link rel="icon" href="../favicon.svg" type="image/svg+xml">
+    <meta property="og:type" content="article">
+    <meta property="og:site_name" content="SDL3 Recipes">
+    <meta property="og:title" content="16 · Render Targets &amp; Screen Effects — 2D Track — SDL3 Recipes">
+    <meta property="og:description" content="Render the whole game into an offscreen texture at a fixed low resolution, then blit it to the window — and get crisp pixel-art scaling, letterboxing, screen shake and flash transitions for free.">
+    <meta property="og:url" content="https://digster.github.io/sdl3-tuts/2d/16-render-targets.html">
+    <meta property="og:image" content="https://digster.github.io/sdl3-tuts/2d/img/16.webp">
+    <meta name="twitter:card" content="summary_large_image">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/prism/1.30.0/themes/prism-tomorrow.min.css" integrity="sha384-wFjoQjtV1y5jVHbt0p35Ui8aV8GVpEZkyF99OXWqP/eNJDU93D3Ugxkoyh6Y2I4A" crossorigin="anonymous">
     <link rel="stylesheet" href="../style.css">
-    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/themes/prism-tomorrow.min.css">
+    <script defer src="https://cdnjs.cloudflare.com/ajax/libs/prism/1.30.0/prism.min.js" integrity="sha384-xAgN7OCsK5s0d3G18tqRYrxy8hWsPA14E26TMh7Mi9ZM09vaz4EA0DBTl+80F5yC" crossorigin="anonymous"></script>
+    <script defer src="https://cdnjs.cloudflare.com/ajax/libs/prism/1.30.0/components/prism-c.min.js" integrity="sha384-gaD4ncierlmWk42Z3BmTp37/z+Dqt8V4Wf74UjTvFeo+M+SgnEI6Ysd98pWhksQv" crossorigin="anonymous"></script>
+    <script defer src="https://cdnjs.cloudflare.com/ajax/libs/prism/1.30.0/components/prism-cpp.min.js" integrity="sha384-NiOrAquf32LSG3Vuig99LKS03EZPUuM8a51NOp+XXsqx08hUVo3wbNWALY7K/2J8" crossorigin="anonymous"></script>
+    <script defer src="../site.js"></script>
 </head>
 <body>
 
-<nav class="topnav">
+<a class="skip-link" href="#main">Skip to content</a>
+
+<nav class="topnav" aria-label="Breadcrumb">
     <a href="../index.html">SDL3 Recipes</a> ›
     <a href="index.html">2D Track</a> ›
     <span>16. Render Targets &amp; Screen Effects</span>
 </nav>
 
-<main>
+<main id="main">
 
 <header class="recipe-header">
     <span class="badge badge-advanced">Advanced</span>
@@ -25,10 +41,14 @@
         resolution, then blit it to the window — and get crisp pixel-art
         scaling, letterboxing, screen shake and flash transitions for free.
     </p>
+    <p class="jump"><a href="#complete-listing">Jump to the complete listing</a></p>
+    <figure class="shot">
+        <img src="img/16.webp" width="960" height="540" alt="A blue square moving in front of evenly spaced vertical lines, drawn through an offscreen target.">
+    </figure>
 </header>
 
 <section>
-    <h2>What you'll learn</h2>
+    <h2 id="what-youll-learn">What you'll learn</h2>
     <ul>
         <li>Creating a target texture with <code>SDL_TEXTUREACCESS_TARGET</code> and drawing into it with <code>SDL_SetRenderTarget</code>.</li>
         <li>Decoupling your game's <em>internal</em> resolution from the window size.</li>
@@ -38,7 +58,7 @@
 </section>
 
 <section>
-    <h2>Prerequisites</h2>
+    <h2 id="prerequisites">Prerequisites</h2>
     <p>
         <a href="05-loading-textures.html">Recipe 05</a> for textures and
         <a href="04-delta-time.html">recipe 04</a> for delta-time timers. This
@@ -47,9 +67,9 @@
 </section>
 
 <section>
-    <h2>Walkthrough</h2>
+    <h2 id="walkthrough">Walkthrough</h2>
 
-    <h3>A texture you can draw onto</h3>
+    <h3 id="a-texture-you-can-draw-onto">A texture you can draw onto</h3>
     <p>
         Pass <code>SDL_TEXTUREACCESS_TARGET</code> to
         <code>SDL_CreateTexture</code> and the renderer can point its output at
@@ -63,7 +83,7 @@
 SDL_SetTextureScaleMode(st-&gt;target, SDL_SCALEMODE_NEAREST);
 </code></pre>
 
-    <h3>Render into it, then back to the screen</h3>
+    <h3 id="render-into-it-then-back-to-the-screen">Render into it, then back to the screen</h3>
     <p>
         Bind the target, draw the scene in internal coordinates, then bind
         <code>nullptr</code> to go back to the window and draw the target as one
@@ -79,7 +99,7 @@ gfx::clear(st-&gt;renderer, 0, 0, 0);
 SDL_RenderTexture(st-&gt;renderer, st-&gt;target, nullptr, &amp;dst);
 </code></pre>
 
-    <h3>Letterbox scaling</h3>
+    <h3 id="letterbox-scaling">Letterbox scaling</h3>
     <p>
         To fill the window without distorting the art, scale by the smaller of
         the two axis ratios and centre the result. The leftover space becomes
@@ -93,7 +113,7 @@ SDL_RenderTexture(st-&gt;renderer, st-&gt;target, nullptr, &amp;dst);
 }
 </code></pre>
 
-    <h3>Shake and flash, almost for free</h3>
+    <h3 id="shake-and-flash-almost-for-free">Shake and flash, almost for free</h3>
     <p>
         Because the whole frame is one texture, you can perturb the
         <em>entire image</em> at present time. <strong>Screen shake</strong> is a
@@ -123,7 +143,7 @@ if (st-&gt;flash &gt; 0) {
 </section>
 
 <section>
-    <h2>Complete listing</h2>
+    <h2 id="complete-listing">Complete listing</h2>
     <p>
         A bouncing square rendered at 320×180, scaled to fill the window with
         letterbox bars. Press Space to shake the screen and flash white; resize
@@ -249,7 +269,7 @@ void SDL_AppQuit(void *appstate, SDL_AppResult)
 </section>
 
 <section>
-    <h2>Try it yourself</h2>
+    <h2 id="try-it-yourself">Try it yourself</h2>
     <ol>
         <li>Force <em>integer</em> scaling only (round the scale down to a whole number). Pixels become perfectly uniform — no shimmering — at the cost of slightly thicker bars.</li>
         <li>Add a second target the same size and cross-fade between them to transition between scenes.</li>
@@ -263,7 +283,7 @@ void SDL_AppQuit(void *appstate, SDL_AppResult)
     </p>
 </section>
 
-<nav class="footnav">
+<nav class="footnav" aria-label="Recipes">
     <a href="15-save-load-and-ui.html">← 15. Save/Load &amp; Simple UI</a>
     <a href="index.html">Index</a>
     <a href="17-render-geometry.html">Next: SDL_RenderGeometry →</a>
@@ -275,8 +295,5 @@ void SDL_AppQuit(void *appstate, SDL_AppResult)
     <a href="../index.html">SDL3 Recipes</a> · <a href="index.html">2D Track</a> · Recipe 16
 </footer>
 
-<script src="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/prism.min.js"></script>
-<script src="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/components/prism-c.min.js"></script>
-<script src="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/components/prism-cpp.min.js"></script>
 </body>
 </html>

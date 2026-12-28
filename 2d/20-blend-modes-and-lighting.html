@@ -4,18 +4,34 @@
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <title>20 · Blend Modes &amp; 2D Lighting — 2D Track — SDL3 Recipes</title>
+    <meta name="description" content="Learn the four built-in blend modes, then put the multiply mode to work: build a light map on an offscreen target and composite it over the scene for moody, coloured 2D lighting.">
+    <link rel="canonical" href="https://digster.github.io/sdl3-tuts/2d/20-blend-modes-and-lighting.html">
+    <link rel="icon" href="../favicon.svg" type="image/svg+xml">
+    <meta property="og:type" content="article">
+    <meta property="og:site_name" content="SDL3 Recipes">
+    <meta property="og:title" content="20 · Blend Modes &amp; 2D Lighting — 2D Track — SDL3 Recipes">
+    <meta property="og:description" content="Learn the four built-in blend modes, then put the multiply mode to work: build a light map on an offscreen target and composite it over the scene for moody, coloured 2D lighting.">
+    <meta property="og:url" content="https://digster.github.io/sdl3-tuts/2d/20-blend-modes-and-lighting.html">
+    <meta property="og:image" content="https://digster.github.io/sdl3-tuts/2d/img/20.webp">
+    <meta name="twitter:card" content="summary_large_image">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/prism/1.30.0/themes/prism-tomorrow.min.css" integrity="sha384-wFjoQjtV1y5jVHbt0p35Ui8aV8GVpEZkyF99OXWqP/eNJDU93D3Ugxkoyh6Y2I4A" crossorigin="anonymous">
     <link rel="stylesheet" href="../style.css">
-    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/themes/prism-tomorrow.min.css">
+    <script defer src="https://cdnjs.cloudflare.com/ajax/libs/prism/1.30.0/prism.min.js" integrity="sha384-xAgN7OCsK5s0d3G18tqRYrxy8hWsPA14E26TMh7Mi9ZM09vaz4EA0DBTl+80F5yC" crossorigin="anonymous"></script>
+    <script defer src="https://cdnjs.cloudflare.com/ajax/libs/prism/1.30.0/components/prism-c.min.js" integrity="sha384-gaD4ncierlmWk42Z3BmTp37/z+Dqt8V4Wf74UjTvFeo+M+SgnEI6Ysd98pWhksQv" crossorigin="anonymous"></script>
+    <script defer src="https://cdnjs.cloudflare.com/ajax/libs/prism/1.30.0/components/prism-cpp.min.js" integrity="sha384-NiOrAquf32LSG3Vuig99LKS03EZPUuM8a51NOp+XXsqx08hUVo3wbNWALY7K/2J8" crossorigin="anonymous"></script>
+    <script defer src="../site.js"></script>
 </head>
 <body>
 
-<nav class="topnav">
+<a class="skip-link" href="#main">Skip to content</a>
+
+<nav class="topnav" aria-label="Breadcrumb">
     <a href="../index.html">SDL3 Recipes</a> ›
     <a href="index.html">2D Track</a> ›
     <span>20. Blend Modes &amp; 2D Lighting</span>
 </nav>
 
-<main>
+<main id="main">
 
 <header class="recipe-header">
     <span class="badge badge-advanced">Advanced</span>
@@ -25,10 +41,14 @@
         build a light map on an offscreen target and composite it over the scene
         for moody, coloured 2D lighting.
     </p>
+    <p class="jump"><a href="#complete-listing">Jump to the complete listing</a></p>
+    <figure class="shot">
+        <img src="img/20.webp" width="800" height="500" alt="A dark scene lit by soft blue, green and red lights that reveal parts of a few boxes and a circle.">
+    </figure>
 </header>
 
 <section>
-    <h2>What you'll learn</h2>
+    <h2 id="what-youll-learn">What you'll learn</h2>
     <ul>
         <li>The four built-in blend modes — <code>BLEND</code>, <code>ADD</code>, <code>MOD</code>, <code>MUL</code> — and what each one does visually.</li>
         <li>Setting them per-texture (<code>SDL_SetTextureBlendMode</code>) and per-primitive (<code>SDL_SetRenderDrawBlendMode</code>).</li>
@@ -38,7 +58,7 @@
 </section>
 
 <section>
-    <h2>Prerequisites</h2>
+    <h2 id="prerequisites">Prerequisites</h2>
     <p>
         <a href="16-render-targets.html">Recipe 16 — Render Targets &amp; Screen
         Effects</a>, which this builds on directly — the light map is just
@@ -49,9 +69,9 @@
 </section>
 
 <section>
-    <h2>Walkthrough</h2>
+    <h2 id="walkthrough">Walkthrough</h2>
 
-    <h3>The four blend modes</h3>
+    <h3 id="the-four-blend-modes">The four blend modes</h3>
     <p>
         A blend mode decides how a source pixel you're drawing combines with the
         destination pixel already there. SDL ships four:
@@ -70,7 +90,7 @@
 SDL_SetRenderDrawBlendMode(renderer, SDL_BLENDMODE_BLEND);
 </code></pre>
 
-    <h3>A radial light sprite</h3>
+    <h3 id="a-radial-light-sprite">A radial light sprite</h3>
     <p>
         A light is just a texture whose alpha falls off with distance from the
         centre — bright in the middle, fading to nothing at the rim. Build it
@@ -93,7 +113,7 @@ SDL_SetRenderDrawBlendMode(renderer, SDL_BLENDMODE_BLEND);
         <code>SDL_SetTextureColorMod</code>, so one sprite serves every light.
     </p>
 
-    <h3>The light map on an offscreen target</h3>
+    <h3 id="the-light-map-on-an-offscreen-target">The light map on an offscreen target</h3>
     <p>
         Make a second target the size of the scene (recipe 16). Bind it, clear it
         to a <em>dim ambient</em> colour — that's how dark unlit areas will be —
@@ -111,7 +131,7 @@ for (Light &amp;L : st-&gt;lights) {
 }
 </code></pre>
 
-    <h3>Composite with multiply</h3>
+    <h3 id="composite-with-multiply">Composite with multiply</h3>
     <p>
         Now draw the scene to the window normally, then lay the light map over it
         with <code>SDL_BLENDMODE_MOD</code>. Multiply means bright spots in the
@@ -141,7 +161,7 @@ SDL_RenderTexture(r, st-&gt;lightmap, nullptr, nullptr);  // nullptr dst = fill 
 </section>
 
 <section>
-    <h2>Complete listing</h2>
+    <h2 id="complete-listing">Complete listing</h2>
     <p>
         A handful of shapes form the scene; three coloured lights drift across it.
         The light map is built additively on an offscreen target each frame and
@@ -250,7 +270,7 @@ SDL_AppResult SDL_AppIterate(void *appstate)
 {
     AppState *st = static_cast&lt;AppState *&gt;(appstate);
     Uint64 now = SDL_GetTicksNS();
-    float dt = (now - st-&gt;last_ns) / 1.0e9f;
+    float dt = SDL_min((now - st-&gt;last_ns) / 1.0e9f, 0.05f);   // clamp: see recipe 04
     st-&gt;last_ns = now;
     st-&gt;t += dt;
 
@@ -306,7 +326,7 @@ void SDL_AppQuit(void *appstate, SDL_AppResult)
 </section>
 
 <section>
-    <h2>Try it yourself</h2>
+    <h2 id="try-it-yourself">Try it yourself</h2>
     <ol>
         <li>Push the light colours further — a saturated red lamp and a deep blue one — and watch the multiply tint the same crate two different colours as the lights pass over it.</li>
         <li>Add an <code>SDL_BLENDMODE_ADD</code> glow pass <em>on top</em> of the composite: draw the brightest light sprites once more straight to the window for a bloom-ish flare around the cores.</li>
@@ -326,7 +346,7 @@ void SDL_AppQuit(void *appstate, SDL_AppResult)
     </p>
 </section>
 
-<nav class="footnav">
+<nav class="footnav" aria-label="Recipes">
     <a href="19-fixed-timestep.html">← 19. Fixed Timestep</a>
     <a href="index.html">Index</a>
     <a href="21-clipping-and-viewports.html">Next: Clipping &amp; Viewports →</a>
@@ -338,8 +358,5 @@ void SDL_AppQuit(void *appstate, SDL_AppResult)
     <a href="../index.html">SDL3 Recipes</a> · <a href="index.html">2D Track</a> · Recipe 20
 </footer>
 
-<script src="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/prism.min.js"></script>
-<script src="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/components/prism-c.min.js"></script>
-<script src="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/components/prism-cpp.min.js"></script>
 </body>
 </html>

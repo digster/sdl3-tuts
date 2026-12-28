@@ -4,18 +4,34 @@
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <title>01 · Hello Window — 2D Track — SDL3 Recipes</title>
+    <meta name="description" content="The smallest legal SDL3 callback program: open a window, paint it a colour, and quit cleanly.">
+    <link rel="canonical" href="https://digster.github.io/sdl3-tuts/2d/01-hello-window.html">
+    <link rel="icon" href="../favicon.svg" type="image/svg+xml">
+    <meta property="og:type" content="article">
+    <meta property="og:site_name" content="SDL3 Recipes">
+    <meta property="og:title" content="01 · Hello Window — 2D Track — SDL3 Recipes">
+    <meta property="og:description" content="The smallest legal SDL3 callback program: open a window, paint it a colour, and quit cleanly.">
+    <meta property="og:url" content="https://digster.github.io/sdl3-tuts/2d/01-hello-window.html">
+    <meta property="og:image" content="https://digster.github.io/sdl3-tuts/2d/img/22.webp">
+    <meta name="twitter:card" content="summary_large_image">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/prism/1.30.0/themes/prism-tomorrow.min.css" integrity="sha384-wFjoQjtV1y5jVHbt0p35Ui8aV8GVpEZkyF99OXWqP/eNJDU93D3Ugxkoyh6Y2I4A" crossorigin="anonymous">
     <link rel="stylesheet" href="../style.css">
-    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/themes/prism-tomorrow.min.css">
+    <script defer src="https://cdnjs.cloudflare.com/ajax/libs/prism/1.30.0/prism.min.js" integrity="sha384-xAgN7OCsK5s0d3G18tqRYrxy8hWsPA14E26TMh7Mi9ZM09vaz4EA0DBTl+80F5yC" crossorigin="anonymous"></script>
+    <script defer src="https://cdnjs.cloudflare.com/ajax/libs/prism/1.30.0/components/prism-c.min.js" integrity="sha384-gaD4ncierlmWk42Z3BmTp37/z+Dqt8V4Wf74UjTvFeo+M+SgnEI6Ysd98pWhksQv" crossorigin="anonymous"></script>
+    <script defer src="https://cdnjs.cloudflare.com/ajax/libs/prism/1.30.0/components/prism-cpp.min.js" integrity="sha384-NiOrAquf32LSG3Vuig99LKS03EZPUuM8a51NOp+XXsqx08hUVo3wbNWALY7K/2J8" crossorigin="anonymous"></script>
+    <script defer src="../site.js"></script>
 </head>
 <body>
 
-<nav class="topnav">
+<a class="skip-link" href="#main">Skip to content</a>
+
+<nav class="topnav" aria-label="Breadcrumb">
     <a href="../index.html">SDL3 Recipes</a> ›
     <a href="index.html">2D Track</a> ›
     <span>01. Hello Window</span>
 </nav>
 
-<main>
+<main id="main">
 
 <header class="recipe-header">
     <span class="badge badge-beginner">Beginner</span>
@@ -24,10 +40,11 @@
         The smallest legal SDL3 callback program: open a window, paint it a
         colour, and quit cleanly.
     </p>
+    <p class="jump"><a href="#complete-listing">Jump to the complete listing</a></p>
 </header>
 
 <section>
-    <h2>What you'll learn</h2>
+    <h2 id="what-youll-learn">What you'll learn</h2>
     <ul>
         <li>The four <code>SDL_App*</code> callbacks SDL3 wants you to define.</li>
         <li>How to put your app state in a heap struct and let SDL thread it back to you.</li>
@@ -37,7 +54,7 @@
 </section>
 
 <section>
-    <h2>Prerequisites</h2>
+    <h2 id="prerequisites">Prerequisites</h2>
     <p>
         SDL3 installed (<code>brew install sdl3</code> on macOS) and the repo's
         examples building (<code>make run-cpp</code> succeeds). No prior recipe
@@ -46,7 +63,7 @@
 </section>
 
 <section>
-    <h2>Walkthrough</h2>
+    <h2 id="walkthrough">Walkthrough</h2>
 
     <p>
         SDL3 supports two loop styles. The classic style is the
@@ -58,7 +75,7 @@
         isn't allowed to own the main loop.
     </p>
 
-    <h3>1. Enable the callback model</h3>
+    <h3 id="1-enable-the-callback-model">1. Enable the callback model</h3>
     <p>
         Two lines, at the very top of the file, before any other SDL header:
     </p>
@@ -74,7 +91,7 @@
         startup shim.
     </p>
 
-    <h3>2. Declare your state</h3>
+    <h3 id="2-declare-your-state">2. Declare your state</h3>
     <p>
         We won't use globals. Instead, every long-lived thing the app cares
         about — window handles, timers, game state — lives in one struct on the
@@ -87,7 +104,7 @@
 };
 </code></pre>
 
-    <h3>3. <code>SDL_AppInit</code> — one-time setup</h3>
+    <h3 id="3-sdl-appinit-one-time-setup">3. <code>SDL_AppInit</code> — one-time setup</h3>
     <p>
         SDL calls this once at startup. We init the SDL subsystem we need
         (<code>SDL_INIT_VIDEO</code>), create a window with a renderer attached,
@@ -130,7 +147,7 @@
         <code>SDL_APP_FAILURE</code> means "exit with an error".
     </p>
 
-    <h3>4. <code>SDL_AppEvent</code> — one event at a time</h3>
+    <h3 id="4-sdl-appevent-one-event-at-a-time">4. <code>SDL_AppEvent</code> — one event at a time</h3>
     <p>
         SDL calls this once for every incoming event. The minimal job is to
         notice when the user closed the window and quit:
@@ -145,7 +162,7 @@
 }
 </code></pre>
 
-    <h3>5. <code>SDL_AppIterate</code> — one frame</h3>
+    <h3 id="5-sdl-appiterate-one-frame">5. <code>SDL_AppIterate</code> — one frame</h3>
     <p>
         SDL calls this once per frame. The 2D drawing lifecycle is always
         <em>clear → draw → present</em>. Right now we have nothing to draw, so
@@ -167,7 +184,7 @@
 }
 </code></pre>
 
-    <h3>6. <code>SDL_AppQuit</code> — clean up</h3>
+    <h3 id="6-sdl-appquit-clean-up">6. <code>SDL_AppQuit</code> — clean up</h3>
     <p>
         SDL calls this once at shutdown. Destroy what we created, in reverse
         order of creation. <strong>Do not</strong> call <code>SDL_Quit()</code>
@@ -196,10 +213,10 @@
 </section>
 
 <section>
-    <h2>Complete listing</h2>
+    <h2 id="complete-listing">Complete listing</h2>
     <p>
         Drop this into
-        <a href="../../examples/cpp/callbacks.cpp">examples/cpp/callbacks.cpp</a>
+        <a href="https://github.com/digster/sdl3-2d/blob/main/examples/cpp/callbacks.cpp">examples/cpp/callbacks.cpp</a>
         (replacing its contents) and run <code>make run-cpp</code>.
     </p>
 <pre><code class="language-cpp">/*
@@ -272,7 +289,7 @@ void SDL_AppQuit(void *appstate, SDL_AppResult result)
 </section>
 
 <section>
-    <h2>Try it yourself</h2>
+    <h2 id="try-it-yourself">Try it yourself</h2>
     <ol>
         <li>Change the clear colour to something garish — e.g. <code>SDL_SetRenderDrawColor(st-&gt;renderer, 220, 50, 200, 255)</code>. Convince yourself <code>SDL_AppIterate</code> really is running every frame.</li>
         <li>Remove the <code>SDL_WINDOW_RESIZABLE</code> flag and observe that you can no longer drag the corner.</li>
@@ -281,7 +298,7 @@ void SDL_AppQuit(void *appstate, SDL_AppResult result)
     </ol>
 </section>
 
-<nav class="footnav">
+<nav class="footnav" aria-label="Recipes">
     <a href="index.html">← Track index</a>
     <a href="index.html">Index</a>
     <a href="02-drawing-primitives.html">Next: Drawing Primitives →</a>
@@ -293,8 +310,5 @@ void SDL_AppQuit(void *appstate, SDL_AppResult result)
     <a href="../index.html">SDL3 Recipes</a> · <a href="index.html">2D Track</a> · Recipe 01
 </footer>
 
-<script src="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/prism.min.js"></script>
-<script src="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/components/prism-c.min.js"></script>
-<script src="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/components/prism-cpp.min.js"></script>
 </body>
 </html>

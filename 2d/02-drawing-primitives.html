@@ -4,18 +4,34 @@
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <title>02 · Drawing Primitives — 2D Track — SDL3 Recipes</title>
+    <meta name="description" content="Points, lines, rectangles, circles. The &quot;set colour, then draw&quot; pattern every SDL3 primitive obeys.">
+    <link rel="canonical" href="https://digster.github.io/sdl3-tuts/2d/02-drawing-primitives.html">
+    <link rel="icon" href="../favicon.svg" type="image/svg+xml">
+    <meta property="og:type" content="article">
+    <meta property="og:site_name" content="SDL3 Recipes">
+    <meta property="og:title" content="02 · Drawing Primitives — 2D Track — SDL3 Recipes">
+    <meta property="og:description" content="Points, lines, rectangles, circles. The &quot;set colour, then draw&quot; pattern every SDL3 primitive obeys.">
+    <meta property="og:url" content="https://digster.github.io/sdl3-tuts/2d/02-drawing-primitives.html">
+    <meta property="og:image" content="https://digster.github.io/sdl3-tuts/2d/img/02.webp">
+    <meta name="twitter:card" content="summary_large_image">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/prism/1.30.0/themes/prism-tomorrow.min.css" integrity="sha384-wFjoQjtV1y5jVHbt0p35Ui8aV8GVpEZkyF99OXWqP/eNJDU93D3Ugxkoyh6Y2I4A" crossorigin="anonymous">
     <link rel="stylesheet" href="../style.css">
-    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/themes/prism-tomorrow.min.css">
+    <script defer src="https://cdnjs.cloudflare.com/ajax/libs/prism/1.30.0/prism.min.js" integrity="sha384-xAgN7OCsK5s0d3G18tqRYrxy8hWsPA14E26TMh7Mi9ZM09vaz4EA0DBTl+80F5yC" crossorigin="anonymous"></script>
+    <script defer src="https://cdnjs.cloudflare.com/ajax/libs/prism/1.30.0/components/prism-c.min.js" integrity="sha384-gaD4ncierlmWk42Z3BmTp37/z+Dqt8V4Wf74UjTvFeo+M+SgnEI6Ysd98pWhksQv" crossorigin="anonymous"></script>
+    <script defer src="https://cdnjs.cloudflare.com/ajax/libs/prism/1.30.0/components/prism-cpp.min.js" integrity="sha384-NiOrAquf32LSG3Vuig99LKS03EZPUuM8a51NOp+XXsqx08hUVo3wbNWALY7K/2J8" crossorigin="anonymous"></script>
+    <script defer src="../site.js"></script>
 </head>
 <body>
 
-<nav class="topnav">
+<a class="skip-link" href="#main">Skip to content</a>
+
+<nav class="topnav" aria-label="Breadcrumb">
     <a href="../index.html">SDL3 Recipes</a> ›
     <a href="index.html">2D Track</a> ›
     <span>02. Drawing Primitives</span>
 </nav>
 
-<main>
+<main id="main">
 
 <header class="recipe-header">
     <span class="badge badge-beginner">Beginner</span>
@@ -24,10 +40,14 @@
         Points, lines, rectangles, circles. The "set colour, then draw" pattern
         every SDL3 primitive obeys.
     </p>
+    <p class="jump"><a href="#complete-listing">Jump to the complete listing</a></p>
+    <figure class="shot">
+        <img src="img/02.webp" width="800" height="600" alt="A window showing an outlined and a filled rectangle, a diagonal line, an outlined and a filled circle, and an outlined and a filled triangle.">
+    </figure>
 </header>
 
 <section>
-    <h2>What you'll learn</h2>
+    <h2 id="what-youll-learn">What you'll learn</h2>
     <ul>
         <li>The set-then-draw model used by every <code>SDL_Render*</code> call.</li>
         <li>How to draw points, lines, outlined and filled rectangles in plain SDL3.</li>
@@ -37,7 +57,7 @@
 </section>
 
 <section>
-    <h2>Prerequisites</h2>
+    <h2 id="prerequisites">Prerequisites</h2>
     <p>
         <a href="01-hello-window.html">Recipe 01 — Hello Window</a>. You have a
         window opening and clearing every frame.
@@ -45,7 +65,7 @@
 </section>
 
 <section>
-    <h2>Walkthrough</h2>
+    <h2 id="walkthrough">Walkthrough</h2>
 
     <p>
         Every drawing call in SDL3's 2D API reads the renderer's <em>current</em>
@@ -59,7 +79,7 @@ SDL_RenderRect(renderer, &amp;some_rect);          // draw with it
         draw — the renderer doesn't care.
     </p>
 
-    <h3>Primitives shipped with SDL3</h3>
+    <h3 id="primitives-shipped-with-sdl3">Primitives shipped with SDL3</h3>
     <p>
         Out of the box, <code>SDL_Renderer</code> can draw: points
         (<code>SDL_RenderPoint</code>, single pixel), lines
@@ -69,10 +89,10 @@ SDL_RenderRect(renderer, &amp;some_rect);          // draw with it
         coordinates (SDL3 dropped the integer-only SDL2 API).
     </p>
 
-    <h3>What this repo adds: <code>gfx::</code></h3>
+    <h3 id="what-this-repo-adds-gfx">What this repo adds: <code>gfx::</code></h3>
     <p>
         Circles and triangles aren't shipped as built-ins, so this repo's
-        <a href="../../examples/cpp/gfx.hpp">examples/cpp/gfx.hpp</a> adds them.
+        <a href="https://github.com/digster/sdl3-2d/blob/main/examples/cpp/gfx.hpp">examples/cpp/gfx.hpp</a> adds them.
         It also wraps the built-ins so every shape lives behind the same call
         style:
     </p>
@@ -91,7 +111,7 @@ gfx::fill_triangle(ren, x1,y1, x2,y2, x3,y3);  // filled
         compactness; if you want to see what it expands to, read its <code>.cpp</code>.
     </p>
 
-    <h3>Putting it together</h3>
+    <h3 id="putting-it-together">Putting it together</h3>
     <p>
         Replace the body of <code>SDL_AppIterate</code> from recipe 01 with a
         sequence of <em>pick a colour, draw something</em> pairs:
@@ -141,8 +161,8 @@ gfx::fill_triangle(ren, x1,y1, x2,y2, x3,y3);  // filled
 </section>
 
 <section>
-    <h2>Complete listing</h2>
-    <p>Drop into <a href="../../examples/cpp/callbacks.cpp">examples/cpp/callbacks.cpp</a> and <code>make run-cpp</code>.</p>
+    <h2 id="complete-listing">Complete listing</h2>
+    <p>Drop into <a href="https://github.com/digster/sdl3-2d/blob/main/examples/cpp/callbacks.cpp">examples/cpp/callbacks.cpp</a> and <code>make run-cpp</code>.</p>
 <pre><code class="language-cpp">/*
  * 02-drawing-primitives.cpp — every gfx:: primitive in one window.
  */
@@ -230,15 +250,15 @@ void SDL_AppQuit(void *appstate, SDL_AppResult)
 </section>
 
 <section>
-    <h2>Try it yourself</h2>
+    <h2 id="try-it-yourself">Try it yourself</h2>
     <ol>
         <li>Replace every <code>gfx::</code> call with the raw <code>SDL_Render*</code> equivalent for one shape, to convince yourself <code>gfx::</code> is paper-thin.</li>
-        <li>Pass <code>128</code> as the alpha to <code>gfx::set_color</code> for the filled rectangle and watch it blend over the line below. (SDL3 renderers default to <code>SDL_BLENDMODE_BLEND</code>, so alpha "just works.")</li>
+        <li>Pass <code>128</code> as the alpha to <code>gfx::set_color</code> for the filled rectangle and notice that nothing changes: a renderer's draw blend mode defaults to <code>SDL_BLENDMODE_NONE</code>, which ignores alpha. Now call <code>SDL_SetRenderDrawBlendMode(st-&gt;renderer, SDL_BLENDMODE_BLEND)</code> once after creating the renderer, move the rectangle over the line, and watch it blend. (Textures are the opposite: those with an alpha channel blend by default.)</li>
         <li>Draw a grid: nested <code>for</code> loops drawing <code>gfx::point</code> at every (10*i, 10*j) — a quick way to feel how <code>SDL_AppIterate</code> runs once per frame regardless of how much work it does.</li>
     </ol>
 </section>
 
-<nav class="footnav">
+<nav class="footnav" aria-label="Recipes">
     <a href="01-hello-window.html">← 01. Hello Window</a>
     <a href="index.html">Index</a>
     <a href="03-handling-input.html">Next: Handling Input →</a>
@@ -250,8 +270,5 @@ void SDL_AppQuit(void *appstate, SDL_AppResult)
     <a href="../index.html">SDL3 Recipes</a> · <a href="index.html">2D Track</a> · Recipe 02
 </footer>
 
-<script src="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/prism.min.js"></script>
-<script src="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/components/prism-c.min.js"></script>
-<script src="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/components/prism-cpp.min.js"></script>
 </body>
 </html>

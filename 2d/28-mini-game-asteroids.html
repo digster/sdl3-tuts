@@ -4,18 +4,34 @@
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <title>28 · Mini Game — Asteroids — 2D Track — SDL3 Recipes</title>
+    <meta name="description" content="The 2D track&#x27;s second capstone. A vector-graphics Asteroids that pulls together the whole track.">
+    <link rel="canonical" href="https://digster.github.io/sdl3-tuts/2d/28-mini-game-asteroids.html">
+    <link rel="icon" href="../favicon.svg" type="image/svg+xml">
+    <meta property="og:type" content="article">
+    <meta property="og:site_name" content="SDL3 Recipes">
+    <meta property="og:title" content="28 · Mini Game — Asteroids — 2D Track — SDL3 Recipes">
+    <meta property="og:description" content="The 2D track&#x27;s second capstone. A vector-graphics Asteroids that pulls together the whole track.">
+    <meta property="og:url" content="https://digster.github.io/sdl3-tuts/2d/28-mini-game-asteroids.html">
+    <meta property="og:image" content="https://digster.github.io/sdl3-tuts/2d/img/28.webp">
+    <meta name="twitter:card" content="summary_large_image">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/prism/1.30.0/themes/prism-tomorrow.min.css" integrity="sha384-wFjoQjtV1y5jVHbt0p35Ui8aV8GVpEZkyF99OXWqP/eNJDU93D3Ugxkoyh6Y2I4A" crossorigin="anonymous">
     <link rel="stylesheet" href="../style.css">
-    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/themes/prism-tomorrow.min.css">
+    <script defer src="https://cdnjs.cloudflare.com/ajax/libs/prism/1.30.0/prism.min.js" integrity="sha384-xAgN7OCsK5s0d3G18tqRYrxy8hWsPA14E26TMh7Mi9ZM09vaz4EA0DBTl+80F5yC" crossorigin="anonymous"></script>
+    <script defer src="https://cdnjs.cloudflare.com/ajax/libs/prism/1.30.0/components/prism-c.min.js" integrity="sha384-gaD4ncierlmWk42Z3BmTp37/z+Dqt8V4Wf74UjTvFeo+M+SgnEI6Ysd98pWhksQv" crossorigin="anonymous"></script>
+    <script defer src="https://cdnjs.cloudflare.com/ajax/libs/prism/1.30.0/components/prism-cpp.min.js" integrity="sha384-NiOrAquf32LSG3Vuig99LKS03EZPUuM8a51NOp+XXsqx08hUVo3wbNWALY7K/2J8" crossorigin="anonymous"></script>
+    <script defer src="../site.js"></script>
 </head>
 <body>
 
-<nav class="topnav">
+<a class="skip-link" href="#main">Skip to content</a>
+
+<nav class="topnav" aria-label="Breadcrumb">
     <a href="../index.html">SDL3 Recipes</a> ›
     <a href="index.html">2D Track</a> ›
     <span>28. Mini Game — Asteroids</span>
 </nav>
 
-<main>
+<main id="main">
 
 <header class="recipe-header">
     <span class="badge badge-advanced">Advanced</span>
@@ -26,10 +42,14 @@
         splitting rocks, a particle burst on every hit, screen shake for impact,
         and a fixed-timestep core keeping it deterministic.
     </p>
+    <p class="jump"><a href="#complete-listing">Jump to the complete listing</a></p>
+    <figure class="shot">
+        <img src="img/28.webp" width="900" height="660" alt="Asteroids: a small triangular ship firing a line of shots among jagged outlined rocks.">
+    </figure>
 </header>
 
 <section>
-    <h2>What you'll learn</h2>
+    <h2 id="what-youll-learn">What you'll learn</h2>
     <ul>
         <li>Wrap-around ("toroidal") space and drawing polygons with <code>SDL_RenderLines</code>.</li>
         <li>Newtonian ship control: thrust adds to velocity, nothing removes it but drag.</li>
@@ -39,7 +59,7 @@
 </section>
 
 <section>
-    <h2>Prerequisites</h2>
+    <h2 id="prerequisites">Prerequisites</h2>
     <p>
         This is where the track converges. <a href="11-particle-systems.html">Recipe
         11</a> is the debris, <a href="19-fixed-timestep.html">recipe 19</a> the
@@ -50,9 +70,9 @@
 </section>
 
 <section>
-    <h2>Walkthrough</h2>
+    <h2 id="walkthrough">Walkthrough</h2>
 
-    <h3>A wrap-around world</h3>
+    <h3 id="a-wrap-around-world">A wrap-around world</h3>
     <p>
         Everything — ship, bullets, rocks — lives on a torus: leave the right edge
         and reappear on the left. One helper wraps any position after integration,
@@ -64,7 +84,7 @@
 }
 </code></pre>
 
-    <h3>Thrust and inertia</h3>
+    <h3 id="thrust-and-inertia">Thrust and inertia</h3>
     <p>
         The ship has a heading angle and a velocity vector. Rotation only changes
         the angle; thrust adds a small push <em>along</em> the heading to the
@@ -81,7 +101,7 @@ ship.vx *= 0.995f; ship.vy *= 0.995f;           // gentle drag
 ship.x += ship.vx * dt; ship.y += ship.vy * dt; wrap(ship.x, ship.y);
 </code></pre>
 
-    <h3>Rocks that split</h3>
+    <h3 id="rocks-that-split">Rocks that split</h3>
     <p>
         Each asteroid carries a size tier. A bullet hit spawns a debris burst,
         adds score, and — unless it was already the smallest tier — pushes two
@@ -111,7 +131,7 @@ static void split(AppState *st, const Asteroid &amp;a, std::vector&lt;Asteroid&g
 </section>
 
 <section>
-    <h2>Complete listing</h2>
+    <h2 id="complete-listing">Complete listing</h2>
     <p>
         <kbd>←</kbd>/<kbd>→</kbd> rotate, <kbd>↑</kbd> thrusts,
         <kbd>Space</kbd> fires. Shoot the rocks; getting hit ends the run —
@@ -363,7 +383,7 @@ void SDL_AppQuit(void *appstate, SDL_AppResult)
 </section>
 
 <section>
-    <h2>Try it yourself</h2>
+    <h2 id="try-it-yourself">Try it yourself</h2>
     <ol>
         <li>Give the ship lives and a brief invulnerability blink on respawn instead of an instant game over.</li>
         <li>Add a UFO that crosses the field and shoots back — its own tiny wrap-around AI.</li>
@@ -384,7 +404,7 @@ void SDL_AppQuit(void *appstate, SDL_AppResult)
     </p>
 </section>
 
-<nav class="footnav">
+<nav class="footnav" aria-label="Recipes">
     <a href="27-spatial-hashing.html">← 27. Spatial Hashing</a>
     <a href="index.html">Index</a>
     <a href="../3d/index.html">3D Track →</a>
@@ -396,8 +416,5 @@ void SDL_AppQuit(void *appstate, SDL_AppResult)
     <a href="../index.html">SDL3 Recipes</a> · <a href="index.html">2D Track</a> · Recipe 28
 </footer>
 
-<script src="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/prism.min.js"></script>
-<script src="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/components/prism-c.min.js"></script>
-<script src="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/components/prism-cpp.min.js"></script>
 </body>
 </html>

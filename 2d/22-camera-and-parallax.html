@@ -4,18 +4,34 @@
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <title>22 · Camera &amp; Parallax Scrolling — 2D Track — SDL3 Recipes</title>
+    <meta name="description" content="Wrap world-to-screen conversion in a tiny Camera, follow a player with smoothing, then scroll several procedural background layers at fractional rates so distant scenery drifts slower than the…">
+    <link rel="canonical" href="https://digster.github.io/sdl3-tuts/2d/22-camera-and-parallax.html">
+    <link rel="icon" href="../favicon.svg" type="image/svg+xml">
+    <meta property="og:type" content="article">
+    <meta property="og:site_name" content="SDL3 Recipes">
+    <meta property="og:title" content="22 · Camera &amp; Parallax Scrolling — 2D Track — SDL3 Recipes">
+    <meta property="og:description" content="Wrap world-to-screen conversion in a tiny Camera, follow a player with smoothing, then scroll several procedural background layers at fractional rates so distant scenery drifts slower than the…">
+    <meta property="og:url" content="https://digster.github.io/sdl3-tuts/2d/22-camera-and-parallax.html">
+    <meta property="og:image" content="https://digster.github.io/sdl3-tuts/2d/img/22.webp">
+    <meta name="twitter:card" content="summary_large_image">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/prism/1.30.0/themes/prism-tomorrow.min.css" integrity="sha384-wFjoQjtV1y5jVHbt0p35Ui8aV8GVpEZkyF99OXWqP/eNJDU93D3Ugxkoyh6Y2I4A" crossorigin="anonymous">
     <link rel="stylesheet" href="../style.css">
-    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/themes/prism-tomorrow.min.css">
+    <script defer src="https://cdnjs.cloudflare.com/ajax/libs/prism/1.30.0/prism.min.js" integrity="sha384-xAgN7OCsK5s0d3G18tqRYrxy8hWsPA14E26TMh7Mi9ZM09vaz4EA0DBTl+80F5yC" crossorigin="anonymous"></script>
+    <script defer src="https://cdnjs.cloudflare.com/ajax/libs/prism/1.30.0/components/prism-c.min.js" integrity="sha384-gaD4ncierlmWk42Z3BmTp37/z+Dqt8V4Wf74UjTvFeo+M+SgnEI6Ysd98pWhksQv" crossorigin="anonymous"></script>
+    <script defer src="https://cdnjs.cloudflare.com/ajax/libs/prism/1.30.0/components/prism-cpp.min.js" integrity="sha384-NiOrAquf32LSG3Vuig99LKS03EZPUuM8a51NOp+XXsqx08hUVo3wbNWALY7K/2J8" crossorigin="anonymous"></script>
+    <script defer src="../site.js"></script>
 </head>
 <body>
 
-<nav class="topnav">
+<a class="skip-link" href="#main">Skip to content</a>
+
+<nav class="topnav" aria-label="Breadcrumb">
     <a href="../index.html">SDL3 Recipes</a> ›
     <a href="index.html">2D Track</a> ›
     <span>22. Camera &amp; Parallax Scrolling</span>
 </nav>
 
-<main>
+<main id="main">
 
 <header class="recipe-header">
     <span class="badge badge-intermediate">Intermediate</span>
@@ -26,10 +42,14 @@
         fractional rates so distant scenery drifts slower than the foreground —
         the depth illusion every side-scroller leans on.
     </p>
+    <p class="jump"><a href="#complete-listing">Jump to the complete listing</a></p>
+    <figure class="shot">
+        <img src="img/22.webp" width="800" height="450" alt="A small orange ship flying past three layers of blue mountains under a starry sky.">
+    </figure>
 </header>
 
 <section>
-    <h2>What you'll learn</h2>
+    <h2 id="what-youll-learn">What you'll learn</h2>
     <ul>
         <li>A reusable <code>Camera</code> that maps world coordinates to screen coordinates (pan + zoom).</li>
         <li>Smooth, frame-rate-independent camera follow with an exponential lerp.</li>
@@ -39,7 +59,7 @@
 </section>
 
 <section>
-    <h2>Prerequisites</h2>
+    <h2 id="prerequisites">Prerequisites</h2>
     <p>
         <a href="10-tilemap-rendering.html">Recipe 10 — Tilemap Rendering</a>
         introduced a scrolling camera offset; this recipe promotes that idea to a
@@ -50,9 +70,9 @@
 </section>
 
 <section>
-    <h2>Walkthrough</h2>
+    <h2 id="walkthrough">Walkthrough</h2>
 
-    <h3>The camera as a coordinate transform</h3>
+    <h3 id="the-camera-as-a-coordinate-transform">The camera as a coordinate transform</h3>
     <p>
         A 2D camera is nothing more than a translation (and optional scale) applied
         to every world point before it's drawn. Store the world point the camera is
@@ -67,7 +87,7 @@ static float world_to_screen_x(const Camera &amp;c, float wx, int sw)
 }
 </code></pre>
 
-    <h3>Follow with a smoothed lerp</h3>
+    <h3 id="follow-with-a-smoothed-lerp">Follow with a smoothed lerp</h3>
     <p>
         Snapping the camera straight to the player is jarring. Instead ease toward
         the target each frame. A raw <code>lerp(cam, target, k)</code> is
@@ -78,7 +98,7 @@ static float world_to_screen_x(const Camera &amp;c, float wx, int sw)
 st-&gt;cam.x += (st-&gt;player_x - st-&gt;cam.x) * k;
 </code></pre>
 
-    <h3>Parallax: scale the scroll by depth</h3>
+    <h3 id="parallax-scale-the-scroll-by-depth">Parallax: scale the scroll by depth</h3>
     <p>
         Each background layer scrolls by the camera's position multiplied by a
         <strong>depth</strong> factor. A far layer at <code>depth = 0.1</code>
@@ -88,7 +108,7 @@ st-&gt;cam.x += (st-&gt;player_x - st-&gt;cam.x) * k;
 <pre><code class="language-cpp">float scroll = st-&gt;cam.x * layer_depth;     // 0.1 = far, 1.0 = foreground plane
 </code></pre>
 
-    <h3>Infinite scenery with a modulo loop</h3>
+    <h3 id="infinite-scenery-with-a-modulo-loop">Infinite scenery with a modulo loop</h3>
     <p>
         We don't store the hills — we generate them. Given a repeat
         <code>period</code>, find which copies fall within the screen and draw only
@@ -111,7 +131,7 @@ for (int k = first; k &lt;= last; ++k) {
 </section>
 
 <section>
-    <h2>Complete listing</h2>
+    <h2 id="complete-listing">Complete listing</h2>
     <p>
         Drive a glider left and right with the arrow keys. The camera eases to
         follow it while four procedurally generated layers — stars, two hill
@@ -193,7 +213,7 @@ SDL_AppResult SDL_AppIterate(void *appstate)
 {
     AppState *st = static_cast&lt;AppState *&gt;(appstate);
     Uint64 now = SDL_GetTicksNS();
-    float dt = (now - st-&gt;last_ns) / 1.0e9f;
+    float dt = SDL_min((now - st-&gt;last_ns) / 1.0e9f, 0.05f);   // clamp: see recipe 04
     st-&gt;last_ns = now;
 
     // --- input: move the player, ease the camera to follow ---
@@ -247,7 +267,7 @@ void SDL_AppQuit(void *appstate, SDL_AppResult)
 </section>
 
 <section>
-    <h2>Try it yourself</h2>
+    <h2 id="try-it-yourself">Try it yourself</h2>
     <ol>
         <li>Add vertical parallax: let the player jump, follow with <code>cam.y</code>, and scale each layer's vertical scroll by the same depth factor.</li>
         <li>Animate zoom — bind <code>+</code>/<code>-</code> to <code>cam.zoom</code>. Note the foreground scales while distant layers barely react, reinforcing the depth.</li>
@@ -256,7 +276,7 @@ void SDL_AppQuit(void *appstate, SDL_AppResult)
     </ol>
 </section>
 
-<nav class="footnav">
+<nav class="footnav" aria-label="Recipes">
     <a href="21-clipping-and-viewports.html">← 21. Clipping &amp; Viewports</a>
     <a href="index.html">Index</a>
     <a href="23-tweening-and-easing.html">Next: Tweening &amp; Easing →</a>
@@ -268,8 +288,5 @@ void SDL_AppQuit(void *appstate, SDL_AppResult)
     <a href="../index.html">SDL3 Recipes</a> · <a href="index.html">2D Track</a> · Recipe 22
 </footer>
 
-<script src="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/prism.min.js"></script>
-<script src="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/components/prism-c.min.js"></script>
-<script src="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/components/prism-cpp.min.js"></script>
 </body>
 </html>

@@ -4,18 +4,34 @@
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <title>07 · Collision Detection — 2D Track — SDL3 Recipes</title>
+    <meta name="description" content="The three checks that cover 95% of 2D games: AABB vs AABB, point-in-rect, and circle-vs-circle.">
+    <link rel="canonical" href="https://digster.github.io/sdl3-tuts/2d/07-collision-detection.html">
+    <link rel="icon" href="../favicon.svg" type="image/svg+xml">
+    <meta property="og:type" content="article">
+    <meta property="og:site_name" content="SDL3 Recipes">
+    <meta property="og:title" content="07 · Collision Detection — 2D Track — SDL3 Recipes">
+    <meta property="og:description" content="The three checks that cover 95% of 2D games: AABB vs AABB, point-in-rect, and circle-vs-circle.">
+    <meta property="og:url" content="https://digster.github.io/sdl3-tuts/2d/07-collision-detection.html">
+    <meta property="og:image" content="https://digster.github.io/sdl3-tuts/2d/img/07.webp">
+    <meta name="twitter:card" content="summary_large_image">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/prism/1.30.0/themes/prism-tomorrow.min.css" integrity="sha384-wFjoQjtV1y5jVHbt0p35Ui8aV8GVpEZkyF99OXWqP/eNJDU93D3Ugxkoyh6Y2I4A" crossorigin="anonymous">
     <link rel="stylesheet" href="../style.css">
-    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/themes/prism-tomorrow.min.css">
+    <script defer src="https://cdnjs.cloudflare.com/ajax/libs/prism/1.30.0/prism.min.js" integrity="sha384-xAgN7OCsK5s0d3G18tqRYrxy8hWsPA14E26TMh7Mi9ZM09vaz4EA0DBTl+80F5yC" crossorigin="anonymous"></script>
+    <script defer src="https://cdnjs.cloudflare.com/ajax/libs/prism/1.30.0/components/prism-c.min.js" integrity="sha384-gaD4ncierlmWk42Z3BmTp37/z+Dqt8V4Wf74UjTvFeo+M+SgnEI6Ysd98pWhksQv" crossorigin="anonymous"></script>
+    <script defer src="https://cdnjs.cloudflare.com/ajax/libs/prism/1.30.0/components/prism-cpp.min.js" integrity="sha384-NiOrAquf32LSG3Vuig99LKS03EZPUuM8a51NOp+XXsqx08hUVo3wbNWALY7K/2J8" crossorigin="anonymous"></script>
+    <script defer src="../site.js"></script>
 </head>
 <body>
 
-<nav class="topnav">
+<a class="skip-link" href="#main">Skip to content</a>
+
+<nav class="topnav" aria-label="Breadcrumb">
     <a href="../index.html">SDL3 Recipes</a> ›
     <a href="index.html">2D Track</a> ›
     <span>07. Collision Detection</span>
 </nav>
 
-<main>
+<main id="main">
 
 <header class="recipe-header">
     <span class="badge badge-intermediate">Intermediate</span>
@@ -24,10 +40,14 @@
         The three checks that cover 95% of 2D games: AABB vs AABB,
         point-in-rect, and circle-vs-circle.
     </p>
+    <p class="jump"><a href="#complete-listing">Jump to the complete listing</a></p>
+    <figure class="shot">
+        <img src="img/07.webp" width="800" height="600" alt="A blue player square among rectangular and circular obstacles in yellow, green, pink and teal.">
+    </figure>
 </header>
 
 <section>
-    <h2>What you'll learn</h2>
+    <h2 id="what-youll-learn">What you'll learn</h2>
     <ul>
         <li>Axis-aligned bounding box (AABB) intersection — the workhorse of 2D collision.</li>
         <li>Why the "obvious" check has a single trick (separating axis on each side).</li>
@@ -37,14 +57,14 @@
 </section>
 
 <section>
-    <h2>Prerequisites</h2>
+    <h2 id="prerequisites">Prerequisites</h2>
     <p><a href="04-delta-time.html">Recipe 04</a> for moving things, and any of recipes 02/05 for drawing them.</p>
 </section>
 
 <section>
-    <h2>Walkthrough</h2>
+    <h2 id="walkthrough">Walkthrough</h2>
 
-    <h3>AABB vs AABB</h3>
+    <h3 id="aabb-vs-aabb">AABB vs AABB</h3>
     <p>
         An axis-aligned bounding box is a rectangle whose sides are parallel to
         the screen. Two AABBs overlap if and only if they overlap on
@@ -69,7 +89,7 @@ bool aabb_overlap(const Rect &amp;a, const Rect &amp;b)
         rect type isn't <code>SDL_FRect</code> (e.g. has a centre + half-size).
     </p>
 
-    <h3>Point in rect</h3>
+    <h3 id="point-in-rect">Point in rect</h3>
     <p>
         A staple for mouse clicks on UI buttons. SDL ships
         <code>SDL_PointInRectFloat</code>; the by-hand version:
@@ -81,7 +101,7 @@ bool aabb_overlap(const Rect &amp;a, const Rect &amp;b)
 }
 </code></pre>
 
-    <h3>Circle vs circle</h3>
+    <h3 id="circle-vs-circle">Circle vs circle</h3>
     <p>
         Two circles overlap if the distance between their centres is less than
         the sum of their radii. Skip the <code>sqrt</code> by comparing squared
@@ -105,7 +125,7 @@ bool aabb_overlap(const Rect &amp;a, const Rect &amp;b)
 </section>
 
 <section>
-    <h2>Complete listing</h2>
+    <h2 id="complete-listing">Complete listing</h2>
     <p>
         A box you steer with WASD, two static obstacles, and a roaming circle.
         Anything you're colliding with this frame paints red.
@@ -233,7 +253,7 @@ void SDL_AppQuit(void *appstate, SDL_AppResult)
 </section>
 
 <section>
-    <h2>Try it yourself</h2>
+    <h2 id="try-it-yourself">Try it yourself</h2>
     <ol>
         <li>Replace <code>aabb_overlap</code> with <code>SDL_HasRectIntersectionFloat</code> — convert <code>Rect</code> to <code>SDL_FRect</code> first (same field order, so a <code>reinterpret_cast</code> works in practice; use a tiny conversion function in production).</li>
         <li>Add response: when the player overlaps an obstacle, push it back by the smaller of the X / Y penetrations. This is the simplest "solid wall" behaviour.</li>
@@ -242,7 +262,7 @@ void SDL_AppQuit(void *appstate, SDL_AppResult)
     </ol>
 </section>
 
-<nav class="footnav">
+<nav class="footnav" aria-label="Recipes">
     <a href="06-sprite-animation.html">← 06. Sprite Animation</a>
     <a href="index.html">Index</a>
     <a href="08-audio-basics.html">Next: Audio Basics →</a>
@@ -254,8 +274,5 @@ void SDL_AppQuit(void *appstate, SDL_AppResult)
     <a href="../index.html">SDL3 Recipes</a> · <a href="index.html">2D Track</a> · Recipe 07
 </footer>
 
-<script src="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/prism.min.js"></script>
-<script src="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/components/prism-c.min.js"></script>
-<script src="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/components/prism-cpp.min.js"></script>
 </body>
 </html>
