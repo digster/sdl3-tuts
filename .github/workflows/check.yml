@@ -47,11 +47,9 @@ jobs:
       CXX: /usr/bin/g++
     steps:
       - uses: actions/checkout@v7
+      # A plain clone: actions/checkout warns about a stale submodule entry in this repo.
       - name: Get the companion template (gfx.hpp, shadercross sources)
-        uses: actions/checkout@v7
-        with:
-          repository: digster/sdl3-2d
-          path: template
+        run: git clone --quiet --depth 1 https://github.com/digster/sdl3-2d "$SDL3_TEMPLATE"
       - uses: astral-sh/setup-uv@v7
       - name: SDL3, software Vulkan and validation layers
         uses: mamba-org/setup-micromamba@v3
