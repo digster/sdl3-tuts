@@ -4,18 +4,34 @@
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <title>27 · GPU Particles — 3D Track — SDL3 Recipes</title>
+    <meta name="description" content="Grow the compute fountain into a 3D system. A flow field swirls tens of thousands of particles under a perspective camera, the mouse becomes an attractor, and additive blending turns dense regions…">
+    <link rel="canonical" href="https://digster.github.io/sdl3-tuts/3d/27-gpu-particles.html">
+    <link rel="icon" href="../favicon.svg" type="image/svg+xml">
+    <meta property="og:type" content="article">
+    <meta property="og:site_name" content="SDL3 Recipes">
+    <meta property="og:title" content="27 · GPU Particles — 3D Track — SDL3 Recipes">
+    <meta property="og:description" content="Grow the compute fountain into a 3D system. A flow field swirls tens of thousands of particles under a perspective camera, the mouse becomes an attractor, and additive blending turns dense regions…">
+    <meta property="og:url" content="https://digster.github.io/sdl3-tuts/3d/27-gpu-particles.html">
+    <meta property="og:image" content="https://digster.github.io/sdl3-tuts/3d/img/27.webp">
+    <meta name="twitter:card" content="summary_large_image">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/prism/1.30.0/themes/prism-tomorrow.min.css" integrity="sha384-wFjoQjtV1y5jVHbt0p35Ui8aV8GVpEZkyF99OXWqP/eNJDU93D3Ugxkoyh6Y2I4A" crossorigin="anonymous">
     <link rel="stylesheet" href="../style.css">
-    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/themes/prism-tomorrow.min.css">
+    <script defer src="https://cdnjs.cloudflare.com/ajax/libs/prism/1.30.0/prism.min.js" integrity="sha384-xAgN7OCsK5s0d3G18tqRYrxy8hWsPA14E26TMh7Mi9ZM09vaz4EA0DBTl+80F5yC" crossorigin="anonymous"></script>
+    <script defer src="https://cdnjs.cloudflare.com/ajax/libs/prism/1.30.0/components/prism-c.min.js" integrity="sha384-gaD4ncierlmWk42Z3BmTp37/z+Dqt8V4Wf74UjTvFeo+M+SgnEI6Ysd98pWhksQv" crossorigin="anonymous"></script>
+    <script defer src="https://cdnjs.cloudflare.com/ajax/libs/prism/1.30.0/components/prism-cpp.min.js" integrity="sha384-NiOrAquf32LSG3Vuig99LKS03EZPUuM8a51NOp+XXsqx08hUVo3wbNWALY7K/2J8" crossorigin="anonymous"></script>
+    <script defer src="../site.js"></script>
 </head>
 <body>
 
-<nav class="topnav">
+<a class="skip-link" href="#main">Skip to content</a>
+
+<nav class="topnav" aria-label="Breadcrumb">
     <a href="../index.html">SDL3 Recipes</a> ›
     <a href="index.html">3D Track</a> ›
     <span>27. GPU Particles</span>
 </nav>
 
-<main>
+<main id="main">
 
 <header class="recipe-header">
     <span class="badge badge-advanced">Advanced</span>
@@ -26,10 +42,14 @@
         attractor, and additive blending turns dense regions into glow — all
         simulated and drawn without the data ever leaving the GPU.
     </p>
+    <p class="jump"><a href="#complete-listing">Jump to the complete listing</a></p>
+    <figure class="shot">
+        <img src="img/27.webp" width="900" height="600" alt="A glowing swarm of blue and white particles swirling in a flow field.">
+    </figure>
 </header>
 
 <section>
-    <h2>What you'll learn</h2>
+    <h2 id="what-youll-learn">What you'll learn</h2>
     <ul>
         <li>Taking the recipe-17 compute particle buffer into <strong>3D world space</strong> under an MVP camera.</li>
         <li>Advecting particles through a procedural <strong>flow field</strong> instead of plain gravity.</li>
@@ -39,7 +59,7 @@
 </section>
 
 <section>
-    <h2>Prerequisites</h2>
+    <h2 id="prerequisites">Prerequisites</h2>
     <p>
         <a href="17-compute-shaders.html">Recipe 17 — Compute Shaders</a> built the
         flat 2D fountain and the dispatch-then-draw plumbing; this recipe keeps that
@@ -50,9 +70,9 @@
 </section>
 
 <section>
-    <h2>Walkthrough</h2>
+    <h2 id="walkthrough">Walkthrough</h2>
 
-    <h3>3D particles, same buffer trick</h3>
+    <h3 id="3d-particles-same-buffer-trick">3D particles, same buffer trick</h3>
     <p>
         The particles still live in one buffer flagged
         <code>VERTEX | COMPUTE_STORAGE_READ | COMPUTE_STORAGE_WRITE</code> — the
@@ -64,14 +84,14 @@
 <pre><code class="language-cpp">struct Particle { float pos[4]; float vel[4]; };   // pos.xyz + life, vel.xyz
 </code></pre>
 
-    <h3>A flow field plus a mouse attractor</h3>
+    <h3 id="a-flow-field-plus-a-mouse-attractor">A flow field plus a mouse attractor</h3>
     <p>
         Recipe 17 pushed every particle with the same gravity. Here a cheap
         sine-based field gives a different velocity at every point in space, and a
         linear pull toward an attractor (no <code>normalize</code>, so no
         singularity) lets the mouse stir the swarm.
     </p>
-<pre><code># cs_particles (excerpt) — params.p0 = (dt, time, count, attractStrength)
+<pre><code class="language-cpp">// cs_particles (excerpt) — params.p0 = (dt, time, count, attractStrength)
 float3 flow = float3(sin(p.y*1.3 + p.z*0.7),
                      sin(p.z*1.1 + p.x*0.9),
                      sin(p.x*1.2 + p.y*0.8)) * 1.2;
@@ -81,7 +101,7 @@ p.xyz += v.xyz * u.p0.x;
 p.w   -= u.p0.x;                                    // age; respawn when life runs out
 </code></pre>
 
-    <h3>Additive billboards under the camera</h3>
+    <h3 id="additive-billboards-under-the-camera">Additive billboards under the camera</h3>
     <p>
         The render pipeline draws the buffer as a <code>POINTLIST</code> with the
         MVP applied in the vertex shader and <code>point_size</code> set for visible
@@ -110,7 +130,7 @@ ct.blend_state = bs;
 </section>
 
 <section>
-    <h2>Complete listing</h2>
+    <h2 id="complete-listing">Complete listing</h2>
     <p>
         65,536 particles advected through a flow field under an orbiting camera,
         glowing additively, hot where they move fast. Hold the
@@ -137,14 +157,14 @@ static Mat4 mat4_identity(){ Mat4 r{}; r.m[0]=r.m[5]=r.m[10]=r.m[15]=1; return r
 static Mat4 mat4_perspective(float fovy,float aspect,float n,float f){ float t=1/SDL_tanf(fovy*0.5f); Mat4 r{}; r.m[0]=t/aspect; r.m[5]=t; r.m[10]=f/(n-f); r.m[11]=-1; r.m[14]=(n*f)/(n-f); return r;}
 static Mat4 mat4_mul(const Mat4 &amp;a,const Mat4 &amp;b){ Mat4 r{}; for(int c=0;c&lt;4;++c) for(int row=0;row&lt;4;++row){ float s=0; for(int k=0;k&lt;4;++k) s+=a.m[k*4+row]*b.m[c*4+k]; r.m[c*4+row]=s; } return r;}
 static Mat4 mat4_look_at(float ex,float ey,float ez, float cx,float cy,float cz, float ux,float uy,float uz){
-    float fx=cx-ex, fy=cy-ey, fz=cz-ez; float fl=1.0f/SDL_sqrtf(fx*fx+fy*fy+fz*fz); fx*=fl; fy*=fl; fz*=fl;
-    float sx=fy*uz-fz*uy, sy=fz*ux-fx*uz, sz=fx*uy-fy*ux; float sl=1.0f/SDL_sqrtf(sx*sx+sy*sy+sz*sz); sx*=sl; sy*=sl; sz*=sl;
-    float vx=sy*fz-sz*fy, vy=sz*fx-sx*fz, vz=sx*fy-sy*fx;
+    float fx=cx-ex, fy=cy-ey, fz=cz-ez; float fl=SDL_sqrtf(fx*fx+fy*fy+fz*fz); fx/=fl; fy/=fl; fz/=fl;
+    float sx=fy*uz-fz*uy, sy=fz*ux-fx*uz, sz=fx*uy-fy*ux; float sl=SDL_sqrtf(sx*sx+sy*sy+sz*sz); sx/=sl; sy/=sl; sz/=sl;
+    float ux2=sy*fz-sz*fy, uy2=sz*fx-sx*fz, uz2=sx*fy-sy*fx;
     Mat4 r=mat4_identity();
     r.m[0]=sx; r.m[4]=sy; r.m[8]=sz;
-    r.m[1]=vx; r.m[5]=vy; r.m[9]=vz;
+    r.m[1]=ux2; r.m[5]=uy2; r.m[9]=uz2;
     r.m[2]=-fx; r.m[6]=-fy; r.m[10]=-fz;
-    r.m[12]=-(sx*ex+sy*ey+sz*ez); r.m[13]=-(vx*ex+vy*ey+vz*ez); r.m[14]=(fx*ex+fy*ey+fz*ez);
+    r.m[12]=-(sx*ex+sy*ey+sz*ez); r.m[13]=-(ux2*ex+uy2*ey+uz2*ez); r.m[14]=(fx*ex+fy*ey+fz*ez);
     return r;
 }
 
@@ -190,7 +210,7 @@ vertex VSOut vs(VSIn in [[stage_in]], constant VUBO &amp;u [[buffer(0)]]) {
     float life = clamp(in.pos.w, 0.0, 1.0);
     float spd  = length(in.vel.xyz);
     float3 cold = float3(0.10, 0.30, 0.90), hot = float3(1.0, 0.6, 0.2);
-    o.color = float4(mix(cold, hot, clamp(spd*0.4, 0.0, 1.0)) * (0.25 + 0.75*life), 1.0);
+    o.color = float4(mix(cold, hot, clamp(spd*0.4, 0.0, 1.0)) * (0.25 + 0.75*life) * 0.18, 1.0);   // dim: overlaps add up
     return o;
 }
 )msl";
@@ -210,15 +230,40 @@ struct AppState {
     SDL_GPUGraphicsPipeline *draw=nullptr;
     SDL_GPUBuffer *particles=nullptr;
     float mouseX=0, mouseY=0; bool attracting=false;
-    int win_w=900, win_h=600;
     Uint64 start_ns=0, last_ns=0;
 };
 
 static SDL_AppResult fail(const char *w){ SDL_Log("%s: %s", w, SDL_GetError()); return SDL_APP_FAILURE; }
-static SDL_GPUShader *make_shader(SDL_GPUDevice *d, const char *src, SDL_GPUShaderStage s, const char *e, Uint32 ubo){
-    SDL_GPUShaderCreateInfo i{}; i.code=(const Uint8*)src; i.code_size=std::strlen(src);
-    i.entrypoint=e; i.format=SDL_GPU_SHADERFORMAT_MSL; i.stage=s; i.num_uniform_buffers=ubo;
-    return SDL_CreateGPUShader(d,&amp;i);
+// SPIR-V twin of a shader, for every backend except Metal. The files come from
+// this site's shaders.zip, unzipped in the project root (recipe 02 explains).
+static void *load_spirv(const char *entry, size_t *size)
+{
+    char path[64];
+    SDL_snprintf(path, sizeof(path), "shaders/3d/27/%s.spv", entry);
+    void *data = SDL_LoadFile(path, size);
+    if (!data) SDL_Log("missing %s - unzip shaders.zip in the project root", path);
+    return data;
+}
+
+// Metal compiles the MSL string at runtime; other backends take the SPIR-V twin.
+static SDL_GPUShader *make_shader(SDL_GPUDevice *dev, const char *msl, SDL_GPUShaderStage stage,
+                                  const char *entry, Uint32 ubo = 0, Uint32 samplers = 0)
+{
+    SDL_GPUShaderCreateInfo i{};
+    i.stage = stage; i.num_uniform_buffers = ubo; i.num_samplers = samplers;
+    void *spv = nullptr;
+    if (SDL_GetGPUShaderFormats(dev) &amp; SDL_GPU_SHADERFORMAT_MSL) {
+        i.format = SDL_GPU_SHADERFORMAT_MSL;   i.entrypoint = entry;
+        i.code = (const Uint8 *)msl;           i.code_size = SDL_strlen(msl);
+    } else {
+        spv = load_spirv(entry, &amp;i.code_size);
+        if (!spv) return nullptr;
+        i.format = SDL_GPU_SHADERFORMAT_SPIRV; i.entrypoint = "main";
+        i.code = (const Uint8 *)spv;
+    }
+    SDL_GPUShader *shader = SDL_CreateGPUShader(dev, &amp;i);
+    SDL_free(spv);
+    return shader;
 }
 
 SDL_AppResult SDL_AppInit(void **appstate, int, char *[])
@@ -226,9 +271,10 @@ SDL_AppResult SDL_AppInit(void **appstate, int, char *[])
     SDL_SetAppMetadata("GPU Particles", "1.0", "com.example.sdl3.gpuparticles");
     if (!SDL_Init(SDL_INIT_VIDEO)) return fail("init");
     AppState *st = new AppState(); *appstate = st;
-    st-&gt;device = SDL_CreateGPUDevice(SDL_GPU_SHADERFORMAT_MSL, true, nullptr);
-    st-&gt;window = SDL_CreateWindow("GPU Particles", st-&gt;win_w, st-&gt;win_h, SDL_WINDOW_RESIZABLE);
-    SDL_ClaimWindowForGPUDevice(st-&gt;device, st-&gt;window);
+    st-&gt;device = SDL_CreateGPUDevice(SDL_GPU_SHADERFORMAT_MSL | SDL_GPU_SHADERFORMAT_SPIRV, true, nullptr);
+    if (!st-&gt;device) return fail("CreateGPUDevice");
+    st-&gt;window = SDL_CreateWindow("GPU Particles", 900, 600, SDL_WINDOW_RESIZABLE | SDL_WINDOW_HIGH_PIXEL_DENSITY);
+    if (!st-&gt;window || !SDL_ClaimWindowForGPUDevice(st-&gt;device, st-&gt;window)) return fail("window");
 
     // Particle buffer: drawn as vertices AND simulated as compute storage.
     SDL_GPUBufferCreateInfo bi{};
@@ -251,15 +297,25 @@ SDL_AppResult SDL_AppInit(void **appstate, int, char *[])
     }
 
     SDL_GPUComputePipelineCreateInfo ci{};
-    ci.code=(const Uint8*)kCompute; ci.code_size=std::strlen(kCompute);
-    ci.entrypoint="cs"; ci.format=SDL_GPU_SHADERFORMAT_MSL;
+    void *spv = nullptr;
+    if (SDL_GetGPUShaderFormats(st-&gt;device) &amp; SDL_GPU_SHADERFORMAT_MSL) {
+        ci.format = SDL_GPU_SHADERFORMAT_MSL;   ci.entrypoint = "cs";
+        ci.code = (const Uint8 *)kCompute;      ci.code_size = SDL_strlen(kCompute);
+    } else {
+        spv = load_spirv("cs", &amp;ci.code_size);
+        if (!spv) return fail("compute shader");
+        ci.format = SDL_GPU_SHADERFORMAT_SPIRV; ci.entrypoint = "main";
+        ci.code = (const Uint8 *)spv;
+    }
     ci.num_uniform_buffers=1; ci.num_readwrite_storage_buffers=1;
     ci.threadcount_x=64; ci.threadcount_y=1; ci.threadcount_z=1;
     st-&gt;compute = SDL_CreateGPUComputePipeline(st-&gt;device, &amp;ci);
+    SDL_free(spv);
     if (!st-&gt;compute) return fail("compute pipeline");
 
     SDL_GPUShader *vs=make_shader(st-&gt;device,kVS,SDL_GPU_SHADERSTAGE_VERTEX,"vs",1);
     SDL_GPUShader *fs=make_shader(st-&gt;device,kFS,SDL_GPU_SHADERSTAGE_FRAGMENT,"fs",0);
+    if (!vs || !fs) return fail("shader");
     SDL_GPUVertexBufferDescription vb{}; vb.slot=0; vb.pitch=sizeof(Particle); vb.input_rate=SDL_GPU_VERTEXINPUTRATE_VERTEX;
     SDL_GPUVertexAttribute a[2]{};
     a[0].location=0; a[0].buffer_slot=0; a[0].format=SDL_GPU_VERTEXELEMENTFORMAT_FLOAT4; a[0].offset=offsetof(Particle,pos);
@@ -308,10 +364,12 @@ SDL_AppResult SDL_AppIterate(void *appstate)
 
     SDL_GPUCommandBuffer *cmd = SDL_AcquireGPUCommandBuffer(st-&gt;device);
 
-    // Map the mouse to a point on the z = 0 plane, roughly framing the swarm
-    // (win_w/win_h hold the size from the previous frame, refreshed after acquire).
-    float ax = ((float)st-&gt;mouseX / st-&gt;win_w * 2.0f - 1.0f) * 6.0f;
-    float ay = -((float)st-&gt;mouseY / st-&gt;win_h * 2.0f - 1.0f) * 4.0f;
+    // Map the mouse to a point on the z = 0 plane, roughly framing the swarm.
+    // Mouse events use window coordinates, so divide by the window size, not the
+    // swapchain's pixel size (they differ on high-density displays).
+    int ww = 1, wh = 1; SDL_GetWindowSize(st-&gt;window, &amp;ww, &amp;wh);
+    float ax =  (st-&gt;mouseX / ww * 2.0f - 1.0f) * 6.0f;
+    float ay = -(st-&gt;mouseY / wh * 2.0f - 1.0f) * 4.0f;
     Params params{};
     params.p0[0]=dt; params.p0[1]=time; params.p0[2]=(float)N; params.p0[3]=st-&gt;attracting ? 3.0f : 0.0f;
     params.attractor[0]=ax; params.attractor[1]=ay; params.attractor[2]=0; params.attractor[3]=0;
@@ -328,7 +386,6 @@ SDL_AppResult SDL_AppIterate(void *appstate)
     SDL_GPUTexture *swap=nullptr; Uint32 sw=0, sh=0;
     SDL_WaitAndAcquireGPUSwapchainTexture(cmd, st-&gt;window, &amp;swap, &amp;sw, &amp;sh);
     if (swap) {
-        st-&gt;win_w = (int)sw; st-&gt;win_h = (int)sh;
         float aspect = sh &gt; 0 ? (float)sw/(float)sh : 1.0f;
         float ang = time * 0.2f, dist = 11.0f;
         Mat4 view = mat4_look_at(SDL_sinf(ang)*dist, 1.0f, SDL_cosf(ang)*dist, 0,0,0, 0,1,0);
@@ -366,7 +423,7 @@ void SDL_AppQuit(void *appstate, SDL_AppResult)
 </section>
 
 <section>
-    <h2>Try it yourself</h2>
+    <h2 id="try-it-yourself">Try it yourself</h2>
     <ol>
         <li>Bump <code>N</code> to 500,000 — only the dispatch count changes, and the GPU shrugs.</li>
         <li>Add a repulsor on the right mouse button (negate the attract strength) to blow particles apart.</li>
@@ -384,7 +441,7 @@ void SDL_AppQuit(void *appstate, SDL_AppResult)
     </p>
 </section>
 
-<nav class="footnav">
+<nav class="footnav" aria-label="Recipes">
     <a href="26-ssao.html">← 26. Screen-Space Ambient Occlusion</a>
     <a href="index.html">Index</a>
     <a href="28-terrain-and-fog.html">Next: Procedural Terrain &amp; Fog →</a>
@@ -396,8 +453,5 @@ void SDL_AppQuit(void *appstate, SDL_AppResult)
     <a href="../index.html">SDL3 Recipes</a> · <a href="index.html">3D Track</a> · Recipe 27
 </footer>
 
-<script src="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/prism.min.js"></script>
-<script src="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/components/prism-c.min.js"></script>
-<script src="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/components/prism-cpp.min.js"></script>
 </body>
 </html>

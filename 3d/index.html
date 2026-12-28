@@ -5,16 +5,31 @@
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <title>3D Track — SDL3 Recipes</title>
     <meta name="description" content="Thirty-one C++ callback-style SDL3 recipes for 3D graphics, using SDL_GPU. From the hello triangle through lighting, cross-platform shaders, skyboxes, normal and shadow mapping, GPU compute, instancing, bloom, transparency, anti-aliasing, many lights, tone mapping, reflections, deferred shading, SSAO, GPU particles, procedural terrain, frustum culling, cascaded shadows and reflective water.">
+    <link rel="canonical" href="https://digster.github.io/sdl3-tuts/3d/">
+    <link rel="icon" href="../favicon.svg" type="image/svg+xml">
+    <meta property="og:type" content="website">
+    <meta property="og:site_name" content="SDL3 Recipes">
+    <meta property="og:title" content="3D Track — SDL3 Recipes">
+    <meta property="og:description" content="Thirty-one C++ callback-style SDL3 recipes for 3D graphics, using SDL_GPU. From the hello triangle through lighting, cross-platform shaders, skyboxes, normal and shadow mapping, GPU compute, instancing, bloom, transparency, anti-aliasing, many lights, tone mapping, reflections, deferred shading, SSAO, GPU particles, procedural terrain, frustum culling, cascaded shadows and reflective water.">
+    <meta property="og:url" content="https://digster.github.io/sdl3-tuts/3d/">
+    <meta property="og:image" content="https://digster.github.io/sdl3-tuts/3d/img/28.webp">
+    <meta name="twitter:card" content="summary_large_image">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/prism/1.30.0/themes/prism-tomorrow.min.css" integrity="sha384-wFjoQjtV1y5jVHbt0p35Ui8aV8GVpEZkyF99OXWqP/eNJDU93D3Ugxkoyh6Y2I4A" crossorigin="anonymous">
     <link rel="stylesheet" href="../style.css">
+    <script defer src="https://cdnjs.cloudflare.com/ajax/libs/prism/1.30.0/prism.min.js" integrity="sha384-xAgN7OCsK5s0d3G18tqRYrxy8hWsPA14E26TMh7Mi9ZM09vaz4EA0DBTl+80F5yC" crossorigin="anonymous"></script>
+    <script defer src="https://cdnjs.cloudflare.com/ajax/libs/prism/1.30.0/components/prism-bash.min.js" integrity="sha384-9WmlN8ABpoFSSHvBGGjhvB3E/D8UkNB9HpLJjBQFC2VSQsM1odiQDv4NbEo+7l15" crossorigin="anonymous"></script>
+    <script defer src="../site.js"></script>
 </head>
 <body>
 
-<nav class="topnav">
+<a class="skip-link" href="#main">Skip to content</a>
+
+<nav class="topnav" aria-label="Breadcrumb">
     <a href="../index.html">SDL3 Recipes</a> ›
     <span>3D Track</span>
 </nav>
 
-<main>
+<main id="main">
 
 <header class="hero">
     <h1>3D Track</h1>
@@ -33,197 +48,231 @@
 </header>
 
 <section>
-    <h2>Curriculum</h2>
+    <h2 id="curriculum">Curriculum</h2>
     <ul class="recipe-list">
 
         <li><span class="num">01</span>
-            <span class="title"><a href="01-hello-triangle.html">Hello Triangle</a>
-            <div class="blurb">GPU device, swapchain, shaders, pipeline, render pass — the smallest legal SDL_GPU program.</div></span>
+            <img class="thumb" src="img/01.webp" alt="" width="84" height="56" loading="lazy">
+            <div class="title"><a href="01-hello-triangle.html">Hello Triangle</a>
+            <div class="blurb">GPU device, swapchain, shaders, pipeline, render pass — the smallest legal SDL_GPU program.</div></div>
             <span class="badge badge-beginner">Beginner</span></li>
 
         <li><span class="num">02</span>
-            <span class="title"><a href="02-cross-platform-shaders.html">Cross-Platform Shaders</a>
-            <div class="blurb">Why MSL is fine on macOS, why SPIR-V matters elsewhere, and how to ship both.</div></span>
+            <img class="thumb" src="img/02.webp" alt="" width="84" height="56" loading="lazy">
+            <div class="title"><a href="02-cross-platform-shaders.html">Cross-Platform Shaders</a>
+            <div class="blurb">Why MSL is fine on macOS, why SPIR-V matters elsewhere, and how to ship both.</div></div>
             <span class="badge badge-beginner">Beginner</span></li>
 
         <li><span class="num">03</span>
-            <span class="title"><a href="03-vertex-buffers.html">Vertex Buffers</a>
-            <div class="blurb">Real geometry instead of <code>[[vertex_id]]</code> tricks — GPU buffers, transfer buffers, input state.</div></span>
+            <img class="thumb" src="img/03.webp" alt="" width="84" height="56" loading="lazy">
+            <div class="title"><a href="03-vertex-buffers.html">Vertex Buffers</a>
+            <div class="blurb">Real geometry instead of <code>[[vertex_id]]</code> tricks — GPU buffers, transfer buffers, input state.</div></div>
             <span class="badge badge-intermediate">Intermediate</span></li>
 
         <li><span class="num">04</span>
-            <span class="title"><a href="04-index-buffers-and-quads.html">Index Buffers &amp; Quads</a>
-            <div class="blurb">Drawing a quad with two triangles using 6 indices into 4 vertices.</div></span>
+            <img class="thumb" src="img/04.webp" alt="" width="84" height="56" loading="lazy">
+            <div class="title"><a href="04-index-buffers-and-quads.html">Index Buffers &amp; Quads</a>
+            <div class="blurb">Drawing a quad with two triangles using 6 indices into 4 vertices.</div></div>
             <span class="badge badge-intermediate">Intermediate</span></li>
 
         <li><span class="num">05</span>
-            <span class="title"><a href="05-uniforms-and-mvp.html">Uniforms &amp; the MVP Matrix</a>
-            <div class="blurb">Push constants, a hand-written 4×4 matrix, the model-view-projection pipeline.</div></span>
+            <img class="thumb" src="img/05.webp" alt="" width="84" height="56" loading="lazy">
+            <div class="title"><a href="05-uniforms-and-mvp.html">Uniforms &amp; the MVP Matrix</a>
+            <div class="blurb">Push constants, a hand-written 4×4 matrix, the model-view-projection pipeline.</div></div>
             <span class="badge badge-intermediate">Intermediate</span></li>
 
         <li><span class="num">06</span>
-            <span class="title"><a href="06-the-3d-cube.html">The 3D Cube</a>
-            <div class="blurb">24 vertices, 36 indices, a rotating MVP. Your first real 3D object.</div></span>
+            <img class="thumb" src="img/06.webp" alt="" width="84" height="56" loading="lazy">
+            <div class="title"><a href="06-the-3d-cube.html">The 3D Cube</a>
+            <div class="blurb">24 vertices, 36 indices, a rotating MVP. Your first real 3D object.</div></div>
             <span class="badge badge-intermediate">Intermediate</span></li>
 
         <li><span class="num">07</span>
-            <span class="title"><a href="07-depth-testing.html">Depth Testing</a>
-            <div class="blurb">Why the cube looks wrong without it. Depth attachments and depth-stencil state.</div></span>
+            <img class="thumb" src="img/07.webp" alt="" width="84" height="56" loading="lazy">
+            <div class="title"><a href="07-depth-testing.html">Depth Testing</a>
+            <div class="blurb">Why the cube looks wrong without it. Depth attachments and depth-stencil state.</div></div>
             <span class="badge badge-intermediate">Intermediate</span></li>
 
         <li><span class="num">08</span>
-            <span class="title"><a href="08-textures-and-samplers.html">Textures &amp; Samplers</a>
-            <div class="blurb">Uploading a 2D image to the GPU, binding it to a fragment-shader sampler, UV coordinates.</div></span>
+            <img class="thumb" src="img/08.webp" alt="" width="84" height="56" loading="lazy">
+            <div class="title"><a href="08-textures-and-samplers.html">Textures &amp; Samplers</a>
+            <div class="blurb">Uploading a 2D image to the GPU, binding it to a fragment-shader sampler, UV coordinates.</div></div>
             <span class="badge badge-advanced">Advanced</span></li>
 
         <li><span class="num">09</span>
-            <span class="title"><a href="09-phong-lighting.html">Phong Lighting</a>
-            <div class="blurb">Per-fragment lighting with a normal vertex attribute and a light-position uniform.</div></span>
+            <img class="thumb" src="img/09.webp" alt="" width="84" height="56" loading="lazy">
+            <div class="title"><a href="09-phong-lighting.html">Phong Lighting</a>
+            <div class="blurb">Per-fragment lighting with a normal vertex attribute and a light-position uniform.</div></div>
             <span class="badge badge-advanced">Advanced</span></li>
 
         <li><span class="num">10</span>
-            <span class="title"><a href="10-multiple-objects.html">Multiple Objects</a>
-            <div class="blurb">A small grid of cubes — one pipeline, one mesh, many <code>SDL_DrawGPUIndexedPrimitives</code> calls with different model matrices.</div></span>
+            <img class="thumb" src="img/10.webp" alt="" width="84" height="56" loading="lazy">
+            <div class="title"><a href="10-multiple-objects.html">Multiple Objects</a>
+            <div class="blurb">A small grid of cubes — one pipeline, one mesh, many <code>SDL_DrawGPUIndexedPrimitives</code> calls with different model matrices.</div></div>
             <span class="badge badge-advanced">Advanced</span></li>
 
         <li><span class="num">11</span>
-            <span class="title"><a href="11-fps-camera.html">FPS Camera</a>
-            <div class="blurb">Yaw/pitch from mouse motion, WASD relative to view, relative-mouse mode.</div></span>
+            <img class="thumb" src="img/11.webp" alt="" width="84" height="56" loading="lazy">
+            <div class="title"><a href="11-fps-camera.html">FPS Camera</a>
+            <div class="blurb">Yaw/pitch from mouse motion, WASD relative to view, relative-mouse mode.</div></div>
             <span class="badge badge-advanced">Advanced</span></li>
 
         <li><span class="num">12</span>
-            <span class="title"><a href="12-render-to-texture.html">Render-to-Texture</a>
-            <div class="blurb">Capstone — render the scene to an offscreen texture, then a fullscreen post-process pass.</div></span>
+            <img class="thumb" src="img/12.webp" alt="" width="84" height="56" loading="lazy">
+            <div class="title"><a href="12-render-to-texture.html">Render-to-Texture</a>
+            <div class="blurb">Capstone — render the scene to an offscreen texture, then a fullscreen post-process pass.</div></div>
             <span class="badge badge-advanced">Advanced</span></li>
 
         <li><span class="num">13</span>
-            <span class="title"><a href="13-shadercross-in-practice.html">Shadercross in Practice</a>
-            <div class="blurb">Author shaders once in HLSL; ship one binary that runs on Metal, Vulkan and D3D12. Both the runtime and offline workflows, via <code>SDL_shadercross</code>.</div></span>
+            <img class="thumb" src="img/13.webp" alt="" width="84" height="56" loading="lazy">
+            <div class="title"><a href="13-shadercross-in-practice.html">Shadercross in Practice</a>
+            <div class="blurb">Author shaders once in HLSL; ship one binary that runs on Metal, Vulkan and D3D12. Both the runtime and offline workflows, via <code>SDL_shadercross</code>.</div></div>
             <span class="badge badge-advanced">Advanced</span></li>
 
         <li><span class="num">14</span>
-            <span class="title"><a href="14-skybox-and-cubemaps.html">Skybox &amp; Cubemaps</a>
-            <div class="blurb">A six-faced cubemap sampled by view direction, drawn behind the scene with the <code>position.xyww</code> depth trick.</div></span>
+            <img class="thumb" src="img/14.webp" alt="" width="84" height="56" loading="lazy">
+            <div class="title"><a href="14-skybox-and-cubemaps.html">Skybox &amp; Cubemaps</a>
+            <div class="blurb">A six-faced cubemap sampled by view direction, drawn behind the scene with the <code>position.xyww</code> depth trick.</div></div>
             <span class="badge badge-advanced">Advanced</span></li>
 
         <li><span class="num">15</span>
-            <span class="title"><a href="15-normal-mapping.html">Normal Mapping</a>
-            <div class="blurb">Tangent space and the TBN matrix — per-pixel normals make a flat quad ripple under a moving light.</div></span>
+            <img class="thumb" src="img/15.webp" alt="" width="84" height="56" loading="lazy">
+            <div class="title"><a href="15-normal-mapping.html">Normal Mapping</a>
+            <div class="blurb">Tangent space and the TBN matrix — per-pixel normals make a flat quad ripple under a moving light.</div></div>
             <span class="badge badge-advanced">Advanced</span></li>
 
         <li><span class="num">16</span>
-            <span class="title"><a href="16-shadow-mapping.html">Shadow Mapping</a>
-            <div class="blurb">Render depth from the light's point of view, sample it in the main pass — real cast shadows, plus the bias that tames acne.</div></span>
+            <img class="thumb" src="img/16.webp" alt="" width="84" height="56" loading="lazy">
+            <div class="title"><a href="16-shadow-mapping.html">Shadow Mapping</a>
+            <div class="blurb">Render depth from the light's point of view, sample it in the main pass — real cast shadows, plus the bias that tames acne.</div></div>
             <span class="badge badge-advanced">Advanced</span></li>
 
         <li><span class="num">17</span>
-            <span class="title"><a href="17-compute-shaders.html">Compute Shaders</a>
-            <div class="blurb">An <code>SDL_GPU</code> compute pipeline steps a GPU particle simulation into a buffer the render pass then draws.</div></span>
+            <img class="thumb" src="img/17.webp" alt="" width="84" height="56" loading="lazy">
+            <div class="title"><a href="17-compute-shaders.html">Compute Shaders</a>
+            <div class="blurb">An <code>SDL_GPU</code> compute pipeline steps a GPU particle simulation into a buffer the render pass then draws.</div></div>
             <span class="badge badge-advanced">Advanced</span></li>
 
         <li><span class="num">18</span>
-            <span class="title"><a href="18-instanced-rendering.html">Instanced Rendering</a>
-            <div class="blurb">A whole field of cubes in one draw call — per-instance data in a slot-1 buffer with <code>input_rate = INSTANCE</code>.</div></span>
+            <img class="thumb" src="img/18.webp" alt="" width="84" height="56" loading="lazy">
+            <div class="title"><a href="18-instanced-rendering.html">Instanced Rendering</a>
+            <div class="blurb">A whole field of cubes in one draw call — per-instance data in a slot-1 buffer with <code>input_rate = INSTANCE</code>.</div></div>
             <span class="badge badge-advanced">Advanced</span></li>
 
         <li><span class="num">19</span>
-            <span class="title"><a href="19-post-processing-bloom.html">Post-Processing &amp; Bloom</a>
-            <div class="blurb">A four-pass glow: render offscreen, bright-pass, separable Gaussian blur, then additively composite the bloom back.</div></span>
+            <img class="thumb" src="img/19.webp" alt="" width="84" height="56" loading="lazy">
+            <div class="title"><a href="19-post-processing-bloom.html">Post-Processing &amp; Bloom</a>
+            <div class="blurb">A four-pass glow: render offscreen, bright-pass, separable Gaussian blur, then additively composite the bloom back.</div></div>
             <span class="badge badge-advanced">Advanced</span></li>
 
         <li><span class="num">20</span>
-            <span class="title"><a href="20-alpha-blending.html">Alpha Blending &amp; Transparency</a>
-            <div class="blurb">The blend-state struct, depth-write off for translucency, and the back-to-front draw order that keeps it correct.</div></span>
+            <img class="thumb" src="img/20.webp" alt="" width="84" height="56" loading="lazy">
+            <div class="title"><a href="20-alpha-blending.html">Alpha Blending &amp; Transparency</a>
+            <div class="blurb">The blend-state struct, depth-write off for translucency, and the back-to-front draw order that keeps it correct.</div></div>
             <span class="badge badge-advanced">Advanced</span></li>
 
         <li><span class="num">21</span>
-            <span class="title"><a href="21-mipmaps-and-msaa.html">Mipmaps &amp; MSAA</a>
-            <div class="blurb">Two anti-aliasing tools: trilinear mipmaps to stop distant shimmer, and a resolved 4× MSAA target to smooth edges.</div></span>
+            <img class="thumb" src="img/21.webp" alt="" width="84" height="56" loading="lazy">
+            <div class="title"><a href="21-mipmaps-and-msaa.html">Mipmaps &amp; MSAA</a>
+            <div class="blurb">Two anti-aliasing tools: trilinear mipmaps to stop distant shimmer, and a resolved 4× MSAA target to smooth edges.</div></div>
             <span class="badge badge-advanced">Advanced</span></li>
 
         <li><span class="num">22</span>
-            <span class="title"><a href="22-point-and-spot-lights.html">Point &amp; Spot Lights</a>
-            <div class="blurb">A uniform array of point and spot lights consumed in one forward pass — attenuation, cones, accumulated per pixel.</div></span>
+            <img class="thumb" src="img/22.webp" alt="" width="84" height="56" loading="lazy">
+            <div class="title"><a href="22-point-and-spot-lights.html">Point &amp; Spot Lights</a>
+            <div class="blurb">A uniform array of point and spot lights consumed in one forward pass — attenuation, cones, accumulated per pixel.</div></div>
             <span class="badge badge-advanced">Advanced</span></li>
 
         <li><span class="num">23</span>
-            <span class="title"><a href="23-tone-mapping-and-gamma.html">Tone Mapping &amp; Gamma</a>
-            <div class="blurb">Compress an HDR target to the display with Reinhard / ACES plus exposure and gamma — clamping is not tone mapping.</div></span>
+            <img class="thumb" src="img/23.webp" alt="" width="84" height="56" loading="lazy">
+            <div class="title"><a href="23-tone-mapping-and-gamma.html">Tone Mapping &amp; Gamma</a>
+            <div class="blurb">Compress an HDR target to the display with Reinhard / ACES plus exposure and gamma — clamping is not tone mapping.</div></div>
             <span class="badge badge-intermediate">Intermediate</span></li>
 
         <li><span class="num">24</span>
-            <span class="title"><a href="24-environment-reflections.html">Environment Reflections</a>
-            <div class="blurb">A chrome cube reflecting the skybox cubemap via <code>reflect(I, N)</code>, with a Fresnel rim — same map for sky and mirror.</div></span>
+            <img class="thumb" src="img/24.webp" alt="" width="84" height="56" loading="lazy">
+            <div class="title"><a href="24-environment-reflections.html">Environment Reflections</a>
+            <div class="blurb">A chrome cube reflecting the skybox cubemap via <code>reflect(I, N)</code>, with a Fresnel rim — same map for sky and mirror.</div></div>
             <span class="badge badge-advanced">Advanced</span></li>
 
         <li><span class="num">25</span>
-            <span class="title"><a href="25-deferred-shading.html">Deferred Shading</a>
-            <div class="blurb">An MRT G-buffer (albedo / normal / position) and a screen-space lighting pass — many lights, geometry drawn once.</div></span>
+            <img class="thumb" src="img/25.webp" alt="" width="84" height="56" loading="lazy">
+            <div class="title"><a href="25-deferred-shading.html">Deferred Shading</a>
+            <div class="blurb">An MRT G-buffer (albedo / normal / position) and a screen-space lighting pass — many lights, geometry drawn once.</div></div>
             <span class="badge badge-advanced">Advanced</span></li>
 
         <li><span class="num">26</span>
-            <span class="title"><a href="26-ssao.html">Screen-Space Ambient Occlusion</a>
-            <div class="blurb">Contact shadow from the deferred G-buffer: a hemisphere kernel + noise, re-projected per pixel, blurred and composited.</div></span>
+            <img class="thumb" src="img/26.webp" alt="" width="84" height="56" loading="lazy">
+            <div class="title"><a href="26-ssao.html">Screen-Space Ambient Occlusion</a>
+            <div class="blurb">Contact shadow from the deferred G-buffer: a hemisphere kernel + noise, re-projected per pixel, blurred and composited.</div></div>
             <span class="badge badge-advanced">Advanced</span></li>
 
         <li><span class="num">27</span>
-            <span class="title"><a href="27-gpu-particles.html">GPU Particles</a>
-            <div class="blurb">A 3D compute particle system — flow field, mouse attractor and additive billboards, simulated and drawn on the GPU.</div></span>
+            <img class="thumb" src="img/27.webp" alt="" width="84" height="56" loading="lazy">
+            <div class="title"><a href="27-gpu-particles.html">GPU Particles</a>
+            <div class="blurb">A 3D compute particle system — flow field, mouse attractor and additive billboards, simulated and drawn on the GPU.</div></div>
             <span class="badge badge-advanced">Advanced</span></li>
 
         <li><span class="num">28</span>
-            <span class="title"><a href="28-terrain-and-fog.html">Procedural Terrain &amp; Fog</a>
-            <div class="blurb">An fBm heightmap triangulated into a grid mesh with central-difference normals, altitude colour and exponential distance fog.</div></span>
+            <img class="thumb" src="img/28.webp" alt="" width="84" height="56" loading="lazy">
+            <div class="title"><a href="28-terrain-and-fog.html">Procedural Terrain &amp; Fog</a>
+            <div class="blurb">An fBm heightmap triangulated into a grid mesh with central-difference normals, altitude colour and exponential distance fog.</div></div>
             <span class="badge badge-advanced">Advanced</span></li>
 
         <li><span class="num">29</span>
-            <span class="title"><a href="29-frustum-culling.html">Frustum Culling</a>
-            <div class="blurb">Gribb–Hartmann planes from the view-projection, AABB tests, and a per-frame visible-instance list drawn in one instanced call.</div></span>
+            <img class="thumb" src="img/29.webp" alt="" width="84" height="56" loading="lazy">
+            <div class="title"><a href="29-frustum-culling.html">Frustum Culling</a>
+            <div class="blurb">Gribb–Hartmann planes from the view-projection, AABB tests, and a per-frame visible-instance list drawn in one instanced call.</div></div>
             <span class="badge badge-advanced">Advanced</span></li>
 
         <li><span class="num">30</span>
-            <span class="title"><a href="30-cascaded-shadow-maps.html">Cascaded Shadow Maps</a>
-            <div class="blurb">Three shadow cascades fitted to view-frustum slices — crisp shadows up close, coverage to the horizon, picked per fragment.</div></span>
+            <img class="thumb" src="img/30.webp" alt="" width="84" height="56" loading="lazy">
+            <div class="title"><a href="30-cascaded-shadow-maps.html">Cascaded Shadow Maps</a>
+            <div class="blurb">Three shadow cascades fitted to view-frustum slices — crisp shadows up close, coverage to the horizon, picked per fragment.</div></div>
             <span class="badge badge-advanced">Advanced</span></li>
 
         <li><span class="num">31</span>
-            <span class="title"><a href="31-water-planar-reflections.html">Water &amp; Planar Reflections</a>
-            <div class="blurb">A mirror camera rendered to an offscreen target, projected onto a rippling water plane with a Fresnel blend.</div></span>
+            <img class="thumb" src="img/31.webp" alt="" width="84" height="56" loading="lazy">
+            <div class="title"><a href="31-water-planar-reflections.html">Water &amp; Planar Reflections</a>
+            <div class="blurb">A mirror camera rendered to an offscreen target, projected onto a rippling water plane with a Fresnel blend.</div></div>
             <span class="badge badge-advanced">Advanced</span></li>
 
     </ul>
 </section>
 
 <section>
-    <h2>How to run the code</h2>
+    <h2 id="setup">How to run the code</h2>
     <p>
-        For recipes 01–12 and 14–31, every <em>Complete listing</em> is a drop-in
-        replacement for
-        <a href="../../examples/cpp-gpu/triangle.cpp">examples/cpp-gpu/triangle.cpp</a>.
-        Replace that file's contents, then build with <code>make run-gpu</code>
-        from the repo root. That covers the original recipes through GPU compute
-        as well as the later instancing, bloom, transparency, anti-aliasing, and
-        the lighting, tone-mapping, reflection, deferred, SSAO, particle, terrain,
-        culling, cascaded-shadow and water listings (18–31).
+        The recipes drop into <a href="https://github.com/digster/sdl3-2d">sdl3-2d</a>, a small starter
+        template with the build already set up. Install SDL3 (<code>brew install
+        sdl3</code> on macOS; your distribution's SDL3 package, 3.2 or newer, on Linux),
+        then check that the template runs:
+    </p>
+<pre><code class="language-bash">git clone https://github.com/digster/sdl3-2d
+cd sdl3-2d
+make run-cpp
+</code></pre>
+    <p>
+        From there, every recipe's <em>Complete listing</em> is a drop-in replacement for
+        <a href="https://github.com/digster/sdl3-2d/blob/main/examples/cpp-gpu/triangle.cpp">examples/cpp-gpu/triangle.cpp</a>:
+        replace that file's contents and run <code>make run-gpu</code>. (Until you do,
+        that example runs only on macOS.)
     </p>
     <p>
-        Recipe 13 lives in the sibling folder
-        <a href="../../examples/cpp-gpu-shadercross/triangle_shadercross.cpp"><code>examples/cpp-gpu-shadercross/</code></a>
-        because it has one extra dependency (SDL_shadercross), and is built
-        with <code>make run-shadercross</code>.
+        <strong>On Linux or Windows</strong>, also download
+        <a href="shaders.zip" download>shaders.zip</a> and unzip it in the project root. The
+        listings embed their shaders as Metal source, which only macOS can use directly;
+        the zip has the same shaders precompiled for Vulkan.
+        <a href="02-cross-platform-shaders.html">Recipe 02</a> explains the arrangement.
     </p>
     <p>
-        Shaders in recipes 01–12 and 14–31 are written in <strong>Metal Shading
-        Language (MSL)</strong> and embedded as raw string literals. On macOS that
-        compiles at runtime and needs no extra tooling. On other platforms see
-        <a href="02-cross-platform-shaders.html">recipe 02</a> for the
-        SPIR-V / DXIL story, then jump to
-        <a href="13-shadercross-in-practice.html">recipe 13</a> for the real
-        cross-platform solution.
+        Recipe 13 is the exception. It needs one extra library (SDL_shadercross), lives in
+        <a href="https://github.com/digster/sdl3-2d/tree/main/examples/cpp-gpu-shadercross"><code>examples/cpp-gpu-shadercross/</code></a>,
+        and is built with <code>make run-shadercross</code>.
     </p>
 </section>
 
-<nav class="footnav">
+<nav class="footnav" aria-label="Recipes">
     <a href="../index.html">← All tracks</a>
     <span></span>
     <a href="01-hello-triangle.html">Start with Recipe 01 →</a>

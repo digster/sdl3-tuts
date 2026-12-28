@@ -4,18 +4,34 @@
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <title>14 · Skybox &amp; Cubemaps — 3D Track — SDL3 Recipes</title>
+    <meta name="description" content="Wrap the world in a sky. A six-faced cubemap, sampled by view direction, drawn behind everything with one depth trick so it costs almost nothing.">
+    <link rel="canonical" href="https://digster.github.io/sdl3-tuts/3d/14-skybox-and-cubemaps.html">
+    <link rel="icon" href="../favicon.svg" type="image/svg+xml">
+    <meta property="og:type" content="article">
+    <meta property="og:site_name" content="SDL3 Recipes">
+    <meta property="og:title" content="14 · Skybox &amp; Cubemaps — 3D Track — SDL3 Recipes">
+    <meta property="og:description" content="Wrap the world in a sky. A six-faced cubemap, sampled by view direction, drawn behind everything with one depth trick so it costs almost nothing.">
+    <meta property="og:url" content="https://digster.github.io/sdl3-tuts/3d/14-skybox-and-cubemaps.html">
+    <meta property="og:image" content="https://digster.github.io/sdl3-tuts/3d/img/14.webp">
+    <meta name="twitter:card" content="summary_large_image">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/prism/1.30.0/themes/prism-tomorrow.min.css" integrity="sha384-wFjoQjtV1y5jVHbt0p35Ui8aV8GVpEZkyF99OXWqP/eNJDU93D3Ugxkoyh6Y2I4A" crossorigin="anonymous">
     <link rel="stylesheet" href="../style.css">
-    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/themes/prism-tomorrow.min.css">
+    <script defer src="https://cdnjs.cloudflare.com/ajax/libs/prism/1.30.0/prism.min.js" integrity="sha384-xAgN7OCsK5s0d3G18tqRYrxy8hWsPA14E26TMh7Mi9ZM09vaz4EA0DBTl+80F5yC" crossorigin="anonymous"></script>
+    <script defer src="https://cdnjs.cloudflare.com/ajax/libs/prism/1.30.0/components/prism-c.min.js" integrity="sha384-gaD4ncierlmWk42Z3BmTp37/z+Dqt8V4Wf74UjTvFeo+M+SgnEI6Ysd98pWhksQv" crossorigin="anonymous"></script>
+    <script defer src="https://cdnjs.cloudflare.com/ajax/libs/prism/1.30.0/components/prism-cpp.min.js" integrity="sha384-NiOrAquf32LSG3Vuig99LKS03EZPUuM8a51NOp+XXsqx08hUVo3wbNWALY7K/2J8" crossorigin="anonymous"></script>
+    <script defer src="../site.js"></script>
 </head>
 <body>
 
-<nav class="topnav">
+<a class="skip-link" href="#main">Skip to content</a>
+
+<nav class="topnav" aria-label="Breadcrumb">
     <a href="../index.html">SDL3 Recipes</a> ›
     <a href="index.html">3D Track</a> ›
     <span>14. Skybox &amp; Cubemaps</span>
 </nav>
 
-<main>
+<main id="main">
 
 <header class="recipe-header">
     <span class="badge badge-advanced">Advanced</span>
@@ -25,10 +41,14 @@
         direction, drawn behind everything with one depth trick so it costs
         almost nothing.
     </p>
+    <p class="jump"><a href="#complete-listing">Jump to the complete listing</a></p>
+    <figure class="shot">
+        <img src="img/14.webp" width="800" height="600" alt="A coloured cube floating in front of a blue sky gradient.">
+    </figure>
 </header>
 
 <section>
-    <h2>What you'll learn</h2>
+    <h2 id="what-youll-learn">What you'll learn</h2>
     <ul>
         <li>What a cubemap is: one texture, six square faces, addressed by a 3D direction.</li>
         <li>Creating an <code>SDL_GPU_TEXTURETYPE_CUBE</code> texture and uploading its six layers.</li>
@@ -38,7 +58,7 @@
 </section>
 
 <section>
-    <h2>Prerequisites</h2>
+    <h2 id="prerequisites">Prerequisites</h2>
     <p>
         <a href="08-textures-and-samplers.html">Recipe 08 — Textures &amp;
         Samplers</a> for the upload/sampler machinery, the cube from
@@ -49,9 +69,9 @@
 </section>
 
 <section>
-    <h2>Walkthrough</h2>
+    <h2 id="walkthrough">Walkthrough</h2>
 
-    <h3>Six faces, one texture</h3>
+    <h3 id="six-faces-one-texture">Six faces, one texture</h3>
     <p>
         A cubemap is six square images — +X, −X, +Y, −Y, +Z, −Z — that together
         tile the inside of a cube. You don't sample it with a 2D UV; you sample
@@ -69,7 +89,7 @@ ti.num_levels = 1; ti.sample_count = SDL_GPU_SAMPLECOUNT_1;
 st-&gt;sky = SDL_CreateGPUTexture(st-&gt;device, &amp;ti);
 </code></pre>
 
-    <h3>Uploading the layers</h3>
+    <h3 id="uploading-the-layers">Uploading the layers</h3>
     <p>
         Each face is a layer. We stage all six in one transfer buffer, then copy
         each into its layer with a <code>SDL_GPUTextureRegion</code> whose
@@ -85,7 +105,7 @@ src.offset          = face * FACE * FACE * 4;  // this face's bytes in the stagi
 SDL_UploadToGPUTexture(copy, &amp;src, &amp;r, false);
 </code></pre>
 
-    <h3>The skybox vertex trick</h3>
+    <h3 id="the-skybox-vertex-trick">The skybox vertex trick</h3>
     <p>
         We draw a unit cube centred on the camera, using its object-space
         positions as sample directions. Two details make it a <em>sky</em>: the
@@ -135,7 +155,7 @@ fragment float4 skyFS(VSOut in [[stage_in]],
 </section>
 
 <section>
-    <h2>Complete listing</h2>
+    <h2 id="complete-listing">Complete listing</h2>
     <p>
         A spinning cube floating in a synthesised gradient sky. The view orbits
         slowly; the sky stays put around the camera while the cube turns in
@@ -230,10 +250,36 @@ struct AppState {
 };
 
 static SDL_AppResult fail(const char *w){ SDL_Log("%s: %s", w, SDL_GetError()); return SDL_APP_FAILURE; }
-static SDL_GPUShader *make_shader(SDL_GPUDevice *d, const char *src, SDL_GPUShaderStage s, const char *e, Uint32 ubo, Uint32 samplers){
-    SDL_GPUShaderCreateInfo i{}; i.code=(const Uint8*)src; i.code_size=std::strlen(src);
-    i.entrypoint=e; i.format=SDL_GPU_SHADERFORMAT_MSL; i.stage=s; i.num_uniform_buffers=ubo; i.num_samplers=samplers;
-    return SDL_CreateGPUShader(d,&amp;i);
+// SPIR-V twin of a shader, for every backend except Metal. The files come from
+// this site's shaders.zip, unzipped in the project root (recipe 02 explains).
+static void *load_spirv(const char *entry, size_t *size)
+{
+    char path[64];
+    SDL_snprintf(path, sizeof(path), "shaders/3d/14/%s.spv", entry);
+    void *data = SDL_LoadFile(path, size);
+    if (!data) SDL_Log("missing %s - unzip shaders.zip in the project root", path);
+    return data;
+}
+
+// Metal compiles the MSL string at runtime; other backends take the SPIR-V twin.
+static SDL_GPUShader *make_shader(SDL_GPUDevice *dev, const char *msl, SDL_GPUShaderStage stage,
+                                  const char *entry, Uint32 ubo = 0, Uint32 samplers = 0)
+{
+    SDL_GPUShaderCreateInfo i{};
+    i.stage = stage; i.num_uniform_buffers = ubo; i.num_samplers = samplers;
+    void *spv = nullptr;
+    if (SDL_GetGPUShaderFormats(dev) &amp; SDL_GPU_SHADERFORMAT_MSL) {
+        i.format = SDL_GPU_SHADERFORMAT_MSL;   i.entrypoint = entry;
+        i.code = (const Uint8 *)msl;           i.code_size = SDL_strlen(msl);
+    } else {
+        spv = load_spirv(entry, &amp;i.code_size);
+        if (!spv) return nullptr;
+        i.format = SDL_GPU_SHADERFORMAT_SPIRV; i.entrypoint = "main";
+        i.code = (const Uint8 *)spv;
+    }
+    SDL_GPUShader *shader = SDL_CreateGPUShader(dev, &amp;i);
+    SDL_free(spv);
+    return shader;
 }
 static void upload_buffer(SDL_GPUDevice *dev, SDL_GPUBuffer *dst, const void *src, Uint32 size){
     SDL_GPUTransferBufferCreateInfo tbi{}; tbi.usage=SDL_GPU_TRANSFERBUFFERUSAGE_UPLOAD; tbi.size=size;
@@ -290,12 +336,13 @@ static void make_depth(AppState *st, Uint32 w, Uint32 h)
 
 SDL_AppResult SDL_AppInit(void **appstate, int, char *[])
 {
-    SDL_SetAppMetadata("Skybox & Cubemaps", "1.0", "com.example.sdl3.skybox");
+    SDL_SetAppMetadata("Skybox &amp; Cubemaps", "1.0", "com.example.sdl3.skybox");
     if (!SDL_Init(SDL_INIT_VIDEO)) return fail("init");
     AppState *st = new AppState(); *appstate = st;
-    st-&gt;device = SDL_CreateGPUDevice(SDL_GPU_SHADERFORMAT_MSL, true, nullptr);
-    st-&gt;window = SDL_CreateWindow("Skybox & Cubemaps", 800, 600, SDL_WINDOW_RESIZABLE);
-    SDL_ClaimWindowForGPUDevice(st-&gt;device, st-&gt;window);
+    st-&gt;device = SDL_CreateGPUDevice(SDL_GPU_SHADERFORMAT_MSL | SDL_GPU_SHADERFORMAT_SPIRV, true, nullptr);
+    if (!st-&gt;device) return fail("CreateGPUDevice");
+    st-&gt;window = SDL_CreateWindow("Skybox &amp; Cubemaps", 800, 600, SDL_WINDOW_RESIZABLE | SDL_WINDOW_HIGH_PIXEL_DENSITY);
+    if (!st-&gt;window || !SDL_ClaimWindowForGPUDevice(st-&gt;device, st-&gt;window)) return fail("window");
 
     SDL_GPUBufferCreateInfo vbi{}; vbi.usage=SDL_GPU_BUFFERUSAGE_VERTEX; vbi.size=sizeof(kCube); st-&gt;vbuf=SDL_CreateGPUBuffer(st-&gt;device,&amp;vbi);
     SDL_GPUBufferCreateInfo ibi{}; ibi.usage=SDL_GPU_BUFFERUSAGE_INDEX;  ibi.size=sizeof(kIdx);  st-&gt;ibuf=SDL_CreateGPUBuffer(st-&gt;device,&amp;ibi);
@@ -320,6 +367,7 @@ SDL_AppResult SDL_AppInit(void **appstate, int, char *[])
     // --- scene pipeline (depth LESS, write on) ---
     SDL_GPUShader *svs=make_shader(st-&gt;device,kSceneVS,SDL_GPU_SHADERSTAGE_VERTEX,"sceneVS",1,0);
     SDL_GPUShader *sfs=make_shader(st-&gt;device,kSceneFS,SDL_GPU_SHADERSTAGE_FRAGMENT,"sceneFS",0,0);
+    if (!svs || !sfs) return fail("shader");
     SDL_GPUVertexBufferDescription svb{}; svb.slot=0; svb.pitch=sizeof(Vertex); svb.input_rate=SDL_GPU_VERTEXINPUTRATE_VERTEX;
     SDL_GPUVertexAttribute sa[2]{};
     sa[0]={0,0,SDL_GPU_VERTEXELEMENTFORMAT_FLOAT3, offsetof(Vertex,x)};
@@ -339,6 +387,7 @@ SDL_AppResult SDL_AppInit(void **appstate, int, char *[])
     // --- sky pipeline (depth LESS_OR_EQUAL, no write, no cull) ---
     SDL_GPUShader *kvs=make_shader(st-&gt;device,kSkyVS,SDL_GPU_SHADERSTAGE_VERTEX,"skyVS",1,0);
     SDL_GPUShader *kfs=make_shader(st-&gt;device,kSkyFS,SDL_GPU_SHADERSTAGE_FRAGMENT,"skyFS",0,1);
+    if (!kvs || !kfs) return fail("shader");
     SDL_GPUVertexBufferDescription kvb{}; kvb.slot=0; kvb.pitch=sizeof(float)*3; kvb.input_rate=SDL_GPU_VERTEXINPUTRATE_VERTEX;
     SDL_GPUVertexAttribute ka{0,0,SDL_GPU_VERTEXELEMENTFORMAT_FLOAT3,0};
     SDL_GPUVertexInputState kv{}; kv.vertex_buffer_descriptions=&amp;kvb; kv.num_vertex_buffers=1; kv.vertex_attributes=&amp;ka; kv.num_vertex_attributes=1;
@@ -440,7 +489,7 @@ void SDL_AppQuit(void *appstate, SDL_AppResult)
 </section>
 
 <section>
-    <h2>Try it yourself</h2>
+    <h2 id="try-it-yourself">Try it yourself</h2>
     <ol>
         <li>Paint recognisable faces (a number or a different solid colour per side) in <code>fill_face</code> so you can <em>see</em> which face a direction lands on as the view orbits.</li>
         <li>Load six real images instead of synthesising — one <code>SDL_LoadBMP</code> per face, uploaded into its layer.</li>
@@ -449,7 +498,7 @@ void SDL_AppQuit(void *appstate, SDL_AppResult)
     </ol>
 </section>
 
-<nav class="footnav">
+<nav class="footnav" aria-label="Recipes">
     <a href="13-shadercross-in-practice.html">← 13. Shadercross in Practice</a>
     <a href="index.html">Index</a>
     <a href="15-normal-mapping.html">Next: Normal Mapping →</a>
@@ -461,8 +510,5 @@ void SDL_AppQuit(void *appstate, SDL_AppResult)
     <a href="../index.html">SDL3 Recipes</a> · <a href="index.html">3D Track</a> · Recipe 14
 </footer>
 
-<script src="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/prism.min.js"></script>
-<script src="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/components/prism-c.min.js"></script>
-<script src="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/components/prism-cpp.min.js"></script>
 </body>
 </html>

@@ -4,18 +4,34 @@
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <title>22 · Point &amp; Spot Lights — 3D Track — SDL3 Recipes</title>
+    <meta name="description" content="Light a scene with many dynamic lights in a single forward pass. Pack a uniform array of point and spot lights, give each one distance attenuation and a cone, and loop over them in the fragment…">
+    <link rel="canonical" href="https://digster.github.io/sdl3-tuts/3d/22-point-and-spot-lights.html">
+    <link rel="icon" href="../favicon.svg" type="image/svg+xml">
+    <meta property="og:type" content="article">
+    <meta property="og:site_name" content="SDL3 Recipes">
+    <meta property="og:title" content="22 · Point &amp; Spot Lights — 3D Track — SDL3 Recipes">
+    <meta property="og:description" content="Light a scene with many dynamic lights in a single forward pass. Pack a uniform array of point and spot lights, give each one distance attenuation and a cone, and loop over them in the fragment…">
+    <meta property="og:url" content="https://digster.github.io/sdl3-tuts/3d/22-point-and-spot-lights.html">
+    <meta property="og:image" content="https://digster.github.io/sdl3-tuts/3d/img/22.webp">
+    <meta name="twitter:card" content="summary_large_image">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/prism/1.30.0/themes/prism-tomorrow.min.css" integrity="sha384-wFjoQjtV1y5jVHbt0p35Ui8aV8GVpEZkyF99OXWqP/eNJDU93D3Ugxkoyh6Y2I4A" crossorigin="anonymous">
     <link rel="stylesheet" href="../style.css">
-    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/themes/prism-tomorrow.min.css">
+    <script defer src="https://cdnjs.cloudflare.com/ajax/libs/prism/1.30.0/prism.min.js" integrity="sha384-xAgN7OCsK5s0d3G18tqRYrxy8hWsPA14E26TMh7Mi9ZM09vaz4EA0DBTl+80F5yC" crossorigin="anonymous"></script>
+    <script defer src="https://cdnjs.cloudflare.com/ajax/libs/prism/1.30.0/components/prism-c.min.js" integrity="sha384-gaD4ncierlmWk42Z3BmTp37/z+Dqt8V4Wf74UjTvFeo+M+SgnEI6Ysd98pWhksQv" crossorigin="anonymous"></script>
+    <script defer src="https://cdnjs.cloudflare.com/ajax/libs/prism/1.30.0/components/prism-cpp.min.js" integrity="sha384-NiOrAquf32LSG3Vuig99LKS03EZPUuM8a51NOp+XXsqx08hUVo3wbNWALY7K/2J8" crossorigin="anonymous"></script>
+    <script defer src="../site.js"></script>
 </head>
 <body>
 
-<nav class="topnav">
+<a class="skip-link" href="#main">Skip to content</a>
+
+<nav class="topnav" aria-label="Breadcrumb">
     <a href="../index.html">SDL3 Recipes</a> ›
     <a href="index.html">3D Track</a> ›
     <span>22. Point &amp; Spot Lights</span>
 </nav>
 
-<main>
+<main id="main">
 
 <header class="recipe-header">
     <span class="badge badge-advanced">Advanced</span>
@@ -25,10 +41,14 @@
         Pack a uniform array of point and spot lights, give each one distance
         attenuation and a cone, and loop over them in the fragment shader.
     </p>
+    <p class="jump"><a href="#complete-listing">Jump to the complete listing</a></p>
+    <figure class="shot">
+        <img src="img/22.webp" width="800" height="600" alt="Two cubes on a floor lit by blue, green and red point lights and a white spotlight.">
+    </figure>
 </header>
 
 <section>
-    <h2>What you'll learn</h2>
+    <h2 id="what-youll-learn">What you'll learn</h2>
     <ul>
         <li>Passing an <strong>array of lights</strong> as a uniform block, <code>float4</code>-packed to avoid alignment traps.</li>
         <li>Distance <strong>attenuation</strong> so a point light fades with range.</li>
@@ -38,7 +58,7 @@
 </section>
 
 <section>
-    <h2>Prerequisites</h2>
+    <h2 id="prerequisites">Prerequisites</h2>
     <p>
         <a href="09-phong-lighting.html">Recipe 09 — Phong Lighting</a> (the single
         light) and <a href="10-multiple-objects.html">recipe 10</a> for drawing
@@ -48,9 +68,9 @@
 </section>
 
 <section>
-    <h2>Walkthrough</h2>
+    <h2 id="walkthrough">Walkthrough</h2>
 
-    <h3>One light, packed for the GPU</h3>
+    <h3 id="one-light-packed-for-the-gpu">One light, packed for the GPU</h3>
     <p>
         A point light needs a position and a colour; a spotlight adds a direction
         and a cone angle; range controls attenuation. Pack it all into three
@@ -66,7 +86,7 @@
 struct FUBO { float view_pos[4]; float count[4]; Light lights[MAX_LIGHTS]; };
 </code></pre>
 
-    <h3>Attenuation and the cone</h3>
+    <h3 id="attenuation-and-the-cone">Attenuation and the cone</h3>
     <p>
         Each light's reach falls off with distance. A simple, clamp-friendly model
         is <code>(1 - dist/range)²</code> — zero past the range, smooth within it.
@@ -83,7 +103,7 @@ if (cone &gt; -0.5) {                            // this light is a spotlight
 }
 </code></pre>
 
-    <h3>Loop over every light</h3>
+    <h3 id="loop-over-every-light">Loop over every light</h3>
     <p>
         The fragment shader starts from a small ambient term, then adds each
         light's Lambertian diffuse and Blinn specular, weighted by its colour,
@@ -108,7 +128,7 @@ for (int i = 0; i &lt; int(u.count.x); ++i) {
 </section>
 
 <section>
-    <h2>Complete listing</h2>
+    <h2 id="complete-listing">Complete listing</h2>
     <p>
         A ground plane and two cubes lit by three coloured point lights orbiting at
         different radii plus one white spotlight aimed down from above. The light
@@ -210,10 +230,36 @@ struct AppState {
 };
 
 static SDL_AppResult fail(const char *w){ SDL_Log("%s: %s", w, SDL_GetError()); return SDL_APP_FAILURE; }
-static SDL_GPUShader *make_shader(SDL_GPUDevice *d, const char *src, SDL_GPUShaderStage s, const char *e, Uint32 ubo){
-    SDL_GPUShaderCreateInfo i{}; i.code=(const Uint8*)src; i.code_size=std::strlen(src);
-    i.entrypoint=e; i.format=SDL_GPU_SHADERFORMAT_MSL; i.stage=s; i.num_uniform_buffers=ubo;
-    return SDL_CreateGPUShader(d,&amp;i);
+// SPIR-V twin of a shader, for every backend except Metal. The files come from
+// this site's shaders.zip, unzipped in the project root (recipe 02 explains).
+static void *load_spirv(const char *entry, size_t *size)
+{
+    char path[64];
+    SDL_snprintf(path, sizeof(path), "shaders/3d/22/%s.spv", entry);
+    void *data = SDL_LoadFile(path, size);
+    if (!data) SDL_Log("missing %s - unzip shaders.zip in the project root", path);
+    return data;
+}
+
+// Metal compiles the MSL string at runtime; other backends take the SPIR-V twin.
+static SDL_GPUShader *make_shader(SDL_GPUDevice *dev, const char *msl, SDL_GPUShaderStage stage,
+                                  const char *entry, Uint32 ubo = 0, Uint32 samplers = 0)
+{
+    SDL_GPUShaderCreateInfo i{};
+    i.stage = stage; i.num_uniform_buffers = ubo; i.num_samplers = samplers;
+    void *spv = nullptr;
+    if (SDL_GetGPUShaderFormats(dev) &amp; SDL_GPU_SHADERFORMAT_MSL) {
+        i.format = SDL_GPU_SHADERFORMAT_MSL;   i.entrypoint = entry;
+        i.code = (const Uint8 *)msl;           i.code_size = SDL_strlen(msl);
+    } else {
+        spv = load_spirv(entry, &amp;i.code_size);
+        if (!spv) return nullptr;
+        i.format = SDL_GPU_SHADERFORMAT_SPIRV; i.entrypoint = "main";
+        i.code = (const Uint8 *)spv;
+    }
+    SDL_GPUShader *shader = SDL_CreateGPUShader(dev, &amp;i);
+    SDL_free(spv);
+    return shader;
 }
 static void upload(SDL_GPUDevice *dev, SDL_GPUBuffer *dst, const void *src, Uint32 size){
     SDL_GPUTransferBufferCreateInfo tbi{}; tbi.usage=SDL_GPU_TRANSFERBUFFERUSAGE_UPLOAD; tbi.size=size;
@@ -237,9 +283,10 @@ SDL_AppResult SDL_AppInit(void **appstate, int, char *[])
     SDL_SetAppMetadata("Point and Spot Lights", "1.0", "com.example.sdl3.lights");
     if (!SDL_Init(SDL_INIT_VIDEO)) return fail("init");
     AppState *st = new AppState(); *appstate = st;
-    st-&gt;device = SDL_CreateGPUDevice(SDL_GPU_SHADERFORMAT_MSL, true, nullptr);
-    st-&gt;window = SDL_CreateWindow("Point and Spot Lights", 800, 600, SDL_WINDOW_RESIZABLE);
-    SDL_ClaimWindowForGPUDevice(st-&gt;device, st-&gt;window);
+    st-&gt;device = SDL_CreateGPUDevice(SDL_GPU_SHADERFORMAT_MSL | SDL_GPU_SHADERFORMAT_SPIRV, true, nullptr);
+    if (!st-&gt;device) return fail("CreateGPUDevice");
+    st-&gt;window = SDL_CreateWindow("Point and Spot Lights", 800, 600, SDL_WINDOW_RESIZABLE | SDL_WINDOW_HIGH_PIXEL_DENSITY);
+    if (!st-&gt;window || !SDL_ClaimWindowForGPUDevice(st-&gt;device, st-&gt;window)) return fail("window");
 
     SDL_GPUBufferCreateInfo vbi{}; vbi.usage=SDL_GPU_BUFFERUSAGE_VERTEX; vbi.size=sizeof(kCube); st-&gt;vbuf=SDL_CreateGPUBuffer(st-&gt;device,&amp;vbi);
     SDL_GPUBufferCreateInfo ibi{}; ibi.usage=SDL_GPU_BUFFERUSAGE_INDEX;  ibi.size=sizeof(kIdx);  st-&gt;ibuf=SDL_CreateGPUBuffer(st-&gt;device,&amp;ibi);
@@ -248,6 +295,7 @@ SDL_AppResult SDL_AppInit(void **appstate, int, char *[])
 
     SDL_GPUShader *vs = make_shader(st-&gt;device, kVS, SDL_GPU_SHADERSTAGE_VERTEX,   "vertexMain",   1);
     SDL_GPUShader *fs = make_shader(st-&gt;device, kFS, SDL_GPU_SHADERSTAGE_FRAGMENT, "fragmentMain", 1);
+    if (!vs || !fs) return fail("shader");
 
     SDL_GPUVertexBufferDescription vb{}; vb.slot=0; vb.pitch=sizeof(Vertex); vb.input_rate=SDL_GPU_VERTEXINPUTRATE_VERTEX;
     SDL_GPUVertexAttribute attrs[2]{};
@@ -365,7 +413,7 @@ void SDL_AppQuit(void *appstate, SDL_AppResult)
 </section>
 
 <section>
-    <h2>Try it yourself</h2>
+    <h2 id="try-it-yourself">Try it yourself</h2>
     <ol>
         <li>Raise <code>count</code> to 8 and scatter more coloured point lights — watch the per-pixel cost grow with light count, the defining trait of forward shading.</li>
         <li>Animate the spotlight: sweep its <code>dir_cone</code> in a circle so the cone sweeps the floor like a searchlight.</li>
@@ -374,7 +422,7 @@ void SDL_AppQuit(void *appstate, SDL_AppResult)
     </ol>
 </section>
 
-<nav class="footnav">
+<nav class="footnav" aria-label="Recipes">
     <a href="21-mipmaps-and-msaa.html">← 21. Mipmaps &amp; MSAA</a>
     <a href="index.html">Index</a>
     <a href="23-tone-mapping-and-gamma.html">Next: Tone Mapping &amp; Gamma →</a>
@@ -386,8 +434,5 @@ void SDL_AppQuit(void *appstate, SDL_AppResult)
     <a href="../index.html">SDL3 Recipes</a> · <a href="index.html">3D Track</a> · Recipe 22
 </footer>
 
-<script src="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/prism.min.js"></script>
-<script src="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/components/prism-c.min.js"></script>
-<script src="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/components/prism-cpp.min.js"></script>
 </body>
 </html>

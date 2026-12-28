@@ -4,18 +4,34 @@
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <title>24 · Environment Reflections — 3D Track — SDL3 Recipes</title>
+    <meta name="description" content="Turn a surface into a mirror. Reflect the view direction about the surface normal, sample the same cubemap that fills the sky, and a chrome cube mirrors its surroundings — with a Fresnel rim so…">
+    <link rel="canonical" href="https://digster.github.io/sdl3-tuts/3d/24-environment-reflections.html">
+    <link rel="icon" href="../favicon.svg" type="image/svg+xml">
+    <meta property="og:type" content="article">
+    <meta property="og:site_name" content="SDL3 Recipes">
+    <meta property="og:title" content="24 · Environment Reflections — 3D Track — SDL3 Recipes">
+    <meta property="og:description" content="Turn a surface into a mirror. Reflect the view direction about the surface normal, sample the same cubemap that fills the sky, and a chrome cube mirrors its surroundings — with a Fresnel rim so…">
+    <meta property="og:url" content="https://digster.github.io/sdl3-tuts/3d/24-environment-reflections.html">
+    <meta property="og:image" content="https://digster.github.io/sdl3-tuts/3d/img/24.webp">
+    <meta name="twitter:card" content="summary_large_image">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/prism/1.30.0/themes/prism-tomorrow.min.css" integrity="sha384-wFjoQjtV1y5jVHbt0p35Ui8aV8GVpEZkyF99OXWqP/eNJDU93D3Ugxkoyh6Y2I4A" crossorigin="anonymous">
     <link rel="stylesheet" href="../style.css">
-    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/themes/prism-tomorrow.min.css">
+    <script defer src="https://cdnjs.cloudflare.com/ajax/libs/prism/1.30.0/prism.min.js" integrity="sha384-xAgN7OCsK5s0d3G18tqRYrxy8hWsPA14E26TMh7Mi9ZM09vaz4EA0DBTl+80F5yC" crossorigin="anonymous"></script>
+    <script defer src="https://cdnjs.cloudflare.com/ajax/libs/prism/1.30.0/components/prism-c.min.js" integrity="sha384-gaD4ncierlmWk42Z3BmTp37/z+Dqt8V4Wf74UjTvFeo+M+SgnEI6Ysd98pWhksQv" crossorigin="anonymous"></script>
+    <script defer src="https://cdnjs.cloudflare.com/ajax/libs/prism/1.30.0/components/prism-cpp.min.js" integrity="sha384-NiOrAquf32LSG3Vuig99LKS03EZPUuM8a51NOp+XXsqx08hUVo3wbNWALY7K/2J8" crossorigin="anonymous"></script>
+    <script defer src="../site.js"></script>
 </head>
 <body>
 
-<nav class="topnav">
+<a class="skip-link" href="#main">Skip to content</a>
+
+<nav class="topnav" aria-label="Breadcrumb">
     <a href="../index.html">SDL3 Recipes</a> ›
     <a href="index.html">3D Track</a> ›
     <span>24. Environment Reflections</span>
 </nav>
 
-<main>
+<main id="main">
 
 <header class="recipe-header">
     <span class="badge badge-advanced">Advanced</span>
@@ -25,10 +41,14 @@
         normal, sample the same cubemap that fills the sky, and a chrome cube
         mirrors its surroundings — with a Fresnel rim so grazing angles glint.
     </p>
+    <p class="jump"><a href="#complete-listing">Jump to the complete listing</a></p>
+    <figure class="shot">
+        <img src="img/24.webp" width="800" height="600" alt="A mirror-like cube reflecting the purple and green room around it.">
+    </figure>
 </header>
 
 <section>
-    <h2>What you'll learn</h2>
+    <h2 id="what-youll-learn">What you'll learn</h2>
     <ul>
         <li>The reflection vector <code>R = reflect(I, N)</code> and what <code>I</code> and <code>N</code> must be.</li>
         <li>Sampling a cubemap by a <em>direction</em> to fetch the environment colour along <code>R</code>.</li>
@@ -38,7 +58,7 @@
 </section>
 
 <section>
-    <h2>Prerequisites</h2>
+    <h2 id="prerequisites">Prerequisites</h2>
     <p>
         <a href="14-skybox-and-cubemaps.html">Recipe 14 — Skybox &amp; Cubemaps</a>
         for the cubemap and the sky pipeline, and
@@ -48,9 +68,9 @@
 </section>
 
 <section>
-    <h2>Walkthrough</h2>
+    <h2 id="walkthrough">Walkthrough</h2>
 
-    <h3>The reflection vector</h3>
+    <h3 id="the-reflection-vector">The reflection vector</h3>
     <p>
         For a perfect mirror, the colour at a surface point is whatever the
         environment shows along the <em>reflected</em> view ray. With <code>I</code>
@@ -64,7 +84,7 @@ float3 R = reflect(I, N);                          // mirror direction
 float3 env = cube.sample(smp, R).rgb;             // look it up in the environment
 </code></pre>
 
-    <h3>Same cubemap, two uses</h3>
+    <h3 id="same-cubemap-two-uses">Same cubemap, two uses</h3>
     <p>
         The trick that makes it convincing: the reflections sample the <em>same</em>
         cubemap drawn as the sky. Whatever surrounds the object is exactly what it
@@ -72,7 +92,7 @@ float3 env = cube.sample(smp, R).rgb;             // look it up in the environme
         reflection probe needed for a static environment.
     </p>
 
-    <h3>Fresnel: mirrors glint at the edge</h3>
+    <h3 id="fresnel-mirrors-glint-at-the-edge">Fresnel: mirrors glint at the edge</h3>
     <p>
         Real reflective surfaces reflect more at grazing angles than head-on
         (Fresnel). A cheap Schlick-style approximation — one minus the
@@ -93,7 +113,7 @@ float3 col  = mix(base, env, clamp(0.5 + fres, 0.0, 1.0)) + fres * 0.25;
 </section>
 
 <section>
-    <h2>Complete listing</h2>
+    <h2 id="complete-listing">Complete listing</h2>
     <p>
         A spinning chrome cube sits inside a synthesised cubemap sky. The camera
         orbits; the cube mirrors the coloured faces around it, and the Fresnel rim
@@ -138,14 +158,14 @@ static Mat4 mat4_perspective(float fovy,float aspect,float n,float f){ float t=1
 static Mat4 mat4_mul(const Mat4 &amp;a,const Mat4 &amp;b){ Mat4 r{}; for(int c=0;c&lt;4;++c) for(int row=0;row&lt;4;++row){ float s=0; for(int k=0;k&lt;4;++k) s+=a.m[k*4+row]*b.m[c*4+k]; r.m[c*4+row]=s; } return r;}
 // Column-major look-at, matching the perspective convention (camera looks down -Z).
 static Mat4 mat4_look_at(float ex,float ey,float ez, float cx,float cy,float cz, float ux,float uy,float uz){
-    float fx=cx-ex, fy=cy-ey, fz=cz-ez; float fl=1.0f/SDL_sqrtf(fx*fx+fy*fy+fz*fz); fx*=fl; fy*=fl; fz*=fl;
-    float sx=fy*uz-fz*uy, sy=fz*ux-fx*uz, sz=fx*uy-fy*ux; float sl=1.0f/SDL_sqrtf(sx*sx+sy*sy+sz*sz); sx*=sl; sy*=sl; sz*=sl;
-    float vx=sy*fz-sz*fy, vy=sz*fx-sx*fz, vz=sx*fy-sy*fx;
+    float fx=cx-ex, fy=cy-ey, fz=cz-ez; float fl=SDL_sqrtf(fx*fx+fy*fy+fz*fz); fx/=fl; fy/=fl; fz/=fl;
+    float sx=fy*uz-fz*uy, sy=fz*ux-fx*uz, sz=fx*uy-fy*ux; float sl=SDL_sqrtf(sx*sx+sy*sy+sz*sz); sx/=sl; sy/=sl; sz/=sl;
+    float ux2=sy*fz-sz*fy, uy2=sz*fx-sx*fz, uz2=sx*fy-sy*fx;
     Mat4 r=mat4_identity();
     r.m[0]=sx; r.m[4]=sy; r.m[8]=sz;
-    r.m[1]=vx; r.m[5]=vy; r.m[9]=vz;
+    r.m[1]=ux2; r.m[5]=uy2; r.m[9]=uz2;
     r.m[2]=-fx; r.m[6]=-fy; r.m[10]=-fz;
-    r.m[12]=-(sx*ex+sy*ey+sz*ez); r.m[13]=-(vx*ex+vy*ey+vz*ez); r.m[14]=(fx*ex+fy*ey+fz*ez);
+    r.m[12]=-(sx*ex+sy*ey+sz*ez); r.m[13]=-(ux2*ex+uy2*ey+uz2*ez); r.m[14]=(fx*ex+fy*ey+fz*ez);
     return r;
 }
 
@@ -215,10 +235,36 @@ struct AppState {
 };
 
 static SDL_AppResult fail(const char *w){ SDL_Log("%s: %s", w, SDL_GetError()); return SDL_APP_FAILURE; }
-static SDL_GPUShader *make_shader(SDL_GPUDevice *d, const char *src, SDL_GPUShaderStage s, const char *e, Uint32 ubo, Uint32 samplers){
-    SDL_GPUShaderCreateInfo i{}; i.code=(const Uint8*)src; i.code_size=std::strlen(src);
-    i.entrypoint=e; i.format=SDL_GPU_SHADERFORMAT_MSL; i.stage=s; i.num_uniform_buffers=ubo; i.num_samplers=samplers;
-    return SDL_CreateGPUShader(d,&amp;i);
+// SPIR-V twin of a shader, for every backend except Metal. The files come from
+// this site's shaders.zip, unzipped in the project root (recipe 02 explains).
+static void *load_spirv(const char *entry, size_t *size)
+{
+    char path[64];
+    SDL_snprintf(path, sizeof(path), "shaders/3d/24/%s.spv", entry);
+    void *data = SDL_LoadFile(path, size);
+    if (!data) SDL_Log("missing %s - unzip shaders.zip in the project root", path);
+    return data;
+}
+
+// Metal compiles the MSL string at runtime; other backends take the SPIR-V twin.
+static SDL_GPUShader *make_shader(SDL_GPUDevice *dev, const char *msl, SDL_GPUShaderStage stage,
+                                  const char *entry, Uint32 ubo = 0, Uint32 samplers = 0)
+{
+    SDL_GPUShaderCreateInfo i{};
+    i.stage = stage; i.num_uniform_buffers = ubo; i.num_samplers = samplers;
+    void *spv = nullptr;
+    if (SDL_GetGPUShaderFormats(dev) &amp; SDL_GPU_SHADERFORMAT_MSL) {
+        i.format = SDL_GPU_SHADERFORMAT_MSL;   i.entrypoint = entry;
+        i.code = (const Uint8 *)msl;           i.code_size = SDL_strlen(msl);
+    } else {
+        spv = load_spirv(entry, &amp;i.code_size);
+        if (!spv) return nullptr;
+        i.format = SDL_GPU_SHADERFORMAT_SPIRV; i.entrypoint = "main";
+        i.code = (const Uint8 *)spv;
+    }
+    SDL_GPUShader *shader = SDL_CreateGPUShader(dev, &amp;i);
+    SDL_free(spv);
+    return shader;
 }
 static void upload_buffer(SDL_GPUDevice *dev, SDL_GPUBuffer *dst, const void *src, Uint32 size){
     SDL_GPUTransferBufferCreateInfo tbi{}; tbi.usage=SDL_GPU_TRANSFERBUFFERUSAGE_UPLOAD; tbi.size=size;
@@ -300,9 +346,10 @@ SDL_AppResult SDL_AppInit(void **appstate, int, char *[])
     SDL_SetAppMetadata("Environment Reflections", "1.0", "com.example.sdl3.reflect");
     if (!SDL_Init(SDL_INIT_VIDEO)) return fail("init");
     AppState *st = new AppState(); *appstate = st;
-    st-&gt;device = SDL_CreateGPUDevice(SDL_GPU_SHADERFORMAT_MSL, true, nullptr);
-    st-&gt;window = SDL_CreateWindow("Environment Reflections", 800, 600, SDL_WINDOW_RESIZABLE);
-    SDL_ClaimWindowForGPUDevice(st-&gt;device, st-&gt;window);
+    st-&gt;device = SDL_CreateGPUDevice(SDL_GPU_SHADERFORMAT_MSL | SDL_GPU_SHADERFORMAT_SPIRV, true, nullptr);
+    if (!st-&gt;device) return fail("CreateGPUDevice");
+    st-&gt;window = SDL_CreateWindow("Environment Reflections", 800, 600, SDL_WINDOW_RESIZABLE | SDL_WINDOW_HIGH_PIXEL_DENSITY);
+    if (!st-&gt;window || !SDL_ClaimWindowForGPUDevice(st-&gt;device, st-&gt;window)) return fail("window");
 
     SDL_GPUBufferCreateInfo vbi{}; vbi.usage=SDL_GPU_BUFFERUSAGE_VERTEX; vbi.size=sizeof(kCube); st-&gt;vbuf=SDL_CreateGPUBuffer(st-&gt;device,&amp;vbi);
     SDL_GPUBufferCreateInfo ibi{}; ibi.usage=SDL_GPU_BUFFERUSAGE_INDEX;  ibi.size=sizeof(kIdx);  st-&gt;ibuf=SDL_CreateGPUBuffer(st-&gt;device,&amp;ibi);
@@ -325,11 +372,13 @@ SDL_AppResult SDL_AppInit(void **appstate, int, char *[])
     SDL_GPUTextureFormat swap = SDL_GetGPUSwapchainTextureFormat(st-&gt;device, st-&gt;window);
     SDL_GPUShader *rvs=make_shader(st-&gt;device,kReflVS,SDL_GPU_SHADERSTAGE_VERTEX,  "reflVS",1,0);
     SDL_GPUShader *rfs=make_shader(st-&gt;device,kReflFS,SDL_GPU_SHADERSTAGE_FRAGMENT,"reflFS",1,1);
+    if (!rvs || !rfs) return fail("shader");
     st-&gt;refl = make_pipeline(st, rvs, rfs, true, swap, SDL_GPU_COMPAREOP_LESS, true);
     SDL_ReleaseGPUShader(st-&gt;device,rvs); SDL_ReleaseGPUShader(st-&gt;device,rfs);
 
     SDL_GPUShader *svs=make_shader(st-&gt;device,kSkyVS,SDL_GPU_SHADERSTAGE_VERTEX,  "skyVS",1,0);
     SDL_GPUShader *sfs=make_shader(st-&gt;device,kSkyFS,SDL_GPU_SHADERSTAGE_FRAGMENT,"skyFS",0,1);
+    if (!svs || !sfs) return fail("shader");
     st-&gt;sky = make_pipeline(st, svs, sfs, false, swap, SDL_GPU_COMPAREOP_LESS_OR_EQUAL, false);
     SDL_ReleaseGPUShader(st-&gt;device,svs); SDL_ReleaseGPUShader(st-&gt;device,sfs);
     if (!st-&gt;refl || !st-&gt;sky) return fail("pipelines");
@@ -424,7 +473,7 @@ void SDL_AppQuit(void *appstate, SDL_AppResult)
 </section>
 
 <section>
-    <h2>Try it yourself</h2>
+    <h2 id="try-it-yourself">Try it yourself</h2>
     <ol>
         <li>Add roughness: sample a blurred (lower-resolution) version of the cubemap and <code>mix</code> toward it for a brushed-metal look.</li>
         <li>Refraction instead of reflection: swap <code>reflect</code> for <code>refract(I, N, 0.66)</code> and the cube turns to glass.</li>
@@ -433,7 +482,7 @@ void SDL_AppQuit(void *appstate, SDL_AppResult)
     </ol>
 </section>
 
-<nav class="footnav">
+<nav class="footnav" aria-label="Recipes">
     <a href="23-tone-mapping-and-gamma.html">← 23. Tone Mapping &amp; Gamma</a>
     <a href="index.html">Index</a>
     <a href="25-deferred-shading.html">Next: Deferred Shading →</a>
@@ -445,8 +494,5 @@ void SDL_AppQuit(void *appstate, SDL_AppResult)
     <a href="../index.html">SDL3 Recipes</a> · <a href="index.html">3D Track</a> · Recipe 24
 </footer>
 
-<script src="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/prism.min.js"></script>
-<script src="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/components/prism-c.min.js"></script>
-<script src="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/components/prism-cpp.min.js"></script>
 </body>
 </html>

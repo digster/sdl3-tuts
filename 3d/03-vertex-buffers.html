@@ -4,18 +4,34 @@
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <title>03 · Vertex Buffers — 3D Track — SDL3 Recipes</title>
+    <meta name="description" content="Stop baking geometry into shaders. Allocate a GPU buffer, upload three vertices via a transfer buffer, and tell the pipeline how to read them.">
+    <link rel="canonical" href="https://digster.github.io/sdl3-tuts/3d/03-vertex-buffers.html">
+    <link rel="icon" href="../favicon.svg" type="image/svg+xml">
+    <meta property="og:type" content="article">
+    <meta property="og:site_name" content="SDL3 Recipes">
+    <meta property="og:title" content="03 · Vertex Buffers — 3D Track — SDL3 Recipes">
+    <meta property="og:description" content="Stop baking geometry into shaders. Allocate a GPU buffer, upload three vertices via a transfer buffer, and tell the pipeline how to read them.">
+    <meta property="og:url" content="https://digster.github.io/sdl3-tuts/3d/03-vertex-buffers.html">
+    <meta property="og:image" content="https://digster.github.io/sdl3-tuts/3d/img/03.webp">
+    <meta name="twitter:card" content="summary_large_image">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/prism/1.30.0/themes/prism-tomorrow.min.css" integrity="sha384-wFjoQjtV1y5jVHbt0p35Ui8aV8GVpEZkyF99OXWqP/eNJDU93D3Ugxkoyh6Y2I4A" crossorigin="anonymous">
     <link rel="stylesheet" href="../style.css">
-    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/themes/prism-tomorrow.min.css">
+    <script defer src="https://cdnjs.cloudflare.com/ajax/libs/prism/1.30.0/prism.min.js" integrity="sha384-xAgN7OCsK5s0d3G18tqRYrxy8hWsPA14E26TMh7Mi9ZM09vaz4EA0DBTl+80F5yC" crossorigin="anonymous"></script>
+    <script defer src="https://cdnjs.cloudflare.com/ajax/libs/prism/1.30.0/components/prism-c.min.js" integrity="sha384-gaD4ncierlmWk42Z3BmTp37/z+Dqt8V4Wf74UjTvFeo+M+SgnEI6Ysd98pWhksQv" crossorigin="anonymous"></script>
+    <script defer src="https://cdnjs.cloudflare.com/ajax/libs/prism/1.30.0/components/prism-cpp.min.js" integrity="sha384-NiOrAquf32LSG3Vuig99LKS03EZPUuM8a51NOp+XXsqx08hUVo3wbNWALY7K/2J8" crossorigin="anonymous"></script>
+    <script defer src="../site.js"></script>
 </head>
 <body>
 
-<nav class="topnav">
+<a class="skip-link" href="#main">Skip to content</a>
+
+<nav class="topnav" aria-label="Breadcrumb">
     <a href="../index.html">SDL3 Recipes</a> ›
     <a href="index.html">3D Track</a> ›
     <span>03. Vertex Buffers</span>
 </nav>
 
-<main>
+<main id="main">
 
 <header class="recipe-header">
     <span class="badge badge-intermediate">Intermediate</span>
@@ -24,10 +40,14 @@
         Stop baking geometry into shaders. Allocate a GPU buffer, upload three
         vertices via a transfer buffer, and tell the pipeline how to read them.
     </p>
+    <p class="jump"><a href="#complete-listing">Jump to the complete listing</a></p>
+    <figure class="shot">
+        <img src="img/03.webp" width="800" height="600" alt="A triangle with red, green and blue corners, drawn from a vertex buffer.">
+    </figure>
 </header>
 
 <section>
-    <h2>What you'll learn</h2>
+    <h2 id="what-youll-learn">What you'll learn</h2>
     <ul>
         <li>Why <code>[[vertex_id]]</code> doesn't scale and you need real buffers.</li>
         <li>The two-step upload: <strong>transfer buffer</strong> (CPU-visible) → <strong>vertex buffer</strong> (GPU-private), one copy in between.</li>
@@ -37,14 +57,14 @@
 </section>
 
 <section>
-    <h2>Prerequisites</h2>
+    <h2 id="prerequisites">Prerequisites</h2>
     <p><a href="01-hello-triangle.html">Recipe 01 — Hello Triangle</a>.</p>
 </section>
 
 <section>
-    <h2>Walkthrough</h2>
+    <h2 id="walkthrough">Walkthrough</h2>
 
-    <h3>The Vertex type</h3>
+    <h3 id="the-vertex-type">The Vertex type</h3>
     <p>
         We'll pack <code>(position, color)</code> per vertex into a struct that
         matches what the shader expects. Layout matters: SDL_GPU sees this as
@@ -62,7 +82,7 @@ static const Vertex kVerts[3] = {
 };
 </code></pre>
 
-    <h3>Two buffers, one copy</h3>
+    <h3 id="two-buffers-one-copy">Two buffers, one copy</h3>
     <p>
         GPUs typically can't read directly from CPU RAM. The standard
         SDL_GPU pattern is to write into a <em>transfer buffer</em> (which is
@@ -104,7 +124,7 @@ SDL_SubmitGPUCommandBuffer(cmd);
 SDL_ReleaseGPUTransferBuffer(st-&gt;device, tb);
 </code></pre>
 
-    <h3>Telling the pipeline about the layout</h3>
+    <h3 id="telling-the-pipeline-about-the-layout">Telling the pipeline about the layout</h3>
     <p>
         The pipeline needs to know how big each vertex is and where each
         attribute lives within it. Two arrays go on the
@@ -134,7 +154,7 @@ vis.num_vertex_attributes          = 2;
 pci.vertex_input_state = vis;                          // on the pipeline create info
 </code></pre>
 
-    <h3>Receiving in MSL</h3>
+    <h3 id="receiving-in-msl">Receiving in MSL</h3>
 <pre><code class="language-cpp">struct VSIn {
     float3 pos   [[attribute(0)]];
     float4 color [[attribute(1)]];
@@ -151,7 +171,7 @@ vertex VSOut vertexMain(VSIn in [[stage_in]]) {
 }
 </code></pre>
 
-    <h3>Binding and drawing</h3>
+    <h3 id="binding-and-drawing">Binding and drawing</h3>
 <pre><code class="language-cpp">SDL_GPUBufferBinding vbind{};
 vbind.buffer = st-&gt;vbuf; vbind.offset = 0;
 SDL_BindGPUVertexBuffers(pass, /*first_slot=*/0, &amp;vbind, /*num_bindings=*/1);
@@ -167,7 +187,7 @@ SDL_DrawGPUPrimitives(pass, 3, 1, 0, 0);
 </section>
 
 <section>
-    <h2>Complete listing</h2>
+    <h2 id="complete-listing">Complete listing</h2>
 <pre><code class="language-cpp">/*
  * 03-vertex-buffers.cpp — the same triangle as recipe 01, but its three
  * vertices live in a GPU buffer instead of being baked into the vertex shader.
@@ -211,13 +231,36 @@ struct AppState {
 
 static SDL_AppResult fail(const char *what){ SDL_Log("%s: %s", what, SDL_GetError()); return SDL_APP_FAILURE; }
 
-static SDL_GPUShader *make_shader(SDL_GPUDevice *d, const char *src,
-                                  SDL_GPUShaderStage stage, const char *entry)
+// SPIR-V twin of a shader, for every backend except Metal. The files come from
+// this site's shaders.zip, unzipped in the project root (recipe 02 explains).
+static void *load_spirv(const char *entry, size_t *size)
+{
+    char path[64];
+    SDL_snprintf(path, sizeof(path), "shaders/3d/03/%s.spv", entry);
+    void *data = SDL_LoadFile(path, size);
+    if (!data) SDL_Log("missing %s - unzip shaders.zip in the project root", path);
+    return data;
+}
+
+// Metal compiles the MSL string at runtime; other backends take the SPIR-V twin.
+static SDL_GPUShader *make_shader(SDL_GPUDevice *dev, const char *msl, SDL_GPUShaderStage stage,
+                                  const char *entry, Uint32 ubo = 0, Uint32 samplers = 0)
 {
     SDL_GPUShaderCreateInfo i{};
-    i.code = (const Uint8 *)src; i.code_size = std::strlen(src);
-    i.entrypoint = entry; i.format = SDL_GPU_SHADERFORMAT_MSL; i.stage = stage;
-    return SDL_CreateGPUShader(d, &amp;i);
+    i.stage = stage; i.num_uniform_buffers = ubo; i.num_samplers = samplers;
+    void *spv = nullptr;
+    if (SDL_GetGPUShaderFormats(dev) &amp; SDL_GPU_SHADERFORMAT_MSL) {
+        i.format = SDL_GPU_SHADERFORMAT_MSL;   i.entrypoint = entry;
+        i.code = (const Uint8 *)msl;           i.code_size = SDL_strlen(msl);
+    } else {
+        spv = load_spirv(entry, &amp;i.code_size);
+        if (!spv) return nullptr;
+        i.format = SDL_GPU_SHADERFORMAT_SPIRV; i.entrypoint = "main";
+        i.code = (const Uint8 *)spv;
+    }
+    SDL_GPUShader *shader = SDL_CreateGPUShader(dev, &amp;i);
+    SDL_free(spv);
+    return shader;
 }
 
 static bool upload_vertices(SDL_GPUDevice *dev, SDL_GPUBuffer *dst,
@@ -250,10 +293,10 @@ SDL_AppResult SDL_AppInit(void **appstate, int, char *[])
     if (!SDL_Init(SDL_INIT_VIDEO)) return fail("SDL_Init");
 
     AppState *st = new AppState(); *appstate = st;
-    st-&gt;device = SDL_CreateGPUDevice(SDL_GPU_SHADERFORMAT_MSL, true, nullptr);
+    st-&gt;device = SDL_CreateGPUDevice(SDL_GPU_SHADERFORMAT_MSL | SDL_GPU_SHADERFORMAT_SPIRV, true, nullptr);
     if (!st-&gt;device) return fail("CreateGPUDevice");
-    st-&gt;window = SDL_CreateWindow("Vertex Buffers", 800, 600, SDL_WINDOW_RESIZABLE);
-    SDL_ClaimWindowForGPUDevice(st-&gt;device, st-&gt;window);
+    st-&gt;window = SDL_CreateWindow("Vertex Buffers", 800, 600, SDL_WINDOW_RESIZABLE | SDL_WINDOW_HIGH_PIXEL_DENSITY);
+    if (!st-&gt;window || !SDL_ClaimWindowForGPUDevice(st-&gt;device, st-&gt;window)) return fail("window");
 
     // Vertex buffer
     SDL_GPUBufferCreateInfo vbi{};
@@ -346,7 +389,7 @@ void SDL_AppQuit(void *appstate, SDL_AppResult)
 </section>
 
 <section>
-    <h2>Try it yourself</h2>
+    <h2 id="try-it-yourself">Try it yourself</h2>
     <ol>
         <li>Edit <code>kVerts</code> to move the apex to <code>(0, 0.9, 0)</code>. The geometry now lives in CPU code, easy to tweak.</li>
         <li>Add a fourth vertex and a second triangle (you'll need <code>SDL_DrawGPUPrimitives(pass, 6, 1, 0, 0)</code> and 6 entries). This naturally leads into recipe 04: index buffers.</li>
@@ -354,7 +397,7 @@ void SDL_AppQuit(void *appstate, SDL_AppResult)
     </ol>
 </section>
 
-<nav class="footnav">
+<nav class="footnav" aria-label="Recipes">
     <a href="02-cross-platform-shaders.html">← 02. Cross-Platform Shaders</a>
     <a href="index.html">Index</a>
     <a href="04-index-buffers-and-quads.html">Next: Index Buffers &amp; Quads →</a>
@@ -366,8 +409,5 @@ void SDL_AppQuit(void *appstate, SDL_AppResult)
     <a href="../index.html">SDL3 Recipes</a> · <a href="index.html">3D Track</a> · Recipe 03
 </footer>
 
-<script src="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/prism.min.js"></script>
-<script src="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/components/prism-c.min.js"></script>
-<script src="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/components/prism-cpp.min.js"></script>
 </body>
 </html>

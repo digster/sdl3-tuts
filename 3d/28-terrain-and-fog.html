@@ -4,18 +4,34 @@
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <title>28 · Procedural Terrain &amp; Fog — 3D Track — SDL3 Recipes</title>
+    <meta name="description" content="Build an outdoor world from code. Sum a few octaves of value noise into a heightmap, triangulate it into a grid mesh with per-vertex normals, tint it by altitude, and let exponential distance fog…">
+    <link rel="canonical" href="https://digster.github.io/sdl3-tuts/3d/28-terrain-and-fog.html">
+    <link rel="icon" href="../favicon.svg" type="image/svg+xml">
+    <meta property="og:type" content="article">
+    <meta property="og:site_name" content="SDL3 Recipes">
+    <meta property="og:title" content="28 · Procedural Terrain &amp; Fog — 3D Track — SDL3 Recipes">
+    <meta property="og:description" content="Build an outdoor world from code. Sum a few octaves of value noise into a heightmap, triangulate it into a grid mesh with per-vertex normals, tint it by altitude, and let exponential distance fog…">
+    <meta property="og:url" content="https://digster.github.io/sdl3-tuts/3d/28-terrain-and-fog.html">
+    <meta property="og:image" content="https://digster.github.io/sdl3-tuts/3d/img/28.webp">
+    <meta name="twitter:card" content="summary_large_image">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/prism/1.30.0/themes/prism-tomorrow.min.css" integrity="sha384-wFjoQjtV1y5jVHbt0p35Ui8aV8GVpEZkyF99OXWqP/eNJDU93D3Ugxkoyh6Y2I4A" crossorigin="anonymous">
     <link rel="stylesheet" href="../style.css">
-    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/themes/prism-tomorrow.min.css">
+    <script defer src="https://cdnjs.cloudflare.com/ajax/libs/prism/1.30.0/prism.min.js" integrity="sha384-xAgN7OCsK5s0d3G18tqRYrxy8hWsPA14E26TMh7Mi9ZM09vaz4EA0DBTl+80F5yC" crossorigin="anonymous"></script>
+    <script defer src="https://cdnjs.cloudflare.com/ajax/libs/prism/1.30.0/components/prism-c.min.js" integrity="sha384-gaD4ncierlmWk42Z3BmTp37/z+Dqt8V4Wf74UjTvFeo+M+SgnEI6Ysd98pWhksQv" crossorigin="anonymous"></script>
+    <script defer src="https://cdnjs.cloudflare.com/ajax/libs/prism/1.30.0/components/prism-cpp.min.js" integrity="sha384-NiOrAquf32LSG3Vuig99LKS03EZPUuM8a51NOp+XXsqx08hUVo3wbNWALY7K/2J8" crossorigin="anonymous"></script>
+    <script defer src="../site.js"></script>
 </head>
 <body>
 
-<nav class="topnav">
+<a class="skip-link" href="#main">Skip to content</a>
+
+<nav class="topnav" aria-label="Breadcrumb">
     <a href="../index.html">SDL3 Recipes</a> ›
     <a href="index.html">3D Track</a> ›
     <span>28. Procedural Terrain &amp; Fog</span>
 </nav>
 
-<main>
+<main id="main">
 
 <header class="recipe-header">
     <span class="badge badge-advanced">Advanced</span>
@@ -26,10 +42,14 @@
         by altitude, and let exponential distance fog dissolve the far hills into the
         sky — the scene the rest of this track's finale builds on.
     </p>
+    <p class="jump"><a href="#complete-listing">Jump to the complete listing</a></p>
+    <figure class="shot">
+        <img src="img/28.webp" width="900" height="640" alt="Rolling green hills with sandy shores and small lakes, fading into fog.">
+    </figure>
 </header>
 
 <section>
-    <h2>What you'll learn</h2>
+    <h2 id="what-youll-learn">What you'll learn</h2>
     <ul>
         <li>Generating a heightmap from layered <strong>value noise</strong> (fractal Brownian motion).</li>
         <li>Turning a height grid into a vertex/index mesh with <strong>central-difference normals</strong>.</li>
@@ -39,7 +59,7 @@
 </section>
 
 <section>
-    <h2>Prerequisites</h2>
+    <h2 id="prerequisites">Prerequisites</h2>
     <p>
         <a href="09-phong-lighting.html">Recipe 09 — Phong Lighting</a> for the
         normal-and-light-dir diffuse term, and
@@ -50,9 +70,9 @@
 </section>
 
 <section>
-    <h2>Walkthrough</h2>
+    <h2 id="walkthrough">Walkthrough</h2>
 
-    <h3>Value noise, stacked into fBm</h3>
+    <h3 id="value-noise-stacked-into-fbm">Value noise, stacked into fBm</h3>
     <p>
         A single lattice of smoothly-interpolated random values (<em>value
         noise</em>) is too uniform to look like terrain. Summing several octaves —
@@ -63,8 +83,8 @@
     </p>
 <pre><code class="language-cpp">static float lerpf(float a, float b, float t) { return a + (b - a) * t; }
 static float hash2(int x, int z) {                       // deterministic 0..1 per cell
-    int h = x * 374761393 + z * 668265263;
-    h = (h ^ (h &gt;&gt; 13)) * 1274126177;
+    Uint32 h = (Uint32)x * 374761393u + (Uint32)z * 668265263u;   // unsigned wraps safely
+    h = (h ^ (h &gt;&gt; 13)) * 1274126177u;
     return ((h ^ (h &gt;&gt; 16)) &amp; 0xFFFF) / 65535.0f;
 }
 static float vnoise(float x, float z) {                  // smooth bilinear value noise
@@ -82,7 +102,7 @@ static float terrain_h(float x, float z) {               // 4-octave fBm, scaled
 }
 </code></pre>
 
-    <h3>Normals without a mesh to differentiate</h3>
+    <h3 id="normals-without-a-mesh-to-differentiate">Normals without a mesh to differentiate</h3>
     <p>
         Because the height is a function you can call anywhere, the normal at a
         vertex comes from sampling the slope in x and z — a
@@ -96,7 +116,7 @@ float hd = terrain_h(x, z - e), hu = terrain_h(x, z + e);
 Vec3 n = normalize({ hl - hr, 2.0f * e, hd - hu });
 </code></pre>
 
-    <h3>Colour by altitude, fog by distance</h3>
+    <h3 id="colour-by-altitude-fog-by-distance">Colour by altitude, fog by distance</h3>
     <p>
         The fragment shader bands the terrain by world height — deep blue, sand,
         grass, rock, snow — then applies a directional diffuse term. Finally it
@@ -104,7 +124,7 @@ Vec3 n = normalize({ hl - hr, 2.0f * e, hd - hu });
         geometry is untouched, distant geometry fades to the sky, and the harsh far
         clip plane vanishes into haze.
     </p>
-<pre><code># fragment (excerpt)
+<pre><code class="language-cpp">// fragment (excerpt)
 float fog = exp(-u.fogDensity * dist);                  // 1 near, 0 far
 float3 col = mix(u.fogColor.rgb, lit, clamp(fog, 0.0, 1.0));
 </code></pre>
@@ -118,7 +138,7 @@ float3 col = mix(u.fogColor.rgb, lit, clamp(fog, 0.0, 1.0));
 </section>
 
 <section>
-    <h2>Complete listing</h2>
+    <h2 id="complete-listing">Complete listing</h2>
     <p>
         A 128×128 heightfield mesh under a low sun, tinted by altitude and drowned
         in distance fog, with the camera flying a slow circular path over it. The
@@ -142,8 +162,8 @@ struct Vertex { float x, y, z, nx, ny, nz; };
 
 static float lerpf(float a, float b, float t) { return a + (b - a) * t; }
 static float hash2(int x, int z) {
-    int h = x * 374761393 + z * 668265263;
-    h = (h ^ (h &gt;&gt; 13)) * 1274126177;
+    Uint32 h = (Uint32)x * 374761393u + (Uint32)z * 668265263u;   // unsigned wraps safely
+    h = (h ^ (h &gt;&gt; 13)) * 1274126177u;
     return ((h ^ (h &gt;&gt; 16)) &amp; 0xFFFF) / 65535.0f;
 }
 static float vnoise(float x, float z) {
@@ -225,10 +245,36 @@ struct AppState {
 };
 
 static SDL_AppResult fail(const char *w){ SDL_Log("%s: %s", w, SDL_GetError()); return SDL_APP_FAILURE; }
-static SDL_GPUShader *make_shader(SDL_GPUDevice *d, const char *src, SDL_GPUShaderStage s, const char *e, Uint32 ubo, Uint32 samplers){
-    SDL_GPUShaderCreateInfo i{}; i.code=(const Uint8*)src; i.code_size=std::strlen(src);
-    i.entrypoint=e; i.format=SDL_GPU_SHADERFORMAT_MSL; i.stage=s; i.num_uniform_buffers=ubo; i.num_samplers=samplers;
-    return SDL_CreateGPUShader(d,&amp;i);
+// SPIR-V twin of a shader, for every backend except Metal. The files come from
+// this site's shaders.zip, unzipped in the project root (recipe 02 explains).
+static void *load_spirv(const char *entry, size_t *size)
+{
+    char path[64];
+    SDL_snprintf(path, sizeof(path), "shaders/3d/28/%s.spv", entry);
+    void *data = SDL_LoadFile(path, size);
+    if (!data) SDL_Log("missing %s - unzip shaders.zip in the project root", path);
+    return data;
+}
+
+// Metal compiles the MSL string at runtime; other backends take the SPIR-V twin.
+static SDL_GPUShader *make_shader(SDL_GPUDevice *dev, const char *msl, SDL_GPUShaderStage stage,
+                                  const char *entry, Uint32 ubo = 0, Uint32 samplers = 0)
+{
+    SDL_GPUShaderCreateInfo i{};
+    i.stage = stage; i.num_uniform_buffers = ubo; i.num_samplers = samplers;
+    void *spv = nullptr;
+    if (SDL_GetGPUShaderFormats(dev) &amp; SDL_GPU_SHADERFORMAT_MSL) {
+        i.format = SDL_GPU_SHADERFORMAT_MSL;   i.entrypoint = entry;
+        i.code = (const Uint8 *)msl;           i.code_size = SDL_strlen(msl);
+    } else {
+        spv = load_spirv(entry, &amp;i.code_size);
+        if (!spv) return nullptr;
+        i.format = SDL_GPU_SHADERFORMAT_SPIRV; i.entrypoint = "main";
+        i.code = (const Uint8 *)spv;
+    }
+    SDL_GPUShader *shader = SDL_CreateGPUShader(dev, &amp;i);
+    SDL_free(spv);
+    return shader;
 }
 static void upload_buffer(SDL_GPUDevice *dev, SDL_GPUBuffer *dst, const void *src, Uint32 size){
     SDL_GPUTransferBufferCreateInfo tbi{}; tbi.usage=SDL_GPU_TRANSFERBUFFERUSAGE_UPLOAD; tbi.size=size;
@@ -255,9 +301,10 @@ SDL_AppResult SDL_AppInit(void **appstate, int, char *[])
     SDL_SetAppMetadata("Terrain and Fog", "1.0", "com.example.sdl3.terrain");
     if (!SDL_Init(SDL_INIT_VIDEO)) return fail("init");
     AppState *st = new AppState(); *appstate = st;
-    st-&gt;device = SDL_CreateGPUDevice(SDL_GPU_SHADERFORMAT_MSL, true, nullptr);
-    st-&gt;window = SDL_CreateWindow("Procedural Terrain &amp; Fog", 900, 640, SDL_WINDOW_RESIZABLE);
-    SDL_ClaimWindowForGPUDevice(st-&gt;device, st-&gt;window);
+    st-&gt;device = SDL_CreateGPUDevice(SDL_GPU_SHADERFORMAT_MSL | SDL_GPU_SHADERFORMAT_SPIRV, true, nullptr);
+    if (!st-&gt;device) return fail("CreateGPUDevice");
+    st-&gt;window = SDL_CreateWindow("Procedural Terrain &amp; Fog", 900, 640, SDL_WINDOW_RESIZABLE | SDL_WINDOW_HIGH_PIXEL_DENSITY);
+    if (!st-&gt;window || !SDL_ClaimWindowForGPUDevice(st-&gt;device, st-&gt;window)) return fail("window");
 
     // --- generate the grid mesh once (positions + central-difference normals) ---
     std::vector&lt;Vertex&gt; verts(G * G);
@@ -287,6 +334,7 @@ SDL_AppResult SDL_AppInit(void **appstate, int, char *[])
 
     SDL_GPUShader *vs=make_shader(st-&gt;device,kVS,SDL_GPU_SHADERSTAGE_VERTEX,  "vs",1,0);
     SDL_GPUShader *fs=make_shader(st-&gt;device,kFS,SDL_GPU_SHADERSTAGE_FRAGMENT,"fs",1,0);
+    if (!vs || !fs) return fail("shader");
     SDL_GPUVertexBufferDescription vb{}; vb.slot=0; vb.pitch=sizeof(Vertex); vb.input_rate=SDL_GPU_VERTEXINPUTRATE_VERTEX;
     SDL_GPUVertexAttribute a[2]{};
     a[0]={0,0,SDL_GPU_VERTEXELEMENTFORMAT_FLOAT3, offsetof(Vertex,x)};
@@ -388,7 +436,7 @@ void SDL_AppQuit(void *appstate, SDL_AppResult)
 </section>
 
 <section>
-    <h2>Try it yourself</h2>
+    <h2 id="try-it-yourself">Try it yourself</h2>
     <ol>
         <li>Give the camera real control with the <a href="11-fps-camera.html">recipe-11</a> WASD + mouse rig and walk the hills yourself.</li>
         <li>Animate a water plane at <code>y = -1.5</code> (a flat quad with alpha from recipe 20) so the blue band reads as an actual lake.</li>
@@ -397,7 +445,7 @@ void SDL_AppQuit(void *appstate, SDL_AppResult)
     </ol>
 </section>
 
-<nav class="footnav">
+<nav class="footnav" aria-label="Recipes">
     <a href="27-gpu-particles.html">← 27. GPU Particles</a>
     <a href="index.html">Index</a>
     <a href="29-frustum-culling.html">Next: Frustum Culling →</a>
@@ -409,8 +457,5 @@ void SDL_AppQuit(void *appstate, SDL_AppResult)
     <a href="../index.html">SDL3 Recipes</a> · <a href="index.html">3D Track</a> · Recipe 28
 </footer>
 
-<script src="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/prism.min.js"></script>
-<script src="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/components/prism-c.min.js"></script>
-<script src="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/components/prism-cpp.min.js"></script>
 </body>
 </html>

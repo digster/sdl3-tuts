@@ -4,18 +4,34 @@
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <title>17 · Compute Shaders — 3D Track — SDL3 Recipes</title>
+    <meta name="description" content="Put the GPU to work on something that isn&#x27;t drawing. A compute pass steps thousands of particles in parallel, writing straight into the buffer the next render pass draws — no round-trip through the…">
+    <link rel="canonical" href="https://digster.github.io/sdl3-tuts/3d/17-compute-shaders.html">
+    <link rel="icon" href="../favicon.svg" type="image/svg+xml">
+    <meta property="og:type" content="article">
+    <meta property="og:site_name" content="SDL3 Recipes">
+    <meta property="og:title" content="17 · Compute Shaders — 3D Track — SDL3 Recipes">
+    <meta property="og:description" content="Put the GPU to work on something that isn&#x27;t drawing. A compute pass steps thousands of particles in parallel, writing straight into the buffer the next render pass draws — no round-trip through the…">
+    <meta property="og:url" content="https://digster.github.io/sdl3-tuts/3d/17-compute-shaders.html">
+    <meta property="og:image" content="https://digster.github.io/sdl3-tuts/3d/img/17.webp">
+    <meta name="twitter:card" content="summary_large_image">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/prism/1.30.0/themes/prism-tomorrow.min.css" integrity="sha384-wFjoQjtV1y5jVHbt0p35Ui8aV8GVpEZkyF99OXWqP/eNJDU93D3Ugxkoyh6Y2I4A" crossorigin="anonymous">
     <link rel="stylesheet" href="../style.css">
-    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/themes/prism-tomorrow.min.css">
+    <script defer src="https://cdnjs.cloudflare.com/ajax/libs/prism/1.30.0/prism.min.js" integrity="sha384-xAgN7OCsK5s0d3G18tqRYrxy8hWsPA14E26TMh7Mi9ZM09vaz4EA0DBTl+80F5yC" crossorigin="anonymous"></script>
+    <script defer src="https://cdnjs.cloudflare.com/ajax/libs/prism/1.30.0/components/prism-c.min.js" integrity="sha384-gaD4ncierlmWk42Z3BmTp37/z+Dqt8V4Wf74UjTvFeo+M+SgnEI6Ysd98pWhksQv" crossorigin="anonymous"></script>
+    <script defer src="https://cdnjs.cloudflare.com/ajax/libs/prism/1.30.0/components/prism-cpp.min.js" integrity="sha384-NiOrAquf32LSG3Vuig99LKS03EZPUuM8a51NOp+XXsqx08hUVo3wbNWALY7K/2J8" crossorigin="anonymous"></script>
+    <script defer src="../site.js"></script>
 </head>
 <body>
 
-<nav class="topnav">
+<a class="skip-link" href="#main">Skip to content</a>
+
+<nav class="topnav" aria-label="Breadcrumb">
     <a href="../index.html">SDL3 Recipes</a> ›
     <a href="index.html">3D Track</a> ›
     <span>17. Compute Shaders</span>
 </nav>
 
-<main>
+<main id="main">
 
 <header class="recipe-header">
     <span class="badge badge-advanced">Advanced</span>
@@ -25,10 +41,14 @@
         steps thousands of particles in parallel, writing straight into the
         buffer the next render pass draws — no round-trip through the CPU.
     </p>
+    <p class="jump"><a href="#complete-listing">Jump to the complete listing</a></p>
+    <figure class="shot">
+        <img src="img/17.webp" width="800" height="600" alt="Thousands of orange particles falling like rain across a black window.">
+    </figure>
 </header>
 
 <section>
-    <h2>What you'll learn</h2>
+    <h2 id="what-youll-learn">What you'll learn</h2>
     <ul>
         <li>What a compute pipeline is and how it differs from a graphics one.</li>
         <li>A read-write storage buffer the GPU both simulates into and renders from.</li>
@@ -38,7 +58,7 @@
 </section>
 
 <section>
-    <h2>Prerequisites</h2>
+    <h2 id="prerequisites">Prerequisites</h2>
     <p>
         The buffer-upload machinery from <a href="03-vertex-buffers.html">recipe
         03</a>, and the particle <em>concept</em> from the 2D track's
@@ -48,9 +68,9 @@
 </section>
 
 <section>
-    <h2>Walkthrough</h2>
+    <h2 id="walkthrough">Walkthrough</h2>
 
-    <h3>Compute is just "run this function N times"</h3>
+    <h3 id="compute-is-just-run-this-function-n-times">Compute is just "run this function N times"</h3>
     <p>
         A graphics pipeline is wired for triangles: vertex shader, rasteriser,
         fragment shader. A <strong>compute</strong> pipeline throws all that away
@@ -59,15 +79,15 @@
         data-parallel: physics, image filters, culling, simulation.
     </p>
 <pre><code class="language-cpp">SDL_GPUComputePipelineCreateInfo ci{};
-ci.code = (const Uint8*)kCompute; ci.code_size = SDL_strlen(kCompute);
-ci.entrypoint = "cs"; ci.format = SDL_GPU_SHADERFORMAT_MSL;
+ci.format = SDL_GPU_SHADERFORMAT_MSL; ci.entrypoint = "cs";   // or the SPIR-V twin: see the listing
+ci.code = (const Uint8 *)kCompute; ci.code_size = SDL_strlen(kCompute);
 ci.num_uniform_buffers          = 1;   // dt + seed + count
 ci.num_readwrite_storage_buffers = 1;  // the particles
 ci.threadcount_x = 64; ci.threadcount_y = 1; ci.threadcount_z = 1;
 st-&gt;compute = SDL_CreateGPUComputePipeline(st-&gt;device, &amp;ci);
 </code></pre>
 
-    <h3>One buffer, two roles</h3>
+    <h3 id="one-buffer-two-roles">One buffer, two roles</h3>
     <p>
         The particles live in a single GPU buffer created with three usage
         flags: <code>VERTEX</code> so the render pass can draw it, plus
@@ -83,7 +103,7 @@ bi.size  = sizeof(Particle) * N;
 st-&gt;particles = SDL_CreateGPUBuffer(st-&gt;device, &amp;bi);
 </code></pre>
 
-    <h3>The kernel — mind the binding order</h3>
+    <h3 id="the-kernel-mind-the-binding-order">The kernel — mind the binding order</h3>
     <p>
         SDL_GPU binds compute resources to MSL <code>[[buffer(n)]]</code> slots
         in a fixed order: <strong>uniform buffers first, then read-only storage,
@@ -116,7 +136,7 @@ kernel void cs(constant Params &amp;u   [[buffer(0)]],   // uniforms first
 )msl";
 </code></pre>
 
-    <h3>Dispatch, then draw</h3>
+    <h3 id="dispatch-then-draw">Dispatch, then draw</h3>
     <p>
         A compute pass binds the read-write buffer, pushes the per-frame
         uniforms, and dispatches enough workgroups to cover every particle —
@@ -140,7 +160,7 @@ SDL_EndGPUComputePass(cp);
 </section>
 
 <section>
-    <h2>Complete listing</h2>
+    <h2 id="complete-listing">Complete listing</h2>
     <p>
         A fountain of points simulated entirely on the GPU: gravity pulls them
         down, and each one respawns at the top when it falls off-screen. The CPU
@@ -210,10 +230,36 @@ struct AppState {
 };
 
 static SDL_AppResult fail(const char *w){ SDL_Log("%s: %s", w, SDL_GetError()); return SDL_APP_FAILURE; }
-static SDL_GPUShader *make_shader(SDL_GPUDevice *d, const char *src, SDL_GPUShaderStage s, const char *e){
-    SDL_GPUShaderCreateInfo i{}; i.code=(const Uint8*)src; i.code_size=std::strlen(src);
-    i.entrypoint=e; i.format=SDL_GPU_SHADERFORMAT_MSL; i.stage=s;
-    return SDL_CreateGPUShader(d,&amp;i);
+// SPIR-V twin of a shader, for every backend except Metal. The files come from
+// this site's shaders.zip, unzipped in the project root (recipe 02 explains).
+static void *load_spirv(const char *entry, size_t *size)
+{
+    char path[64];
+    SDL_snprintf(path, sizeof(path), "shaders/3d/17/%s.spv", entry);
+    void *data = SDL_LoadFile(path, size);
+    if (!data) SDL_Log("missing %s - unzip shaders.zip in the project root", path);
+    return data;
+}
+
+// Metal compiles the MSL string at runtime; other backends take the SPIR-V twin.
+static SDL_GPUShader *make_shader(SDL_GPUDevice *dev, const char *msl, SDL_GPUShaderStage stage,
+                                  const char *entry, Uint32 ubo = 0, Uint32 samplers = 0)
+{
+    SDL_GPUShaderCreateInfo i{};
+    i.stage = stage; i.num_uniform_buffers = ubo; i.num_samplers = samplers;
+    void *spv = nullptr;
+    if (SDL_GetGPUShaderFormats(dev) &amp; SDL_GPU_SHADERFORMAT_MSL) {
+        i.format = SDL_GPU_SHADERFORMAT_MSL;   i.entrypoint = entry;
+        i.code = (const Uint8 *)msl;           i.code_size = SDL_strlen(msl);
+    } else {
+        spv = load_spirv(entry, &amp;i.code_size);
+        if (!spv) return nullptr;
+        i.format = SDL_GPU_SHADERFORMAT_SPIRV; i.entrypoint = "main";
+        i.code = (const Uint8 *)spv;
+    }
+    SDL_GPUShader *shader = SDL_CreateGPUShader(dev, &amp;i);
+    SDL_free(spv);
+    return shader;
 }
 
 SDL_AppResult SDL_AppInit(void **appstate, int, char *[])
@@ -221,9 +267,10 @@ SDL_AppResult SDL_AppInit(void **appstate, int, char *[])
     SDL_SetAppMetadata("Compute Shaders", "1.0", "com.example.sdl3.compute");
     if (!SDL_Init(SDL_INIT_VIDEO)) return fail("init");
     AppState *st = new AppState(); *appstate = st;
-    st-&gt;device = SDL_CreateGPUDevice(SDL_GPU_SHADERFORMAT_MSL, true, nullptr);
-    st-&gt;window = SDL_CreateWindow("Compute Shaders", 800, 600, SDL_WINDOW_RESIZABLE);
-    SDL_ClaimWindowForGPUDevice(st-&gt;device, st-&gt;window);
+    st-&gt;device = SDL_CreateGPUDevice(SDL_GPU_SHADERFORMAT_MSL | SDL_GPU_SHADERFORMAT_SPIRV, true, nullptr);
+    if (!st-&gt;device) return fail("CreateGPUDevice");
+    st-&gt;window = SDL_CreateWindow("Compute Shaders", 800, 600, SDL_WINDOW_RESIZABLE | SDL_WINDOW_HIGH_PIXEL_DENSITY);
+    if (!st-&gt;window || !SDL_ClaimWindowForGPUDevice(st-&gt;device, st-&gt;window)) return fail("window");
 
     // Particle buffer: drawn as vertices AND simulated as compute storage.
     SDL_GPUBufferCreateInfo bi{};
@@ -251,16 +298,26 @@ SDL_AppResult SDL_AppInit(void **appstate, int, char *[])
 
     // Compute pipeline.
     SDL_GPUComputePipelineCreateInfo ci{};
-    ci.code=(const Uint8*)kCompute; ci.code_size=std::strlen(kCompute);
-    ci.entrypoint="cs"; ci.format=SDL_GPU_SHADERFORMAT_MSL;
+    void *spv = nullptr;
+    if (SDL_GetGPUShaderFormats(st-&gt;device) &amp; SDL_GPU_SHADERFORMAT_MSL) {
+        ci.format = SDL_GPU_SHADERFORMAT_MSL;   ci.entrypoint = "cs";
+        ci.code = (const Uint8 *)kCompute;      ci.code_size = SDL_strlen(kCompute);
+    } else {
+        spv = load_spirv("cs", &amp;ci.code_size);
+        if (!spv) return fail("compute shader");
+        ci.format = SDL_GPU_SHADERFORMAT_SPIRV; ci.entrypoint = "main";
+        ci.code = (const Uint8 *)spv;
+    }
     ci.num_uniform_buffers=1; ci.num_readwrite_storage_buffers=1;
     ci.threadcount_x=64; ci.threadcount_y=1; ci.threadcount_z=1;
     st-&gt;compute = SDL_CreateGPUComputePipeline(st-&gt;device, &amp;ci);
+    SDL_free(spv);
     if (!st-&gt;compute) return fail("compute pipeline");
 
     // Graphics pipeline: draw the buffer as points.
     SDL_GPUShader *vs=make_shader(st-&gt;device,kVS,SDL_GPU_SHADERSTAGE_VERTEX,"vs");
     SDL_GPUShader *fs=make_shader(st-&gt;device,kFS,SDL_GPU_SHADERSTAGE_FRAGMENT,"fs");
+    if (!vs || !fs) return fail("shader");
     SDL_GPUVertexBufferDescription vb{}; vb.slot=0; vb.pitch=sizeof(Particle); vb.input_rate=SDL_GPU_VERTEXINPUTRATE_VERTEX;
     SDL_GPUVertexAttribute a[2]{};
     a[0]={0,0,SDL_GPU_VERTEXELEMENTFORMAT_FLOAT2, offsetof(Particle,px)};
@@ -295,7 +352,7 @@ SDL_AppResult SDL_AppIterate(void *appstate)
 
     SDL_GPUCommandBuffer *cmd = SDL_AcquireGPUCommandBuffer(st-&gt;device);
 
-    struct { float dt, seed; Uint32 count, pad; } params{ dt, (float)(now & 0xffff) * 0.001f, (Uint32)N, 0 };
+    struct { float dt, seed; Uint32 count, pad; } params{ dt, (float)(now &amp; 0xffff) * 0.001f, (Uint32)N, 0 };
 
     // ---- compute pass: advance the simulation ----
     SDL_GPUStorageBufferReadWriteBinding rw{}; rw.buffer = st-&gt;particles;
@@ -340,7 +397,7 @@ void SDL_AppQuit(void *appstate, SDL_AppResult)
 </section>
 
 <section>
-    <h2>Try it yourself</h2>
+    <h2 id="try-it-yourself">Try it yourself</h2>
     <ol>
         <li>Add mouse attraction: push the cursor position in as a uniform and steer each particle's velocity toward it. Instant gravity well.</li>
         <li>Bump <code>N</code> to 500 000. The CPU side doesn't change — only the dispatch count — and the GPU shrugs.</li>
@@ -356,7 +413,7 @@ void SDL_AppQuit(void *appstate, SDL_AppResult)
     </p>
 </section>
 
-<nav class="footnav">
+<nav class="footnav" aria-label="Recipes">
     <a href="16-shadow-mapping.html">← 16. Shadow Mapping</a>
     <a href="index.html">Index</a>
     <a href="18-instanced-rendering.html">Next: Instanced Rendering →</a>
@@ -368,8 +425,5 @@ void SDL_AppQuit(void *appstate, SDL_AppResult)
     <a href="../index.html">SDL3 Recipes</a> · <a href="index.html">3D Track</a> · Recipe 17
 </footer>
 
-<script src="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/prism.min.js"></script>
-<script src="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/components/prism-c.min.js"></script>
-<script src="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/components/prism-cpp.min.js"></script>
 </body>
 </html>

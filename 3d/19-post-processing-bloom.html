@@ -4,18 +4,34 @@
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <title>19 · Post-Processing &amp; Bloom — 3D Track — SDL3 Recipes</title>
+    <meta name="description" content="Make bright things glow. Render the scene offscreen, isolate the bright pixels, blur them with a cheap separable Gaussian, and add the result back over the scene.">
+    <link rel="canonical" href="https://digster.github.io/sdl3-tuts/3d/19-post-processing-bloom.html">
+    <link rel="icon" href="../favicon.svg" type="image/svg+xml">
+    <meta property="og:type" content="article">
+    <meta property="og:site_name" content="SDL3 Recipes">
+    <meta property="og:title" content="19 · Post-Processing &amp; Bloom — 3D Track — SDL3 Recipes">
+    <meta property="og:description" content="Make bright things glow. Render the scene offscreen, isolate the bright pixels, blur them with a cheap separable Gaussian, and add the result back over the scene.">
+    <meta property="og:url" content="https://digster.github.io/sdl3-tuts/3d/19-post-processing-bloom.html">
+    <meta property="og:image" content="https://digster.github.io/sdl3-tuts/3d/img/19.webp">
+    <meta name="twitter:card" content="summary_large_image">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/prism/1.30.0/themes/prism-tomorrow.min.css" integrity="sha384-wFjoQjtV1y5jVHbt0p35Ui8aV8GVpEZkyF99OXWqP/eNJDU93D3Ugxkoyh6Y2I4A" crossorigin="anonymous">
     <link rel="stylesheet" href="../style.css">
-    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/themes/prism-tomorrow.min.css">
+    <script defer src="https://cdnjs.cloudflare.com/ajax/libs/prism/1.30.0/prism.min.js" integrity="sha384-xAgN7OCsK5s0d3G18tqRYrxy8hWsPA14E26TMh7Mi9ZM09vaz4EA0DBTl+80F5yC" crossorigin="anonymous"></script>
+    <script defer src="https://cdnjs.cloudflare.com/ajax/libs/prism/1.30.0/components/prism-c.min.js" integrity="sha384-gaD4ncierlmWk42Z3BmTp37/z+Dqt8V4Wf74UjTvFeo+M+SgnEI6Ysd98pWhksQv" crossorigin="anonymous"></script>
+    <script defer src="https://cdnjs.cloudflare.com/ajax/libs/prism/1.30.0/components/prism-cpp.min.js" integrity="sha384-NiOrAquf32LSG3Vuig99LKS03EZPUuM8a51NOp+XXsqx08hUVo3wbNWALY7K/2J8" crossorigin="anonymous"></script>
+    <script defer src="../site.js"></script>
 </head>
 <body>
 
-<nav class="topnav">
+<a class="skip-link" href="#main">Skip to content</a>
+
+<nav class="topnav" aria-label="Breadcrumb">
     <a href="../index.html">SDL3 Recipes</a> ›
     <a href="index.html">3D Track</a> ›
     <span>19. Post-Processing &amp; Bloom</span>
 </nav>
 
-<main>
+<main id="main">
 
 <header class="recipe-header">
     <span class="badge badge-advanced">Advanced</span>
@@ -26,10 +42,14 @@
         back over the scene. A four-pass pipeline built entirely on
         render-to-texture.
     </p>
+    <p class="jump"><a href="#complete-listing">Jump to the complete listing</a></p>
+    <figure class="shot">
+        <img src="img/19.webp" width="800" height="600" alt="A bright cube with a soft glow bleeding past its edges.">
+    </figure>
 </header>
 
 <section>
-    <h2>What you'll learn</h2>
+    <h2 id="what-youll-learn">What you'll learn</h2>
     <ul>
         <li>Chaining several offscreen colour targets and ping-ponging between them.</li>
         <li>A bright-pass (threshold) that keeps only the pixels worth glowing.</li>
@@ -39,7 +59,7 @@
 </section>
 
 <section>
-    <h2>Prerequisites</h2>
+    <h2 id="prerequisites">Prerequisites</h2>
     <p>
         <a href="12-render-to-texture.html">Recipe 12 — Render-to-Texture</a>.
         Everything here is that two-pass pattern repeated: each post step is a
@@ -49,9 +69,9 @@
 </section>
 
 <section>
-    <h2>Walkthrough</h2>
+    <h2 id="walkthrough">Walkthrough</h2>
 
-    <h3>Bloom in four passes</h3>
+    <h3 id="bloom-in-four-passes">Bloom in four passes</h3>
     <ol>
         <li><strong>Scene → target A.</strong> Draw a bright emissive cube on a dark background into an offscreen colour target.</li>
         <li><strong>Bright-pass A → B.</strong> A fullscreen triangle keeps pixels above a luminance threshold and zeroes the rest.</li>
@@ -59,7 +79,7 @@
         <li><strong>Composite → swapchain.</strong> Sample the original scene (A) plus the blurred bloom (B), add them, present.</li>
     </ol>
 
-    <h3>The targets</h3>
+    <h3 id="the-targets">The targets</h3>
     <p>
         Three sampleable colour targets, all created with the recipe-12
         <code>create_color_target</code> helper. The scene target A is full
@@ -73,7 +93,7 @@ st-&gt;blurC   = create_color_target(dev, w/2, h/2, fmt);  // half-res scratch
 st-&gt;sceneDepth = create_depth(dev, w, h);               // only the scene pass needs depth
 </code></pre>
 
-    <h3>The fullscreen triangle (reused)</h3>
+    <h3 id="the-fullscreen-triangle-reused">The fullscreen triangle (reused)</h3>
     <p>
         Identical to recipe 12: three vertices generated from
         <code>[[vertex_id]]</code>, UVs computed in the shader, no vertex buffer.
@@ -92,7 +112,7 @@ vertex VSOut postVS(uint vid [[vertex_id]]) {
 )msl";
 </code></pre>
 
-    <h3>Pass 2 — bright-pass</h3>
+    <h3 id="pass-2-bright-pass">Pass 2 — bright-pass</h3>
     <p>
         Compute a luminance and keep the pixel only if it clears the threshold;
         otherwise output black. After this pass, target B holds just the glowing
@@ -114,7 +134,7 @@ fragment float4 brightFS(VSOut in [[stage_in]],
 )msl";
 </code></pre>
 
-    <h3>Pass 3 — separable Gaussian blur</h3>
+    <h3 id="pass-3-separable-gaussian-blur">Pass 3 — separable Gaussian blur</h3>
     <p>
         A full 2D Gaussian over an N×N window costs N² taps per pixel. A
         <strong>separable</strong> Gaussian splits it into two 1D passes — N taps
@@ -146,7 +166,7 @@ fragment float4 blurFS(VSOut in [[stage_in]],
 )msl";
 </code></pre>
 
-    <h3>Pass 4 — additive composite</h3>
+    <h3 id="pass-4-additive-composite">Pass 4 — additive composite</h3>
     <p>
         Sample the untouched scene (A) and the blurred bloom (B), and add the
         bloom scaled by an <code>intensity</code>. Because the scene and bloom
@@ -171,7 +191,7 @@ fragment float4 compositeFS(VSOut in [[stage_in]],
 )msl";
 </code></pre>
 
-    <h3>Driving the four passes</h3>
+    <h3 id="driving-the-four-passes">Driving the four passes</h3>
     <p>
         One command buffer, four render passes. The first draws the cube; the
         next three are each a single fullscreen-triangle draw with the right
@@ -200,7 +220,7 @@ SDL_EndGPURenderPass(p3);
 </section>
 
 <section>
-    <h2>Complete listing</h2>
+    <h2 id="complete-listing">Complete listing</h2>
     <p>
         A bright emissive cube on a near-black background, glowing through a
         half-resolution separable-Gaussian bloom that is added back over the
@@ -336,12 +356,36 @@ struct AppState {
 };
 
 static SDL_AppResult fail(const char *w){ SDL_Log("%s: %s", w, SDL_GetError()); return SDL_APP_FAILURE; }
-static SDL_GPUShader *make_shader(SDL_GPUDevice *d, const char *src, SDL_GPUShaderStage s, const char *e,
-                                  Uint32 ubo, Uint32 samplers){
-    SDL_GPUShaderCreateInfo i{}; i.code=(const Uint8*)src; i.code_size=std::strlen(src);
-    i.entrypoint=e; i.format=SDL_GPU_SHADERFORMAT_MSL; i.stage=s;
-    i.num_uniform_buffers=ubo; i.num_samplers=samplers;
-    return SDL_CreateGPUShader(d, &amp;i);
+// SPIR-V twin of a shader, for every backend except Metal. The files come from
+// this site's shaders.zip, unzipped in the project root (recipe 02 explains).
+static void *load_spirv(const char *entry, size_t *size)
+{
+    char path[64];
+    SDL_snprintf(path, sizeof(path), "shaders/3d/19/%s.spv", entry);
+    void *data = SDL_LoadFile(path, size);
+    if (!data) SDL_Log("missing %s - unzip shaders.zip in the project root", path);
+    return data;
+}
+
+// Metal compiles the MSL string at runtime; other backends take the SPIR-V twin.
+static SDL_GPUShader *make_shader(SDL_GPUDevice *dev, const char *msl, SDL_GPUShaderStage stage,
+                                  const char *entry, Uint32 ubo = 0, Uint32 samplers = 0)
+{
+    SDL_GPUShaderCreateInfo i{};
+    i.stage = stage; i.num_uniform_buffers = ubo; i.num_samplers = samplers;
+    void *spv = nullptr;
+    if (SDL_GetGPUShaderFormats(dev) &amp; SDL_GPU_SHADERFORMAT_MSL) {
+        i.format = SDL_GPU_SHADERFORMAT_MSL;   i.entrypoint = entry;
+        i.code = (const Uint8 *)msl;           i.code_size = SDL_strlen(msl);
+    } else {
+        spv = load_spirv(entry, &amp;i.code_size);
+        if (!spv) return nullptr;
+        i.format = SDL_GPU_SHADERFORMAT_SPIRV; i.entrypoint = "main";
+        i.code = (const Uint8 *)spv;
+    }
+    SDL_GPUShader *shader = SDL_CreateGPUShader(dev, &amp;i);
+    SDL_free(spv);
+    return shader;
 }
 static bool upload_buffer(SDL_GPUDevice *dev, SDL_GPUBuffer *dst, const void *src, Uint32 size){
     SDL_GPUTransferBufferCreateInfo tbi{}; tbi.usage=SDL_GPU_TRANSFERBUFFERUSAGE_UPLOAD; tbi.size=size;
@@ -373,6 +417,7 @@ static SDL_GPUGraphicsPipeline *make_post_pipeline(SDL_GPUDevice *dev, const cha
                                                    Uint32 num_samplers, Uint32 num_ubo, SDL_GPUTextureFormat fmt){
     SDL_GPUShader *vs = make_shader(dev, kPostVS, SDL_GPU_SHADERSTAGE_VERTEX, "postVS", 0, 0);
     SDL_GPUShader *fs = make_shader(dev, fs_src,  SDL_GPU_SHADERSTAGE_FRAGMENT, fs_entry, num_ubo, num_samplers);
+    if (!vs || !fs) return nullptr;
     SDL_GPUColorTargetDescription ct{}; ct.format = fmt;
     SDL_GPUGraphicsPipelineCreateInfo pci{};
     pci.vertex_shader=vs; pci.fragment_shader=fs;
@@ -402,9 +447,10 @@ SDL_AppResult SDL_AppInit(void **appstate, int, char *[])
     SDL_SetAppMetadata("Post-Processing &amp; Bloom", "1.0", "com.example.sdl3.bloom");
     if (!SDL_Init(SDL_INIT_VIDEO)) return fail("init");
     AppState *st = new AppState(); *appstate = st;
-    st-&gt;device = SDL_CreateGPUDevice(SDL_GPU_SHADERFORMAT_MSL, true, nullptr);
-    st-&gt;window = SDL_CreateWindow("Post-Processing &amp; Bloom", 800, 600, SDL_WINDOW_RESIZABLE);
-    SDL_ClaimWindowForGPUDevice(st-&gt;device, st-&gt;window);
+    st-&gt;device = SDL_CreateGPUDevice(SDL_GPU_SHADERFORMAT_MSL | SDL_GPU_SHADERFORMAT_SPIRV, true, nullptr);
+    if (!st-&gt;device) return fail("CreateGPUDevice");
+    st-&gt;window = SDL_CreateWindow("Post-Processing &amp; Bloom", 800, 600, SDL_WINDOW_RESIZABLE | SDL_WINDOW_HIGH_PIXEL_DENSITY);
+    if (!st-&gt;window || !SDL_ClaimWindowForGPUDevice(st-&gt;device, st-&gt;window)) return fail("window");
 
     SDL_GPUBufferCreateInfo vbi{}; vbi.usage=SDL_GPU_BUFFERUSAGE_VERTEX; vbi.size=sizeof(kCube);
     st-&gt;vbuf=SDL_CreateGPUBuffer(st-&gt;device,&amp;vbi);
@@ -421,6 +467,7 @@ SDL_AppResult SDL_AppInit(void **appstate, int, char *[])
     // --- scene pipeline (offscreen, HDR target, depth tested) ---
     SDL_GPUShader *svs = make_shader(st-&gt;device, kSceneVS, SDL_GPU_SHADERSTAGE_VERTEX,   "sceneVS", 1, 0);
     SDL_GPUShader *sfs = make_shader(st-&gt;device, kSceneFS, SDL_GPU_SHADERSTAGE_FRAGMENT, "sceneFS", 0, 0);
+    if (!svs || !sfs) return fail("shader");
     SDL_GPUVertexBufferDescription svb{}; svb.slot=0; svb.pitch=sizeof(Vertex); svb.input_rate=SDL_GPU_VERTEXINPUTRATE_VERTEX;
     SDL_GPUVertexAttribute sattrs[2]{};
     sattrs[0].location=0; sattrs[0].buffer_slot=0; sattrs[0].format=SDL_GPU_VERTEXELEMENTFORMAT_FLOAT3; sattrs[0].offset=offsetof(Vertex,x);
@@ -576,7 +623,7 @@ void SDL_AppQuit(void *appstate, SDL_AppResult)
 </section>
 
 <section>
-    <h2>Try it yourself</h2>
+    <h2 id="try-it-yourself">Try it yourself</h2>
     <ol>
         <li>You already push <code>threshold</code> and <code>intensity</code> as uniforms — bind them to keys and sweep the values live to feel how each shapes the glow.</li>
         <li>Widen the blur: run the H/V blur pair two or three times in a row (ping-ponging B↔C), or grow the tap count and weights, for a softer, larger halo.</li>
@@ -585,7 +632,7 @@ void SDL_AppQuit(void *appstate, SDL_AppResult)
     </ol>
 </section>
 
-<nav class="footnav">
+<nav class="footnav" aria-label="Recipes">
     <a href="18-instanced-rendering.html">← 18. Instanced Rendering</a>
     <a href="index.html">Index</a>
     <a href="20-alpha-blending.html">Next: Alpha Blending &amp; Transparency →</a>
@@ -597,8 +644,5 @@ void SDL_AppQuit(void *appstate, SDL_AppResult)
     <a href="../index.html">SDL3 Recipes</a> · <a href="index.html">3D Track</a> · Recipe 19
 </footer>
 
-<script src="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/prism.min.js"></script>
-<script src="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/components/prism-c.min.js"></script>
-<script src="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/components/prism-cpp.min.js"></script>
 </body>
 </html>

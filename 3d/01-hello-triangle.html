@@ -4,18 +4,34 @@
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <title>01 · Hello Triangle — 3D Track — SDL3 Recipes</title>
+    <meta name="description" content="The smallest legal SDL_GPU program. A device, two shaders, a pipeline, and one rasterised triangle.">
+    <link rel="canonical" href="https://digster.github.io/sdl3-tuts/3d/01-hello-triangle.html">
+    <link rel="icon" href="../favicon.svg" type="image/svg+xml">
+    <meta property="og:type" content="article">
+    <meta property="og:site_name" content="SDL3 Recipes">
+    <meta property="og:title" content="01 · Hello Triangle — 3D Track — SDL3 Recipes">
+    <meta property="og:description" content="The smallest legal SDL_GPU program. A device, two shaders, a pipeline, and one rasterised triangle.">
+    <meta property="og:url" content="https://digster.github.io/sdl3-tuts/3d/01-hello-triangle.html">
+    <meta property="og:image" content="https://digster.github.io/sdl3-tuts/3d/img/01.webp">
+    <meta name="twitter:card" content="summary_large_image">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/prism/1.30.0/themes/prism-tomorrow.min.css" integrity="sha384-wFjoQjtV1y5jVHbt0p35Ui8aV8GVpEZkyF99OXWqP/eNJDU93D3Ugxkoyh6Y2I4A" crossorigin="anonymous">
     <link rel="stylesheet" href="../style.css">
-    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/themes/prism-tomorrow.min.css">
+    <script defer src="https://cdnjs.cloudflare.com/ajax/libs/prism/1.30.0/prism.min.js" integrity="sha384-xAgN7OCsK5s0d3G18tqRYrxy8hWsPA14E26TMh7Mi9ZM09vaz4EA0DBTl+80F5yC" crossorigin="anonymous"></script>
+    <script defer src="https://cdnjs.cloudflare.com/ajax/libs/prism/1.30.0/components/prism-c.min.js" integrity="sha384-gaD4ncierlmWk42Z3BmTp37/z+Dqt8V4Wf74UjTvFeo+M+SgnEI6Ysd98pWhksQv" crossorigin="anonymous"></script>
+    <script defer src="https://cdnjs.cloudflare.com/ajax/libs/prism/1.30.0/components/prism-cpp.min.js" integrity="sha384-NiOrAquf32LSG3Vuig99LKS03EZPUuM8a51NOp+XXsqx08hUVo3wbNWALY7K/2J8" crossorigin="anonymous"></script>
+    <script defer src="../site.js"></script>
 </head>
 <body>
 
-<nav class="topnav">
+<a class="skip-link" href="#main">Skip to content</a>
+
+<nav class="topnav" aria-label="Breadcrumb">
     <a href="../index.html">SDL3 Recipes</a> ›
     <a href="index.html">3D Track</a> ›
     <span>01. Hello Triangle</span>
 </nav>
 
-<main>
+<main id="main">
 
 <header class="recipe-header">
     <span class="badge badge-beginner">Beginner</span>
@@ -24,10 +40,14 @@
         The smallest legal <code>SDL_GPU</code> program. A device, two shaders,
         a pipeline, and one rasterised triangle.
     </p>
+    <p class="jump"><a href="#complete-listing">Jump to the complete listing</a></p>
+    <figure class="shot">
+        <img src="img/01.webp" width="800" height="600" alt="A triangle whose red, green and blue corners blend smoothly into each other.">
+    </figure>
 </header>
 
 <section>
-    <h2>What you'll learn</h2>
+    <h2 id="what-youll-learn">What you'll learn</h2>
     <ul>
         <li>What <code>SDL_GPU</code> is and how it differs from <code>SDL_Renderer</code>.</li>
         <li>The four-step setup: device → window → shaders → pipeline.</li>
@@ -38,7 +58,7 @@
 </section>
 
 <section>
-    <h2>Prerequisites</h2>
+    <h2 id="prerequisites">Prerequisites</h2>
     <p>
         SDL3 installed and <code>make run-gpu</code> already working with the
         repo's existing triangle. Comfortable with the 2D-track callback model
@@ -48,29 +68,29 @@
 </section>
 
 <section>
-    <h2>Walkthrough</h2>
+    <h2 id="walkthrough">Walkthrough</h2>
 
-    <h3>Why SDL_GPU exists</h3>
+    <h3 id="why-sdl-gpu-exists">Why SDL_GPU exists</h3>
     <p>
         <code>SDL_Renderer</code> is high-level: you ask for a rectangle, SDL
         figures out how. <code>SDL_GPU</code> is a tier lower: you describe a
         graphics pipeline explicitly — shaders, vertex layout, blend state —
-        and SDL maps that description to Metal (macOS), Vulkan (Linux), or
-        D3D12 (Windows). The two are mutually exclusive on the same window.
+        and SDL maps that description to Metal (macOS), Vulkan (Linux, Windows,
+        Android) or D3D12 (Windows, Xbox). The two are mutually exclusive on the same window.
     </p>
     <p>
-        The repo's existing
-        <a href="../../examples/cpp-gpu/triangle.cpp">examples/cpp-gpu/triangle.cpp</a>
+        The template's
+        <a href="https://github.com/digster/sdl3-2d/blob/main/examples/cpp-gpu/triangle.cpp">examples/cpp-gpu/triangle.cpp</a>
         is exactly this recipe — read it side by side with the listing below.
     </p>
 
-    <h3>The two shaders</h3>
+    <h3 id="the-two-shaders">The two shaders</h3>
     <p>
         A graphics pipeline always has at least two stages: a <strong>vertex
         shader</strong> (runs per vertex, outputs a clip-space position) and a
         <strong>fragment shader</strong> (runs per pixel, outputs a colour).
-        We'll embed them as MSL source strings — the Metal backend compiles
-        them at runtime, so no offline tools are needed.
+        We'll embed them as MSL source strings, so you can read them right next
+        to the code that uses them.
     </p>
 <pre><code class="language-cpp">static const char *kVS = R"msl(
 #include &lt;metal_stdlib&gt;
@@ -111,33 +131,67 @@ fragment float4 fragmentMain(VSOut in [[stage_in]]) { return in.color; }
         corners arrives at the fragment shader already yellow.
     </p>
 
-    <h3>Init: device, window, shaders, pipeline</h3>
-<pre><code class="language-cpp">// 1. GPU device — we promise to supply MSL shaders.
-st-&gt;device = SDL_CreateGPUDevice(SDL_GPU_SHADERFORMAT_MSL,
+    <h3 id="one-shader-two-formats">One shader, two formats</h3>
+    <p>
+        SDL_GPU abstracts the graphics API but not the shader language: each
+        backend wants shaders in its own format. Metal compiles the MSL text
+        above at runtime. Vulkan — which is what you get on Linux and Windows —
+        wants <strong>SPIR-V</strong>, a compiled binary. So every recipe embeds
+        the MSL and keeps a precompiled SPIR-V twin in a file, and one small
+        function hands over whichever the device asked for:
+    </p>
+<pre><code class="language-cpp">// Metal compiles the MSL string at runtime; other backends take the SPIR-V twin.
+static SDL_GPUShader *make_shader(SDL_GPUDevice *dev, const char *msl, SDL_GPUShaderStage stage,
+                                  const char *entry, Uint32 ubo = 0, Uint32 samplers = 0)
+{
+    SDL_GPUShaderCreateInfo i{};
+    i.stage = stage; i.num_uniform_buffers = ubo; i.num_samplers = samplers;
+    void *spv = nullptr;
+    if (SDL_GetGPUShaderFormats(dev) &amp; SDL_GPU_SHADERFORMAT_MSL) {
+        i.format = SDL_GPU_SHADERFORMAT_MSL;   i.entrypoint = entry;
+        i.code = (const Uint8 *)msl;           i.code_size = SDL_strlen(msl);
+    } else {
+        spv = load_spirv(entry, &amp;i.code_size);
+        if (!spv) return nullptr;
+        i.format = SDL_GPU_SHADERFORMAT_SPIRV; i.entrypoint = "main";
+        i.code = (const Uint8 *)spv;
+    }
+    SDL_GPUShader *shader = SDL_CreateGPUShader(dev, &amp;i);
+    SDL_free(spv);
+    return shader;
+}
+</code></pre>
+    <p>
+        <code>load_spirv</code> (in the full listing) just reads
+        <code>shaders/3d/01/&lt;entry&gt;.spv</code>. Every recipe in this track uses
+        these same two functions, so from here on you can skim past them.
+        <a href="02-cross-platform-shaders.html">Recipe 02</a> looks at the
+        formats properly.
+    </p>
+    <div class="note">
+        <strong>On Linux or Windows?</strong> Download
+        <a href="shaders.zip" download>shaders.zip</a> once and unzip it in the
+        project root, next to the <code>Makefile</code>. It holds the SPIR-V for
+        every recipe in this track. On macOS you don't need it.
+    </div>
+
+    <h3 id="init-device-window-shaders-pipeline">Init: device, window, shaders, pipeline</h3>
+<pre><code class="language-cpp">// 1. GPU device — list every shader format we can supply. NULL means no usable GPU.
+st-&gt;device = SDL_CreateGPUDevice(SDL_GPU_SHADERFORMAT_MSL | SDL_GPU_SHADERFORMAT_SPIRV,
                                  /*debug=*/true, /*name=*/nullptr);
+if (!st-&gt;device) return fail("CreateGPUDevice");
 
 // 2. A plain window (no SDL_Renderer here).
-st-&gt;window = SDL_CreateWindow("Hello Triangle", 800, 600, SDL_WINDOW_RESIZABLE);
+st-&gt;window = SDL_CreateWindow("Hello Triangle", 800, 600,
+                              SDL_WINDOW_RESIZABLE | SDL_WINDOW_HIGH_PIXEL_DENSITY);
 
 // 3. Bind window to device — creates the swapchain.
 SDL_ClaimWindowForGPUDevice(st-&gt;device, st-&gt;window);
 
-// 4. Compile the two shaders.
-SDL_GPUShaderCreateInfo vsi{};
-vsi.code       = (const Uint8 *)kVS;
-vsi.code_size  = std::strlen(kVS);
-vsi.entrypoint = "vertexMain";
-vsi.format     = SDL_GPU_SHADERFORMAT_MSL;
-vsi.stage      = SDL_GPU_SHADERSTAGE_VERTEX;
-SDL_GPUShader *vs = SDL_CreateGPUShader(st-&gt;device, &amp;vsi);
-
-SDL_GPUShaderCreateInfo fsi{};
-fsi.code       = (const Uint8 *)kFS;
-fsi.code_size  = std::strlen(kFS);
-fsi.entrypoint = "fragmentMain";
-fsi.format     = SDL_GPU_SHADERFORMAT_MSL;
-fsi.stage      = SDL_GPU_SHADERSTAGE_FRAGMENT;
-SDL_GPUShader *fs = SDL_CreateGPUShader(st-&gt;device, &amp;fsi);
+// 4. Create the two shaders.
+SDL_GPUShader *vs = make_shader(st-&gt;device, kVS, SDL_GPU_SHADERSTAGE_VERTEX,   "vertexMain");
+SDL_GPUShader *fs = make_shader(st-&gt;device, kFS, SDL_GPU_SHADERSTAGE_FRAGMENT, "fragmentMain");
+if (!vs || !fs) return fail("shader");
 
 // 5. Build the pipeline — the immutable "how to draw" description.
 SDL_GPUColorTargetDescription ct{};
@@ -157,7 +211,7 @@ SDL_ReleaseGPUShader(st-&gt;device, vs);
 SDL_ReleaseGPUShader(st-&gt;device, fs);
 </code></pre>
 
-    <h3>Per-frame: command buffer → render pass → submit</h3>
+    <h3 id="per-frame-command-buffer-render-pass-submit">Per-frame: command buffer → render pass → submit</h3>
 <pre><code class="language-cpp">SDL_GPUCommandBuffer *cmd = SDL_AcquireGPUCommandBuffer(st-&gt;device);
 
 SDL_GPUTexture *swap = nullptr;
@@ -190,10 +244,10 @@ SDL_SubmitGPUCommandBuffer(cmd);          // also presents the frame (if non-NUL
 </section>
 
 <section>
-    <h2>Complete listing</h2>
+    <h2 id="complete-listing">Complete listing</h2>
     <p>
         This is essentially the repo's existing
-        <a href="../../examples/cpp-gpu/triangle.cpp">triangle.cpp</a> — open
+        <a href="https://github.com/digster/sdl3-2d/blob/main/examples/cpp-gpu/triangle.cpp">triangle.cpp</a> — open
         it for the most thoroughly commented version. The listing below is the
         same code with the comments trimmed for compactness.
     </p>
@@ -205,8 +259,6 @@ SDL_SubmitGPUCommandBuffer(cmd);          // also presents the frame (if non-NUL
 #define SDL_MAIN_USE_CALLBACKS 1
 #include &lt;SDL3/SDL.h&gt;
 #include &lt;SDL3/SDL_main.h&gt;
-
-#include &lt;cstring&gt;
 
 static const char *kVS = R"msl(
 #include &lt;metal_stdlib&gt;
@@ -237,6 +289,38 @@ struct AppState {
 
 static SDL_AppResult fail(const char *what) { SDL_Log("%s: %s", what, SDL_GetError()); return SDL_APP_FAILURE; }
 
+// SPIR-V twin of a shader, for every backend except Metal. The files come from
+// this site's shaders.zip, unzipped in the project root (recipe 02 explains).
+static void *load_spirv(const char *entry, size_t *size)
+{
+    char path[64];
+    SDL_snprintf(path, sizeof(path), "shaders/3d/01/%s.spv", entry);
+    void *data = SDL_LoadFile(path, size);
+    if (!data) SDL_Log("missing %s - unzip shaders.zip in the project root", path);
+    return data;
+}
+
+// Metal compiles the MSL string at runtime; other backends take the SPIR-V twin.
+static SDL_GPUShader *make_shader(SDL_GPUDevice *dev, const char *msl, SDL_GPUShaderStage stage,
+                                  const char *entry, Uint32 ubo = 0, Uint32 samplers = 0)
+{
+    SDL_GPUShaderCreateInfo i{};
+    i.stage = stage; i.num_uniform_buffers = ubo; i.num_samplers = samplers;
+    void *spv = nullptr;
+    if (SDL_GetGPUShaderFormats(dev) &amp; SDL_GPU_SHADERFORMAT_MSL) {
+        i.format = SDL_GPU_SHADERFORMAT_MSL;   i.entrypoint = entry;
+        i.code = (const Uint8 *)msl;           i.code_size = SDL_strlen(msl);
+    } else {
+        spv = load_spirv(entry, &amp;i.code_size);
+        if (!spv) return nullptr;
+        i.format = SDL_GPU_SHADERFORMAT_SPIRV; i.entrypoint = "main";
+        i.code = (const Uint8 *)spv;
+    }
+    SDL_GPUShader *shader = SDL_CreateGPUShader(dev, &amp;i);
+    SDL_free(spv);
+    return shader;
+}
+
 SDL_AppResult SDL_AppInit(void **appstate, int, char *[])
 {
     SDL_SetAppMetadata("Hello Triangle", "1.0", "com.example.sdl3.tri");
@@ -244,27 +328,18 @@ SDL_AppResult SDL_AppInit(void **appstate, int, char *[])
 
     AppState *st = new AppState(); *appstate = st;
 
-    st-&gt;device = SDL_CreateGPUDevice(SDL_GPU_SHADERFORMAT_MSL, true, nullptr);
+    st-&gt;device = SDL_CreateGPUDevice(SDL_GPU_SHADERFORMAT_MSL | SDL_GPU_SHADERFORMAT_SPIRV, true, nullptr);
     if (!st-&gt;device) return fail("CreateGPUDevice");
 
-    st-&gt;window = SDL_CreateWindow("Hello Triangle", 800, 600, SDL_WINDOW_RESIZABLE);
+    st-&gt;window = SDL_CreateWindow("Hello Triangle", 800, 600,
+                                  SDL_WINDOW_RESIZABLE | SDL_WINDOW_HIGH_PIXEL_DENSITY);
     if (!st-&gt;window) return fail("CreateWindow");
 
     if (!SDL_ClaimWindowForGPUDevice(st-&gt;device, st-&gt;window)) return fail("ClaimWindowForGPUDevice");
 
-    SDL_GPUShaderCreateInfo vsi{};
-    vsi.code = (const Uint8 *)kVS; vsi.code_size = std::strlen(kVS);
-    vsi.entrypoint = "vertexMain";
-    vsi.format = SDL_GPU_SHADERFORMAT_MSL; vsi.stage = SDL_GPU_SHADERSTAGE_VERTEX;
-    SDL_GPUShader *vs = SDL_CreateGPUShader(st-&gt;device, &amp;vsi);
-    if (!vs) return fail("CreateGPUShader vs");
-
-    SDL_GPUShaderCreateInfo fsi{};
-    fsi.code = (const Uint8 *)kFS; fsi.code_size = std::strlen(kFS);
-    fsi.entrypoint = "fragmentMain";
-    fsi.format = SDL_GPU_SHADERFORMAT_MSL; fsi.stage = SDL_GPU_SHADERSTAGE_FRAGMENT;
-    SDL_GPUShader *fs = SDL_CreateGPUShader(st-&gt;device, &amp;fsi);
-    if (!fs) { SDL_ReleaseGPUShader(st-&gt;device, vs); return fail("CreateGPUShader fs"); }
+    SDL_GPUShader *vs = make_shader(st-&gt;device, kVS, SDL_GPU_SHADERSTAGE_VERTEX,   "vertexMain");
+    SDL_GPUShader *fs = make_shader(st-&gt;device, kFS, SDL_GPU_SHADERSTAGE_FRAGMENT, "fragmentMain");
+    if (!vs || !fs) return fail("shader");
 
     SDL_GPUColorTargetDescription ct{};
     ct.format = SDL_GetGPUSwapchainTextureFormat(st-&gt;device, st-&gt;window);
@@ -333,16 +408,16 @@ void SDL_AppQuit(void *appstate, SDL_AppResult)
 </section>
 
 <section>
-    <h2>Try it yourself</h2>
+    <h2 id="try-it-yourself">Try it yourself</h2>
     <ol>
-        <li>Change the three positions in the vertex shader to make a much smaller triangle. Recompile, observe — the shader source is rebuilt at runtime each launch.</li>
+        <li>Change the three positions in the vertex shader to make a much smaller triangle. On macOS just relaunch: the MSL is compiled at startup. Elsewhere, edit <code>shaders/3d/01/vertexMain.vert</code> and recompile it (<a href="02-cross-platform-shaders.html#editing-a-shader-on-linux-or-windows">recipe 02 shows how</a>).</li>
         <li>Change the three colours to all red. The triangle now goes flat-red because every interpolated value is red.</li>
         <li>Replace the fragment shader body with <code>return float4(in.position.xy / 800.0, 0.0, 1.0);</code> — the triangle becomes a screen-space gradient.</li>
         <li>Add a fourth corner to the position/color arrays and ask the draw call for 4 vertices. The fourth corner is ignored because <code>PRIMITIVETYPE_TRIANGLELIST</code> consumes 3 at a time. Switch to <code>TRIANGLESTRIP</code> and the fourth vertex becomes a second triangle.</li>
     </ol>
 </section>
 
-<nav class="footnav">
+<nav class="footnav" aria-label="Recipes">
     <a href="index.html">← Track index</a>
     <a href="index.html">Index</a>
     <a href="02-cross-platform-shaders.html">Next: Cross-Platform Shaders →</a>
@@ -354,8 +429,5 @@ void SDL_AppQuit(void *appstate, SDL_AppResult)
     <a href="../index.html">SDL3 Recipes</a> · <a href="index.html">3D Track</a> · Recipe 01
 </footer>
 
-<script src="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/prism.min.js"></script>
-<script src="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/components/prism-c.min.js"></script>
-<script src="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/components/prism-cpp.min.js"></script>
 </body>
 </html>
