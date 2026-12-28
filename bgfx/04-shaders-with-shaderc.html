@@ -4,18 +4,36 @@
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <title>04 · Shaders with shaderc — bgfx Track — SDL3 Recipes</title>
+    <meta name="description" content="Author a shader once in bgfx&#x27;s GLSL-like language; compile it with shaderc to Metal, SPIR-V and HLSL. The bgfx answer to the 3D track&#x27;s SDL_shadercross story.">
+    <link rel="canonical" href="https://digster.github.io/sdl3-tuts/bgfx/04-shaders-with-shaderc.html">
+    <link rel="icon" href="../favicon.svg" type="image/svg+xml">
+    <meta property="og:type" content="article">
+    <meta property="og:site_name" content="SDL3 Recipes">
+    <meta property="og:title" content="04 · Shaders with shaderc — bgfx Track — SDL3 Recipes">
+    <meta property="og:description" content="Author a shader once in bgfx&#x27;s GLSL-like language; compile it with shaderc to Metal, SPIR-V and HLSL. The bgfx answer to the 3D track&#x27;s SDL_shadercross story.">
+    <meta property="og:url" content="https://digster.github.io/sdl3-tuts/bgfx/04-shaders-with-shaderc.html">
+    <meta property="og:image" content="https://digster.github.io/sdl3-tuts/bgfx/img/24.webp">
+    <meta name="twitter:card" content="summary_large_image">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/prism/1.30.0/themes/prism-tomorrow.min.css" integrity="sha384-wFjoQjtV1y5jVHbt0p35Ui8aV8GVpEZkyF99OXWqP/eNJDU93D3Ugxkoyh6Y2I4A" crossorigin="anonymous">
     <link rel="stylesheet" href="../style.css">
-    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/themes/prism-tomorrow.min.css">
+    <script defer src="https://cdnjs.cloudflare.com/ajax/libs/prism/1.30.0/prism.min.js" integrity="sha384-xAgN7OCsK5s0d3G18tqRYrxy8hWsPA14E26TMh7Mi9ZM09vaz4EA0DBTl+80F5yC" crossorigin="anonymous"></script>
+    <script defer src="https://cdnjs.cloudflare.com/ajax/libs/prism/1.30.0/components/prism-c.min.js" integrity="sha384-gaD4ncierlmWk42Z3BmTp37/z+Dqt8V4Wf74UjTvFeo+M+SgnEI6Ysd98pWhksQv" crossorigin="anonymous"></script>
+    <script defer src="https://cdnjs.cloudflare.com/ajax/libs/prism/1.30.0/components/prism-cpp.min.js" integrity="sha384-NiOrAquf32LSG3Vuig99LKS03EZPUuM8a51NOp+XXsqx08hUVo3wbNWALY7K/2J8" crossorigin="anonymous"></script>
+    <script defer src="https://cdnjs.cloudflare.com/ajax/libs/prism/1.30.0/components/prism-glsl.min.js" integrity="sha384-pVTxhwiBtNI5Ft7QtXG/tusDcSM4EdV8GKzHytqK5M+rMWbpPRCvDGqjoF70fa21" crossorigin="anonymous"></script>
+    <script defer src="https://cdnjs.cloudflare.com/ajax/libs/prism/1.30.0/components/prism-bash.min.js" integrity="sha384-9WmlN8ABpoFSSHvBGGjhvB3E/D8UkNB9HpLJjBQFC2VSQsM1odiQDv4NbEo+7l15" crossorigin="anonymous"></script>
+    <script defer src="../site.js"></script>
 </head>
 <body>
 
-<nav class="topnav">
+<a class="skip-link" href="#main">Skip to content</a>
+
+<nav class="topnav" aria-label="Breadcrumb">
     <a href="../index.html">SDL3 Recipes</a> ›
     <a href="index.html">bgfx Track</a> ›
     <span>04. Shaders with shaderc</span>
 </nav>
 
-<main>
+<main id="main">
 
 <header class="recipe-header">
     <span class="badge badge-intermediate">Intermediate</span>
@@ -25,10 +43,11 @@
         <code>shaderc</code> to Metal, SPIR-V and HLSL. The bgfx answer to the
         3D track's <code>SDL_shadercross</code> story.
     </p>
+    <p class="jump"><a href="#complete-listing">Jump to the complete listing</a></p>
 </header>
 
 <section>
-    <h2>What you'll learn</h2>
+    <h2 id="what-youll-learn">What you'll learn</h2>
     <ul>
         <li>bgfx's <code>.sc</code> shader dialect and how it differs from vanilla GLSL (<code>mul</code>, <code>vec3_splat</code>, <code>SAMPLER2D</code>, float-only uniforms).</li>
         <li><code>varying.def.sc</code> and the <code>$input</code>/<code>$output</code> contract between stages.</li>
@@ -39,25 +58,25 @@
 </section>
 
 <section>
-    <h2>Prerequisites</h2>
+    <h2 id="prerequisites">Prerequisites</h2>
     <p>
         The triangle from <a href="03-hello-triangle.html">recipe 03</a>, and a
-        built <code>shaderc</code> binary (it falls out of the bgfx build under
-        <code>.build/&lt;config&gt;/bin/shadercRelease</code>). You'll also need bgfx's
-        shader include directory, <code>bgfx/src</code>, which holds
-        <code>bgfx_shader.sh</code>.
+        built <code>shaderc</code> binary. The
+        <a href="index.html#setup">setup instructions</a> install it to
+        <code>bin/shaderc</code> under the bgfx prefix, next to the shader headers in
+        <code>include/bgfx/</code> that it needs.
     </p>
 </section>
 
 <section>
-    <h2>Walkthrough</h2>
+    <h2 id="walkthrough">Walkthrough</h2>
 
-    <h3>One language, every backend</h3>
+    <h3 id="one-language-every-backend">One language, every backend</h3>
     <p>
         You write shaders in a single GLSL-flavoured language. <code>shaderc</code>
         runs it through a C preprocessor and translates to whatever the target
-        needs — MSL for Metal, SPIR-V for Vulkan, DXBC for Direct3D, GLSL/ESSL
-        for OpenGL. The 3D track reached the same destination with
+        needs — MSL for Metal, SPIR-V for Vulkan, DXBC or DXIL for Direct3D,
+        GLSL/ESSL for OpenGL. The 3D track reached the same destination with
         <code>SDL_shadercross</code>; bgfx bakes the tool right into its
         ecosystem.
     </p>
@@ -70,47 +89,48 @@
         <li>Inputs/outputs are declared in <code>varying.def.sc</code> and pulled in with <code>$input</code>/<code>$output</code>.</li>
     </ul>
 
-    <h3>The varying contract</h3>
+    <h3 id="the-varying-contract">The varying contract</h3>
     <p>
         <code>varying.def.sc</code> is a shared manifest: it names every vertex
         attribute and every inter-stage varying, with a semantic. Both shaders
         reference entries from it by name; the names in <code>$input</code>/
         <code>$output</code> must match.
     </p>
-<pre><code># varying.def.sc
+<pre><code class="language-glsl">// varying.def.sc
 vec4 v_color0   : COLOR0;
 
 vec3 a_position : POSITION;
 vec4 a_color0   : COLOR0;
 </code></pre>
 
-    <h3>Compiling — the command</h3>
+    <h3 id="compiling-the-command">Compiling — the command</h3>
     <p>
         One <code>shaderc</code> invocation produces one <code>.bin</code> for
         one backend. The profile flag <code>-p</code> chooses the language;
         <code>--platform</code> sets preprocessor defines; <code>-i</code> points
-        at bgfx's shader headers.
+        at the folder holding <code>bgfx_shader.sh</code>. This compiles recipe 03's
+        vertex shader for Vulkan:
     </p>
-<pre><code># Metal (macOS)
-shaderc -f vs_triangle.sc -o shaders/metal/vs_triangle.bin \
-        --type vertex   --platform osx     -p metal \
-        --varyingdef varying.def.sc -i $BGFX/src
-
-# SPIR-V (Vulkan, Linux/Windows)
-shaderc -f fs_triangle.sc -o shaders/spirv/fs_triangle.bin \
-        --type fragment --platform linux   -p spirv \
-        --varyingdef varying.def.sc -i $BGFX/src
-
-# HLSL / Direct3D 11 (Windows ONLY — D3D shaders can't be cross-compiled off-Windows)
-shaderc -f vs_triangle.sc -o shaders/dx11/vs_triangle.bin \
-        --type vertex   --platform windows -p s_5_0 -O 3 \
-        --varyingdef varying.def.sc -i %BGFX%/src
+<pre><code class="language-bash">cd shaders/bgfx/03
+shaderc -f vs_triangle.sc -o spirv/vs_triangle.bin \
+        --type vertex --platform linux -p spirv \
+        --varyingdef varying.def.sc -i "$BGFX_PREFIX/include/bgfx"
 </code></pre>
+    <p>For another backend, change two flags and the output folder:</p>
+    <table>
+        <thead><tr><th>Backend</th><th>Folder</th><th><code>--platform</code></th><th><code>-p</code></th></tr></thead>
+        <tbody>
+            <tr><td>Metal</td><td><code>metal/</code></td><td><code>osx</code></td><td><code>metal</code></td></tr>
+            <tr><td>Vulkan</td><td><code>spirv/</code></td><td><code>linux</code></td><td><code>spirv</code></td></tr>
+            <tr><td>OpenGL</td><td><code>glsl/</code></td><td><code>linux</code></td><td><code>430</code></td></tr>
+            <tr><td>Direct3D 11</td><td><code>dxbc/</code></td><td><code>windows</code></td><td><code>s_5_0</code></td></tr>
+            <tr><td>Direct3D 12</td><td><code>dxil/</code></td><td><code>windows</code></td><td><code>s_6_0</code></td></tr>
+        </tbody>
+    </table>
     <p>
-        The output folder names (<code>metal/</code>, <code>spirv/</code>,
-        <code>dx11/</code>, <code>glsl/</code>) match the
-        <code>shaderDir()</code> switch in recipe 03, so the runtime loader picks
-        the right binary for the active backend automatically.
+        The folder names match the <code>switch</code> in recipe 03's
+        <code>loadShader()</code>, so the runtime loader picks the right binary for the
+        active backend automatically.
     </p>
 
     <div class="note">
@@ -123,11 +143,11 @@ shaderc -f vs_triangle.sc -o shaders/dx11/vs_triangle.bin \
         <code>u_modelViewProj</code> for the first time.
     </div>
 
-    <h3>Two ways to ship</h3>
+    <h3 id="two-ways-to-ship">Two ways to ship</h3>
     <p>
         <strong>Runtime load</strong> (recipe 03's <code>loadProgram</code>):
-        ship the <code>shaders/&lt;backend&gt;/*.bin</code> tree next to your
-        executable and read it with <code>SDL_LoadFile</code>. Simple, hot-swappable,
+        ship the compiled <code>.bin</code> files alongside your
+        executable and read them with <code>SDL_LoadFile</code>. Simple, hot-swappable,
         but it's loose files on disk.
     </p>
     <p>
@@ -142,59 +162,68 @@ shaderc -f vs_triangle.sc -o shaders/dx11/vs_triangle.bin \
 </section>
 
 <section>
-    <h2>Complete listing</h2>
+    <h2 id="complete-listing">Complete listing</h2>
 
-    <h3>The shaders (same files recipe 03 referenced)</h3>
-<pre><code># vs_triangle.sc
-$input  a_position, a_color0
-$output v_color0
-#include "bgfx_shader.sh"
-void main() {
-    gl_Position = vec4(a_position, 1.0);
-    v_color0    = a_color0;
-}
-</code></pre>
-<pre><code># fs_triangle.sc
-$input v_color0
-#include "bgfx_shader.sh"
-void main() {
-    gl_FragColor = v_color0;
-}
-</code></pre>
-
-    <h3>A build script for every backend</h3>
+    <h3 id="a-build-script-for-every-recipe">A build script for every recipe</h3>
     <p>
-        Drop this in <code>examples/cpp-bgfx/shaders/</code>. It compiles each
-        <code>.sc</code> for every backend your platform can target. (On macOS
-        you'll get Metal, SPIR-V and GLSL; DXBC needs Windows.)
+        Typing that command per shader and per backend gets old by the second recipe.
+        This script does it for a whole recipe. Every page in this track lists its
+        shader files with the name to save them under, so the routine is always the
+        same: save the files, run the script, run the program.
     </p>
-<pre><code class="language-bash">#!/usr/bin/env bash
-# build_shaders.sh — compile every vs_*/fs_* for all local backends.
+<pre data-file="shaders/bgfx/build.sh"><code class="language-bash">#!/usr/bin/env bash
+# Compile one recipe's shaders for every backend. Run from the project root:
+#
+#   bash shaders/bgfx/build.sh 07
+#
+# BGFX_PREFIX  where bgfx is installed        (default: third_party/bgfx-install/install)
+# TARGETS      backends to compile for        (default: "metal spirv glsl"; on Windows
+#              add "dxbc dxil")
 set -euo pipefail
-SHADERC=${SHADERC:-shaderc}
-BGFX_SRC=${BGFX_SRC:?set BGFX_SRC to your bgfx/src directory}
 
-compile() {                     # $1=file  $2=type(vertex|fragment)
-    local base="${1%.sc}"
-    shaderc -f "$1" -o "metal/$base.bin"  --type "$2" --platform osx   -p metal  --varyingdef varying.def.sc -i "$BGFX_SRC"
-    shaderc -f "$1" -o "spirv/$base.bin"  --type "$2" --platform linux -p spirv  --varyingdef varying.def.sc -i "$BGFX_SRC"
-    shaderc -f "$1" -o "glsl/$base.bin"   --type "$2" --platform linux -p 440    --varyingdef varying.def.sc -i "$BGFX_SRC"
+recipe=${1:?usage: build.sh &lt;recipe number, e.g. 07&gt;}
+prefix=$(cd "${BGFX_PREFIX:-third_party/bgfx-install/install}" &amp;&amp; pwd)
+cd "$(dirname "$0")/$recipe"
+
+compile() {                                   # $1 = target folder, $2 = platform, $3 = profile
+    mkdir -p "$1"
+    for src in vs_*.sc fs_*.sc cs_*.sc; do
+        [ -e "$src" ] || continue             # not every recipe has all three kinds
+        case $src in
+            vs_*) type=vertex ;;
+            fs_*) type=fragment ;;
+            cs_*) type=compute ;;
+        esac
+        "$prefix/bin/shaderc" -f "$src" -o "$1/${src%.sc}.bin" --type "$type" \
+            --platform "$2" -p "$3" --varyingdef varying.def.sc -i "$prefix/include/bgfx"
+    done
 }
 
-mkdir -p metal spirv glsl
-for f in vs_*.sc; do compile "$f" vertex;   done
-for f in fs_*.sc; do compile "$f" fragment; done
-echo "shaders compiled."
+for target in ${TARGETS:-metal spirv glsl}; do
+    case $target in
+        metal) compile metal osx     metal ;;
+        spirv) compile spirv linux   spirv ;;
+        glsl)  compile glsl  linux   430   ;;
+        dxbc)  compile dxbc  windows s_5_0 ;;
+        dxil)  compile dxil  windows s_6_0 ;;
+        *)     echo "unknown target: $target" &gt;&amp;2; exit 1 ;;
+    esac
+done
+echo "recipe $recipe: shaders compiled"
 </code></pre>
+    <p>
+        Or skip the saving: <a href="shaders.zip" download>shaders.zip</a> holds this script
+        and every recipe's shader sources. Unzip it in the project root.
+    </p>
 
-    <h3>Alternative: the embedded-shader loader</h3>
+    <h3 id="alternative-the-embedded-shader-loader">Alternative: the embedded-shader loader</h3>
     <p>
         If you compiled with <code>--bin2c</code>, swap recipe 03's
         <code>loadProgram</code> for this — no files on disk, the right backend
         chosen at runtime:
     </p>
 <pre><code class="language-cpp">#include &lt;bgfx/embedded_shader.h&gt;
-#include "vs_triangle.bin.h"   // generated: arrays vs_triangle_mtl, _spv, _dx11, _glsl ...
+#include "vs_triangle.bin.h"   // generated: arrays vs_triangle_mtl, _spv, _glsl, _dxbc, _dxil ...
 #include "fs_triangle.bin.h"
 
 static const bgfx::EmbeddedShader kEmbedded[] = {
@@ -218,7 +247,7 @@ static bgfx::ProgramHandle loadProgramEmbedded(const char *vs, const char *fs) {
 </section>
 
 <section>
-    <h2>Try it yourself</h2>
+    <h2 id="try-it-yourself">Try it yourself</h2>
     <ol>
         <li>Run <code>shaderc</code> with no arguments to print the full flag list, then add <code>--verbose</code> to a compile and read the generated target source it prints.</li>
         <li>Introduce a deliberate error — write <code>a_position * u_model</code> instead of <code>mul(...)</code>. shaderc fails with a clear message; that's the dialect enforcing HLSL-compatible math.</li>
@@ -227,7 +256,7 @@ static bgfx::ProgramHandle loadProgramEmbedded(const char *vs, const char *fs) {
     </ol>
 </section>
 
-<nav class="footnav">
+<nav class="footnav" aria-label="Recipes">
     <a href="03-hello-triangle.html">← Prev: Hello Triangle</a>
     <a href="index.html">Index</a>
     <a href="05-vertex-and-index-buffers.html">Next: Vertex &amp; Index Buffers →</a>
@@ -239,9 +268,5 @@ static bgfx::ProgramHandle loadProgramEmbedded(const char *vs, const char *fs) {
     <a href="../index.html">SDL3 Recipes</a> · <a href="index.html">bgfx Track</a> · Recipe 04
 </footer>
 
-<script src="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/prism.min.js"></script>
-<script src="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/components/prism-c.min.js"></script>
-<script src="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/components/prism-cpp.min.js"></script>
-<script src="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/components/prism-bash.min.js"></script>
 </body>
 </html>

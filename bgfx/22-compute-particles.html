@@ -4,18 +4,36 @@
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <title>22 · Compute Particles — bgfx Track — SDL3 Recipes</title>
+    <meta name="description" content="Grow the compute fountain into a system: a flow field swirls 65k particles, additive blending makes them glow, a speed-driven colour ramp gives them heat, and the mouse becomes an attractor you can…">
+    <link rel="canonical" href="https://digster.github.io/sdl3-tuts/bgfx/22-compute-particles.html">
+    <link rel="icon" href="../favicon.svg" type="image/svg+xml">
+    <meta property="og:type" content="article">
+    <meta property="og:site_name" content="SDL3 Recipes">
+    <meta property="og:title" content="22 · Compute Particles — bgfx Track — SDL3 Recipes">
+    <meta property="og:description" content="Grow the compute fountain into a system: a flow field swirls 65k particles, additive blending makes them glow, a speed-driven colour ramp gives them heat, and the mouse becomes an attractor you can…">
+    <meta property="og:url" content="https://digster.github.io/sdl3-tuts/bgfx/22-compute-particles.html">
+    <meta property="og:image" content="https://digster.github.io/sdl3-tuts/bgfx/img/22.webp">
+    <meta name="twitter:card" content="summary_large_image">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/prism/1.30.0/themes/prism-tomorrow.min.css" integrity="sha384-wFjoQjtV1y5jVHbt0p35Ui8aV8GVpEZkyF99OXWqP/eNJDU93D3Ugxkoyh6Y2I4A" crossorigin="anonymous">
     <link rel="stylesheet" href="../style.css">
-    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/themes/prism-tomorrow.min.css">
+    <script defer src="https://cdnjs.cloudflare.com/ajax/libs/prism/1.30.0/prism.min.js" integrity="sha384-xAgN7OCsK5s0d3G18tqRYrxy8hWsPA14E26TMh7Mi9ZM09vaz4EA0DBTl+80F5yC" crossorigin="anonymous"></script>
+    <script defer src="https://cdnjs.cloudflare.com/ajax/libs/prism/1.30.0/components/prism-c.min.js" integrity="sha384-gaD4ncierlmWk42Z3BmTp37/z+Dqt8V4Wf74UjTvFeo+M+SgnEI6Ysd98pWhksQv" crossorigin="anonymous"></script>
+    <script defer src="https://cdnjs.cloudflare.com/ajax/libs/prism/1.30.0/components/prism-cpp.min.js" integrity="sha384-NiOrAquf32LSG3Vuig99LKS03EZPUuM8a51NOp+XXsqx08hUVo3wbNWALY7K/2J8" crossorigin="anonymous"></script>
+    <script defer src="https://cdnjs.cloudflare.com/ajax/libs/prism/1.30.0/components/prism-glsl.min.js" integrity="sha384-pVTxhwiBtNI5Ft7QtXG/tusDcSM4EdV8GKzHytqK5M+rMWbpPRCvDGqjoF70fa21" crossorigin="anonymous"></script>
+    <script defer src="https://cdnjs.cloudflare.com/ajax/libs/prism/1.30.0/components/prism-bash.min.js" integrity="sha384-9WmlN8ABpoFSSHvBGGjhvB3E/D8UkNB9HpLJjBQFC2VSQsM1odiQDv4NbEo+7l15" crossorigin="anonymous"></script>
+    <script defer src="../site.js"></script>
 </head>
 <body>
 
-<nav class="topnav">
+<a class="skip-link" href="#main">Skip to content</a>
+
+<nav class="topnav" aria-label="Breadcrumb">
     <a href="../index.html">SDL3 Recipes</a> ›
     <a href="index.html">bgfx Track</a> ›
     <span>22. Compute Particles</span>
 </nav>
 
-<main>
+<main id="main">
 
 <header class="recipe-header">
     <span class="badge badge-advanced">Advanced</span>
@@ -26,10 +44,14 @@
         ramp gives them heat, and the mouse becomes an attractor you can stir the
         field with.
     </p>
+    <p class="jump"><a href="#complete-listing">Jump to the complete listing</a></p>
+    <figure class="shot">
+        <img src="img/22.webp" width="960" height="540" alt="A dense cloud of glowing particles being pulled towards the mouse.">
+    </figure>
 </header>
 
 <section>
-    <h2>What you'll learn</h2>
+    <h2 id="what-youll-learn">What you'll learn</h2>
     <ul>
         <li>Advecting particles through a procedural <strong>flow field</strong> instead of plain gravity.</li>
         <li>An interactive <strong>attractor</strong> — feeding the mouse position into the compute kernel.</li>
@@ -39,7 +61,7 @@
 </section>
 
 <section>
-    <h2>Prerequisites</h2>
+    <h2 id="prerequisites">Prerequisites</h2>
     <p>
         <a href="16-compute-shaders.html">Recipe 16 — Compute Shaders</a> built the
         single-force fountain and the dispatch-then-draw plumbing; this recipe
@@ -50,16 +72,16 @@
 </section>
 
 <section>
-    <h2>Walkthrough</h2>
+    <h2 id="walkthrough">Walkthrough</h2>
 
-    <h3>From one force to a field</h3>
+    <h3 id="from-one-force-to-a-field">From one force to a field</h3>
     <p>
         Recipe 16 pushed every particle with the same downward gravity. A flow
         field instead gives a <em>different</em> velocity at every point in space.
         A cheap curl-like field from a few sines costs nothing and produces
         organic, turbulent motion — no texture, no noise table.
     </p>
-<pre><code># cs_flow.sc — velocity from position
+<pre><code class="language-glsl">// cs_flow.sc — velocity from position (excerpt)
 vec3 flow(vec3 p) {
     return vec3(sin(p.y*1.3 + p.z*0.7),
                 sin(p.z*1.1 + p.x*0.9),
@@ -67,7 +89,7 @@ vec3 flow(vec3 p) {
 }
 </code></pre>
 
-    <h3>An attractor from the mouse</h3>
+    <h3 id="an-attractor-from-the-mouse">An attractor from the mouse</h3>
     <p>
         Feed an attractor position and strength in through a uniform. A linear pull
         toward it (no <code>normalize</code>, so there's no singularity at the
@@ -83,7 +105,7 @@ v.xyz       = v.xyz * 0.96 + force * u_params.x;       // damping keeps it from 
 p.xyz      += v.xyz * u_params.x;
 </code></pre>
 
-    <h3>Additive blending makes glow</h3>
+    <h3 id="additive-blending-makes-glow">Additive blending makes glow</h3>
     <p>
         Drawing the points with <code>BGFX_STATE_BLEND_ADD</code> and depth-write
         off means overlapping particles <em>sum</em> their colour. Dense regions
@@ -104,13 +126,11 @@ p.xyz      += v.xyz * u_params.x;
 </section>
 
 <section>
-    <h2>Complete listing</h2>
+    <h2 id="complete-listing">Complete listing</h2>
     <p>
         65,536 particles advected through a flow field, glowing additively, hot
         where they move fast. Hold the <strong>left mouse button</strong> and move
-        to drag an attractor through the swarm. Native-handle / <code>loadProgram</code>
-        helpers identical to recipe 03 (elided). Shaders: <code>cs_flow</code>
-        (compute), <code>vs_particle</code> / <code>fs_particle</code>.
+        to drag an attractor through the swarm.
     </p>
 <pre><code class="language-cpp">/*
  * bgfx/22-compute-particles.cpp — a flow-field particle system with an interactive
@@ -121,18 +141,87 @@ p.xyz      += v.xyz * u_params.x;
 #include &lt;SDL3/SDL.h&gt;
 #include &lt;SDL3/SDL_main.h&gt;
 #include &lt;bgfx/bgfx.h&gt;
-#include &lt;bgfx/platform.h&gt;
 #include &lt;bx/math.h&gt;
 #include &lt;cstdint&gt;
-#include &lt;vector&gt;
 
-static void *nativeWindowHandle(SDL_Window *);
-static void *nativeDisplayHandle(SDL_Window *);
-static bgfx::ProgramHandle loadProgram(const char *vs, const char *fs);
-static bgfx::ProgramHandle loadComputeProgram(const char *cs);
+// ---- SDL3 &lt;-&gt; bgfx glue: the same in every recipe, explained in recipe 01 ----
+
+// Fill in the SDL window in bgfx's terms: native handles plus the size in pixels.
+// Everything else in sc is left alone.
+static void describeWindow(SDL_Window *window, bgfx::SwapChain &amp;sc)
+{
+    SDL_PropertiesID props = SDL_GetWindowProperties(window);
+#if defined(SDL_PLATFORM_MACOS)
+    sc.nwh = SDL_GetPointerProperty(props, SDL_PROP_WINDOW_COCOA_WINDOW_POINTER, nullptr);
+#elif defined(SDL_PLATFORM_WIN32)
+    sc.nwh = SDL_GetPointerProperty(props, SDL_PROP_WINDOW_WIN32_HWND_POINTER, nullptr);
+#elif defined(SDL_PLATFORM_LINUX)
+    if (SDL_strcmp(SDL_GetCurrentVideoDriver(), "wayland") == 0) {
+        sc.nwh = SDL_GetPointerProperty(props, SDL_PROP_WINDOW_WAYLAND_SURFACE_POINTER, nullptr);
+        sc.ndt = SDL_GetPointerProperty(props, SDL_PROP_WINDOW_WAYLAND_DISPLAY_POINTER, nullptr);
+    } else {                                         // an X11 window is an integer id
+        sc.nwh = (void *)(uintptr_t)SDL_GetNumberProperty(props, SDL_PROP_WINDOW_X11_WINDOW_NUMBER, 0);
+        sc.ndt = SDL_GetPointerProperty(props, SDL_PROP_WINDOW_X11_DISPLAY_POINTER, nullptr);
+    }
+#endif
+    int w = 0, h = 0;
+    SDL_GetWindowSizeInPixels(window, &amp;w, &amp;h);
+    sc.width = (uint32_t)w; sc.height = (uint32_t)h;
+}
+
+static bool initBgfx(SDL_Window *window)
+{
+    bgfx::renderFrame();                             // before init(): stay on this thread
+
+    bgfx::Init init;
+    init.type  = bgfx::RendererType::Count;          // let bgfx pick the backend
+    init.reset = BGFX_RESET_VSYNC;
+    describeWindow(window, init.swapChain);          // keeps Init's defaults, e.g. a depth buffer
+    if (SDL_strcmp(SDL_GetCurrentVideoDriver(), "wayland") == 0)
+        init.platformData.type = bgfx::NativeWindowHandleType::Wayland;
+    return bgfx::init(init);
+}
+
+// ---- shader loading: the same in every recipe, explained in recipe 03 ----
+
+static bgfx::ShaderHandle loadShader(const char *name)
+{
+    const char *api = "spirv";                       // Vulkan
+    switch (bgfx::getRendererType()) {
+        case bgfx::RendererType::Metal:      api = "metal"; break;
+        case bgfx::RendererType::Direct3D11: api = "dxbc";  break;
+        case bgfx::RendererType::Direct3D12: api = "dxil";  break;
+        case bgfx::RendererType::OpenGL:     api = "glsl";  break;
+        default: break;
+    }
+    char path[96];
+    SDL_snprintf(path, sizeof(path), "shaders/bgfx/22/%s/%s.bin", api, name);
+    size_t size = 0;
+    void *data = SDL_LoadFile(path, &amp;size);
+    if (!data) {
+        SDL_Log("missing %s - run: bash shaders/bgfx/build.sh 22", path);
+        return BGFX_INVALID_HANDLE;
+    }
+    const bgfx::Memory *mem = bgfx::copy(data, (uint32_t)size);
+    SDL_free(data);
+    return bgfx::createShader(mem);
+}
+
+static bgfx::ProgramHandle loadProgram(const char *vs, const char *fs)
+{
+    bgfx::ShaderHandle vsh = loadShader(vs), fsh = loadShader(fs);
+    if (!bgfx::isValid(vsh) || !bgfx::isValid(fsh)) return BGFX_INVALID_HANDLE;
+    return bgfx::createProgram(vsh, fsh, true);      // true: the program owns its shaders
+}
+
+static bgfx::ProgramHandle loadComputeProgram(const char *cs)
+{
+    bgfx::ShaderHandle csh = loadShader(cs);
+    if (!bgfx::isValid(csh)) return BGFX_INVALID_HANDLE;
+    return bgfx::createProgram(csh, true);
+}
 
 static const int N = 65536;
-struct Particle { float pos[4]; float vel[4]; };   // pos.xyz + life, vel.xyz
 
 struct AppState {
     SDL_Window *window = nullptr; int width = 1280, height = 720;
@@ -141,6 +230,8 @@ struct AppState {
     bgfx::UniformHandle u_params = BGFX_INVALID_HANDLE, u_attract = BGFX_INVALID_HANDLE;
     float mouseX = 0, mouseY = 0; bool attracting = false;
     Uint64 startNs = 0, lastNs = 0;
+    bool seeded = false;                             // false until the first dispatch
+    bool ready = false;                              // set once bgfx::init succeeds
 };
 
 static SDL_AppResult fail(const char *what) { SDL_Log("%s: %s", what, SDL_GetError()); return SDL_APP_FAILURE; }
@@ -155,14 +246,8 @@ SDL_AppResult SDL_AppInit(void **appstate, int, char *[])
     if (!st-&gt;window) return fail("SDL_CreateWindow");
     SDL_GetWindowSizeInPixels(st-&gt;window, &amp;st-&gt;width, &amp;st-&gt;height);
 
-    bgfx::renderFrame();
-    bgfx::Init init;
-    init.type = bgfx::RendererType::Count;
-    init.platformData.nwh = nativeWindowHandle(st-&gt;window);
-    init.platformData.ndt = nativeDisplayHandle(st-&gt;window);
-    init.resolution.width = (uint32_t)st-&gt;width; init.resolution.height = (uint32_t)st-&gt;height;
-    init.resolution.reset = BGFX_RESET_VSYNC;
-    if (!bgfx::init(init)) return fail("bgfx::init");
+    if (!initBgfx(st-&gt;window)) return fail("bgfx::init");
+    st-&gt;ready = true;
     if (!(bgfx::getCaps()-&gt;supported &amp; BGFX_CAPS_COMPUTE)) return fail("compute unsupported");
 
     bgfx::VertexLayout layout;
@@ -170,13 +255,8 @@ SDL_AppResult SDL_AppInit(void **appstate, int, char *[])
         .add(bgfx::Attrib::Position,  4, bgfx::AttribType::Float)
         .add(bgfx::Attrib::TexCoord0, 4, bgfx::AttribType::Float).end();
 
-    std::vector&lt;Particle&gt; seed(N);
-    for (int i = 0; i &lt; N; ++i)
-        seed[i] = { { (SDL_randf()-0.5f)*6, (SDL_randf()-0.5f)*4, (SDL_randf()-0.5f)*6, SDL_randf()*2.0f },
-                    { 0, 0, 0, 0 } };
-    st-&gt;buffer = bgfx::createDynamicVertexBuffer(
-        bgfx::copy(seed.data(), uint32_t(seed.size()*sizeof(Particle))), layout,
-        BGFX_BUFFER_COMPUTE_READ | BGFX_BUFFER_COMPUTE_WRITE);
+    // Contents undefined until the first dispatch seeds them (recipe 16).
+    st-&gt;buffer = bgfx::createDynamicVertexBuffer(N, layout, BGFX_BUFFER_COMPUTE_READ_WRITE);
 
     st-&gt;compute  = loadComputeProgram("cs_flow");
     st-&gt;render   = loadProgram("vs_particle", "fs_particle");
@@ -198,7 +278,9 @@ SDL_AppResult SDL_AppEvent(void *appstate, SDL_Event *e)
     if (e-&gt;type == SDL_EVENT_MOUSE_BUTTON_UP   &amp;&amp; e-&gt;button.button == SDL_BUTTON_LEFT) st-&gt;attracting = false;
     if (e-&gt;type == SDL_EVENT_WINDOW_PIXEL_SIZE_CHANGED) {
         st-&gt;width = e-&gt;window.data1; st-&gt;height = e-&gt;window.data2;
-        bgfx::reset((uint32_t)st-&gt;width, (uint32_t)st-&gt;height, BGFX_RESET_VSYNC);
+        bgfx::SwapChain sc;                          // fields we don't set keep their value
+        describeWindow(st-&gt;window, sc);
+        bgfx::reset(BGFX_RESET_VSYNC, &amp;sc);
     }
     return SDL_APP_CONTINUE;
 }
@@ -212,11 +294,13 @@ SDL_AppResult SDL_AppIterate(void *appstate)
     float time = (now - st-&gt;startNs) / 1.0e9f;
 
     // --- view 0: simulate ---
-    // Map the mouse (window pixels) to a point on the z = 0 plane, roughly framing the swarm.
-    int ww = st-&gt;width &gt; 0 ? st-&gt;width : 1, wh = st-&gt;height &gt; 0 ? st-&gt;height : 1;
+    // Map the mouse to a point on the z = 0 plane, roughly framing the swarm. Mouse
+    // events are in window units, so divide by the window size rather than pixels.
+    int ww = 1, wh = 1; SDL_GetWindowSize(st-&gt;window, &amp;ww, &amp;wh);
     float ax = ((float)st-&gt;mouseX / ww * 2.0f - 1.0f) * 6.0f;
     float ay = -((float)st-&gt;mouseY / wh * 2.0f - 1.0f) * 4.0f;
-    float attract[4] = { ax, ay, 0.0f, 0.0f };
+    float attract[4] = { ax, ay, 0.0f, st-&gt;seeded ? 0.0f : 1.0f };   // w: seed the buffer
+    st-&gt;seeded = true;
     float params[4]  = { dt, (float)N, time, st-&gt;attracting ? 3.0f : 0.0f };
     bgfx::setUniform(st-&gt;u_params,  params);
     bgfx::setUniform(st-&gt;u_attract, attract);
@@ -252,68 +336,93 @@ void SDL_AppQuit(void *appstate, SDL_AppResult)
     if (bgfx::isValid(st-&gt;buffer))    bgfx::destroy(st-&gt;buffer);
     if (bgfx::isValid(st-&gt;render))    bgfx::destroy(st-&gt;render);
     if (bgfx::isValid(st-&gt;compute))   bgfx::destroy(st-&gt;compute);
-    bgfx::shutdown();
+    if (st-&gt;ready) bgfx::shutdown();
     SDL_DestroyWindow(st-&gt;window);
     delete st;
 }
 </code></pre>
-<pre><code># cs_flow.sc — advect through a flow field + mouse attractor, respawn on death
-#include "bgfx_compute.sh"
+</section>
+
+<section>
+    <h2 id="shader-files">Shader files</h2>
+    <p>
+        This recipe's shaders go in <code>shaders/bgfx/22/</code>. Save each block
+        under the name in its header, or unzip
+        <a href="shaders.zip" download>shaders.zip</a> in the project root to get every
+        recipe's at once. Then compile them (<a href="04-shaders-with-shaderc.html">recipe
+        04</a> explains how):
+    </p>
+<pre><code class="language-bash">bash shaders/bgfx/build.sh 22
+</code></pre>
+<pre data-file="shaders/bgfx/22/varying.def.sc"><code class="language-glsl">vec4 v_color0    : COLOR0;
+
+vec4 a_position  : POSITION;      // xyz position, w life
+vec4 a_texcoord0 : TEXCOORD0;     // xyz velocity
+</code></pre>
+
+<pre data-file="shaders/bgfx/22/cs_flow.sc"><code class="language-glsl">#include "bgfx_compute.sh"
+// Advect through a flow field plus a mouse attractor; respawn on death.
 BUFFER_RW(b_particles, vec4, 0);
 uniform vec4 u_params;      // x = dt, y = count, z = time, w = attract strength
-uniform vec4 u_attract;     // xyz = attractor position
-NUM_THREADS(64, 1, 1)
+uniform vec4 u_attract;     // xyz = attractor position, w = 1 on the first frame
+
+float hash(float n) { return fract(sin(n) * 43758.5453); }
 
 vec3 flow(vec3 p) {
     return vec3(sin(p.y*1.3 + p.z*0.7),
                 sin(p.z*1.1 + p.x*0.9),
                 sin(p.x*1.2 + p.y*0.8));
 }
+
+NUM_THREADS(64, 1, 1)       // must sit directly above main(), after any helpers
 void main() {
     uint id = gl_GlobalInvocationID.x;
     if (float(id) &gt;= u_params.y) return;
-    vec4 p = b_particles[id*2u + 0u];        // xyz pos, w life
-    vec4 v = b_particles[id*2u + 1u];        // xyz velocity
-
+    vec4 p = b_particles[id*2u + 0u];                // xyz pos, w life
+    vec4 v = b_particles[id*2u + 1u];                // xyz velocity
     vec3 force = flow(p.xyz) * 1.2;
     force += (u_attract.xyz - p.xyz) * u_params.w;   // linear pull, no singularity
-    v.xyz = v.xyz * 0.96 + force * u_params.x;        // damping
+    v.xyz = v.xyz * 0.96 + force * u_params.x;       // damping
     p.xyz += v.xyz * u_params.x;
     p.w   -= u_params.x;
-
-    if (p.w &lt;= 0.0) {                          // respawn in the seed volume
-        float r  = fract(sin(float(id)*12.9898 + u_params.z) * 43758.5453);
-        float r2 = fract(sin(float(id)*78.233  + u_params.z) * 43758.5453);
-        float r3 = fract(sin(float(id)*37.719  + u_params.z) * 43758.5453);
-        p = vec4((r-0.5)*6.0, (r2-0.5)*4.0, (r3-0.5)*6.0, 1.5 + 2.0*r);
+    bool first = u_attract.w &gt; 0.5;                  // the buffer still holds garbage
+    if (first || p.w &lt;= 0.0) {                       // (re)spawn in the seed volume
+        float r  = hash(float(id)*12.9898 + u_params.z);
+        float r2 = hash(float(id)*78.233  + u_params.z);
+        float r3 = hash(float(id)*37.719  + u_params.z);
+        p = vec4((r-0.5)*6.0, (r2-0.5)*4.0, (r3-0.5)*6.0, first ? 3.5*r : 1.5 + 2.0*r);
         v = vec4_splat(0.0);
     }
     b_particles[id*2u + 0u] = p;
     b_particles[id*2u + 1u] = v;
 }
 </code></pre>
-<pre><code># vs_particle.sc / fs_particle.sc — colour by speed and life
-# (vs)
-$input  a_position, a_texcoord0
+
+<pre data-file="shaders/bgfx/22/vs_particle.sc"><code class="language-glsl">$input  a_position, a_texcoord0
 $output v_color0
 #include "bgfx_shader.sh"
+// Colour by speed and life.
 void main() {
     gl_Position = mul(u_modelViewProj, vec4(a_position.xyz, 1.0));
+    gl_PointSize = 2.0;                      // Vulkan requires a size for points
     float life = clamp(a_position.w, 0.0, 1.0);
     float spd  = length(a_texcoord0.xyz);
     vec3 cold  = vec3(0.10, 0.30, 0.90);
     vec3 hot   = vec3(1.00, 0.60, 0.20);
     v_color0   = vec4(mix(cold, hot, clamp(spd*0.4, 0.0, 1.0)) * (0.25 + 0.75*life), 1.0);
 }
-# (fs)
-$input v_color0
+</code></pre>
+
+<pre data-file="shaders/bgfx/22/fs_particle.sc"><code class="language-glsl">$input v_color0
 #include "bgfx_shader.sh"
-void main() { gl_FragColor = v_color0; }
+void main() {
+    gl_FragColor = v_color0;
+}
 </code></pre>
 </section>
 
 <section>
-    <h2>Try it yourself</h2>
+    <h2 id="try-it-yourself">Try it yourself</h2>
     <ol>
         <li>Make it true curl noise: sample a 3D noise texture's gradient and take its curl for a divergence-free field that never bunches up.</li>
         <li>Add a repulsor on the right mouse button (negate the attractor strength) and push particles away.</li>
@@ -322,7 +431,7 @@ void main() { gl_FragColor = v_color0; }
     </ol>
 </section>
 
-<nav class="footnav">
+<nav class="footnav" aria-label="Recipes">
     <a href="21-pbr-and-ibl.html">← Prev: PBR &amp; Image-Based Lighting</a>
     <a href="index.html">Index</a>
     <a href="23-stencil-reflections.html">Next: Stencil Reflections &amp; Outlines →</a>
@@ -334,8 +443,5 @@ void main() { gl_FragColor = v_color0; }
     <a href="../index.html">SDL3 Recipes</a> · <a href="index.html">bgfx Track</a> · Recipe 22
 </footer>
 
-<script src="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/prism.min.js"></script>
-<script src="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/components/prism-c.min.js"></script>
-<script src="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/components/prism-cpp.min.js"></script>
 </body>
 </html>

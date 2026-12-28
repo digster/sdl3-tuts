@@ -4,18 +4,36 @@
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <title>17 · Skybox &amp; Cubemaps — bgfx Track — SDL3 Recipes</title>
+    <meta name="description" content="Wrap the world in a sky. Six procedurally coloured faces become a cube texture; a unit cube whose own positions double as sample directions paints them across the background — pinned to the camera…">
+    <link rel="canonical" href="https://digster.github.io/sdl3-tuts/bgfx/17-skybox-and-cubemaps.html">
+    <link rel="icon" href="../favicon.svg" type="image/svg+xml">
+    <meta property="og:type" content="article">
+    <meta property="og:site_name" content="SDL3 Recipes">
+    <meta property="og:title" content="17 · Skybox &amp; Cubemaps — bgfx Track — SDL3 Recipes">
+    <meta property="og:description" content="Wrap the world in a sky. Six procedurally coloured faces become a cube texture; a unit cube whose own positions double as sample directions paints them across the background — pinned to the camera…">
+    <meta property="og:url" content="https://digster.github.io/sdl3-tuts/bgfx/17-skybox-and-cubemaps.html">
+    <meta property="og:image" content="https://digster.github.io/sdl3-tuts/bgfx/img/17.webp">
+    <meta name="twitter:card" content="summary_large_image">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/prism/1.30.0/themes/prism-tomorrow.min.css" integrity="sha384-wFjoQjtV1y5jVHbt0p35Ui8aV8GVpEZkyF99OXWqP/eNJDU93D3Ugxkoyh6Y2I4A" crossorigin="anonymous">
     <link rel="stylesheet" href="../style.css">
-    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/themes/prism-tomorrow.min.css">
+    <script defer src="https://cdnjs.cloudflare.com/ajax/libs/prism/1.30.0/prism.min.js" integrity="sha384-xAgN7OCsK5s0d3G18tqRYrxy8hWsPA14E26TMh7Mi9ZM09vaz4EA0DBTl+80F5yC" crossorigin="anonymous"></script>
+    <script defer src="https://cdnjs.cloudflare.com/ajax/libs/prism/1.30.0/components/prism-c.min.js" integrity="sha384-gaD4ncierlmWk42Z3BmTp37/z+Dqt8V4Wf74UjTvFeo+M+SgnEI6Ysd98pWhksQv" crossorigin="anonymous"></script>
+    <script defer src="https://cdnjs.cloudflare.com/ajax/libs/prism/1.30.0/components/prism-cpp.min.js" integrity="sha384-NiOrAquf32LSG3Vuig99LKS03EZPUuM8a51NOp+XXsqx08hUVo3wbNWALY7K/2J8" crossorigin="anonymous"></script>
+    <script defer src="https://cdnjs.cloudflare.com/ajax/libs/prism/1.30.0/components/prism-glsl.min.js" integrity="sha384-pVTxhwiBtNI5Ft7QtXG/tusDcSM4EdV8GKzHytqK5M+rMWbpPRCvDGqjoF70fa21" crossorigin="anonymous"></script>
+    <script defer src="https://cdnjs.cloudflare.com/ajax/libs/prism/1.30.0/components/prism-bash.min.js" integrity="sha384-9WmlN8ABpoFSSHvBGGjhvB3E/D8UkNB9HpLJjBQFC2VSQsM1odiQDv4NbEo+7l15" crossorigin="anonymous"></script>
+    <script defer src="../site.js"></script>
 </head>
 <body>
 
-<nav class="topnav">
+<a class="skip-link" href="#main">Skip to content</a>
+
+<nav class="topnav" aria-label="Breadcrumb">
     <a href="../index.html">SDL3 Recipes</a> ›
     <a href="index.html">bgfx Track</a> ›
     <span>17. Skybox &amp; Cubemaps</span>
 </nav>
 
-<main>
+<main id="main">
 
 <header class="recipe-header">
     <span class="badge badge-advanced">Advanced</span>
@@ -26,10 +44,14 @@
         paints them across the background — pinned to the camera, behind
         everything.
     </p>
+    <p class="jump"><a href="#complete-listing">Jump to the complete listing</a></p>
+    <figure class="shot">
+        <img src="img/17.webp" width="960" height="540" alt="The inside of a cubemap: green, red and purple walls meeting in a corner.">
+    </figure>
 </header>
 
 <section>
-    <h2>What you'll learn</h2>
+    <h2 id="what-youll-learn">What you'll learn</h2>
     <ul>
         <li>Building a <strong>cubemap</strong> with <code>bgfx::createTextureCube</code> — six faces in one face-major <code>Memory</code> block.</li>
         <li>The face order bgfx expects: <code>+X, -X, +Y, -Y, +Z, -Z</code>.</li>
@@ -40,7 +62,7 @@
 </section>
 
 <section>
-    <h2>Prerequisites</h2>
+    <h2 id="prerequisites">Prerequisites</h2>
     <p>
         The cube from <a href="07-spinning-cube.html">recipe 07</a>, textures and
         sampler uniforms from <a href="09-textures-and-samplers.html">recipe
@@ -52,9 +74,9 @@
 </section>
 
 <section>
-    <h2>Walkthrough</h2>
+    <h2 id="walkthrough">Walkthrough</h2>
 
-    <h3>Six faces in one block of memory</h3>
+    <h3 id="six-faces-in-one-block-of-memory">Six faces in one block of memory</h3>
     <p>
         A cubemap is six square textures, one per axis direction. bgfx wants them
         packed back to back in a single <code>Memory</code> in a fixed order —
@@ -107,7 +129,7 @@
 }
 </code></pre>
 
-    <h3>The cube is both mesh and lookup</h3>
+    <h3 id="the-cube-is-both-mesh-and-lookup">The cube is both mesh and lookup</h3>
     <p>
         We draw an ordinary unit cube — but its job isn't to look like a box. For
         a point on a unit cube, the vector from the centre <em>to that point</em>
@@ -115,13 +137,11 @@
         shader simply forwards the local position as a varying, and the fragment
         shader reads the cubemap along it.
     </p>
-<pre><code># varying.def.sc (skybox)
-vec3 v_dir : TEXCOORD0;
+<pre data-file="shaders/bgfx/17/varying.def.sc"><code class="language-glsl">vec3 v_dir      : TEXCOORD0;
 
 vec3 a_position : POSITION;
 </code></pre>
-<pre><code># vs_skybox.sc
-$input  a_position
+<pre data-file="shaders/bgfx/17/vs_skybox.sc"><code class="language-glsl">$input  a_position
 $output v_dir
 #include "bgfx_shader.sh"
 void main() {
@@ -130,8 +150,7 @@ void main() {
     gl_Position = pos.xyww;                    // force z = w  -&gt;  depth = 1 (far plane)
 }
 </code></pre>
-<pre><code># fs_skybox.sc
-$input v_dir
+<pre data-file="shaders/bgfx/17/fs_skybox.sc"><code class="language-glsl">$input v_dir
 #include "bgfx_shader.sh"
 SAMPLERCUBE(s_skybox, 0);                      // stage 0 — matches setTexture
 void main() {
@@ -145,7 +164,7 @@ void main() {
         drawn with a normal depth test wins in front of it.
     </p>
 
-    <h3>Pinning the sky to the camera</h3>
+    <h3 id="pinning-the-sky-to-the-camera">Pinning the sky to the camera</h3>
     <p>
         A skybox must never appear to move as the camera translates — only as it
         <em>rotates</em>. The fix is to drop the translation from the view matrix
@@ -170,30 +189,92 @@ bgfx::setViewTransform(0, view, proj);
 </section>
 
 <section>
-    <h2>Complete listing</h2>
+    <h2 id="complete-listing">Complete listing</h2>
     <p>
-        The native-handle / <code>loadProgram</code> helpers and the
-        <code>kCube</code> / <code>kCubeIdx</code> arrays are unchanged from
-        recipes 03 and 07 (elided). The cube here only needs positions — no
+        The cube here only needs positions — no
         colours or UVs — because its positions <em>are</em> the texture
         coordinates.
     </p>
 <pre><code class="language-cpp">/*
  * bgfx/17-skybox-and-cubemaps.cpp — a procedural cubemap rendered as a skybox.
- * Native-handle + loadProgram helpers identical to recipe 03 (elided).
  * Shaders: vs_skybox / fs_skybox.
  */
 #define SDL_MAIN_USE_CALLBACKS 1
 #include &lt;SDL3/SDL.h&gt;
 #include &lt;SDL3/SDL_main.h&gt;
 #include &lt;bgfx/bgfx.h&gt;
-#include &lt;bgfx/platform.h&gt;
 #include &lt;bx/math.h&gt;
 #include &lt;cstdint&gt;
 
-static void *nativeWindowHandle(SDL_Window *);
-static void *nativeDisplayHandle(SDL_Window *);
-static bgfx::ProgramHandle loadProgram(const char *vs, const char *fs);
+// ---- SDL3 &lt;-&gt; bgfx glue: the same in every recipe, explained in recipe 01 ----
+
+// Fill in the SDL window in bgfx's terms: native handles plus the size in pixels.
+// Everything else in sc is left alone.
+static void describeWindow(SDL_Window *window, bgfx::SwapChain &amp;sc)
+{
+    SDL_PropertiesID props = SDL_GetWindowProperties(window);
+#if defined(SDL_PLATFORM_MACOS)
+    sc.nwh = SDL_GetPointerProperty(props, SDL_PROP_WINDOW_COCOA_WINDOW_POINTER, nullptr);
+#elif defined(SDL_PLATFORM_WIN32)
+    sc.nwh = SDL_GetPointerProperty(props, SDL_PROP_WINDOW_WIN32_HWND_POINTER, nullptr);
+#elif defined(SDL_PLATFORM_LINUX)
+    if (SDL_strcmp(SDL_GetCurrentVideoDriver(), "wayland") == 0) {
+        sc.nwh = SDL_GetPointerProperty(props, SDL_PROP_WINDOW_WAYLAND_SURFACE_POINTER, nullptr);
+        sc.ndt = SDL_GetPointerProperty(props, SDL_PROP_WINDOW_WAYLAND_DISPLAY_POINTER, nullptr);
+    } else {                                         // an X11 window is an integer id
+        sc.nwh = (void *)(uintptr_t)SDL_GetNumberProperty(props, SDL_PROP_WINDOW_X11_WINDOW_NUMBER, 0);
+        sc.ndt = SDL_GetPointerProperty(props, SDL_PROP_WINDOW_X11_DISPLAY_POINTER, nullptr);
+    }
+#endif
+    int w = 0, h = 0;
+    SDL_GetWindowSizeInPixels(window, &amp;w, &amp;h);
+    sc.width = (uint32_t)w; sc.height = (uint32_t)h;
+}
+
+static bool initBgfx(SDL_Window *window)
+{
+    bgfx::renderFrame();                             // before init(): stay on this thread
+
+    bgfx::Init init;
+    init.type  = bgfx::RendererType::Count;          // let bgfx pick the backend
+    init.reset = BGFX_RESET_VSYNC;
+    describeWindow(window, init.swapChain);          // keeps Init's defaults, e.g. a depth buffer
+    if (SDL_strcmp(SDL_GetCurrentVideoDriver(), "wayland") == 0)
+        init.platformData.type = bgfx::NativeWindowHandleType::Wayland;
+    return bgfx::init(init);
+}
+
+// ---- shader loading: the same in every recipe, explained in recipe 03 ----
+
+static bgfx::ShaderHandle loadShader(const char *name)
+{
+    const char *api = "spirv";                       // Vulkan
+    switch (bgfx::getRendererType()) {
+        case bgfx::RendererType::Metal:      api = "metal"; break;
+        case bgfx::RendererType::Direct3D11: api = "dxbc";  break;
+        case bgfx::RendererType::Direct3D12: api = "dxil";  break;
+        case bgfx::RendererType::OpenGL:     api = "glsl";  break;
+        default: break;
+    }
+    char path[96];
+    SDL_snprintf(path, sizeof(path), "shaders/bgfx/17/%s/%s.bin", api, name);
+    size_t size = 0;
+    void *data = SDL_LoadFile(path, &amp;size);
+    if (!data) {
+        SDL_Log("missing %s - run: bash shaders/bgfx/build.sh 17", path);
+        return BGFX_INVALID_HANDLE;
+    }
+    const bgfx::Memory *mem = bgfx::copy(data, (uint32_t)size);
+    SDL_free(data);
+    return bgfx::createShader(mem);
+}
+
+static bgfx::ProgramHandle loadProgram(const char *vs, const char *fs)
+{
+    bgfx::ShaderHandle vsh = loadShader(vs), fsh = loadShader(fs);
+    if (!bgfx::isValid(vsh) || !bgfx::isValid(fsh)) return BGFX_INVALID_HANDLE;
+    return bgfx::createProgram(vsh, fsh, true);      // true: the program owns its shaders
+}
 
 // A unit cube, positions only — the positions are the sample directions.
 struct PosVertex { float x, y, z; };
@@ -244,6 +325,7 @@ struct AppState {
     bgfx::UniformHandle      s_skybox = BGFX_INVALID_HANDLE;
     float                    yaw = 0.0f, pitch = 0.0f;
     Uint64                   startNs = 0;
+    bool ready = false;                              // set once bgfx::init succeeds
 };
 
 static SDL_AppResult fail(const char *what) { SDL_Log("%s: %s", what, SDL_GetError()); return SDL_APP_FAILURE; }
@@ -259,15 +341,8 @@ SDL_AppResult SDL_AppInit(void **appstate, int, char *[])
     if (!st-&gt;window) return fail("SDL_CreateWindow");
     SDL_GetWindowSizeInPixels(st-&gt;window, &amp;st-&gt;width, &amp;st-&gt;height);
 
-    bgfx::renderFrame();
-    bgfx::Init init;
-    init.type              = bgfx::RendererType::Count;
-    init.platformData.nwh  = nativeWindowHandle(st-&gt;window);
-    init.platformData.ndt  = nativeDisplayHandle(st-&gt;window);
-    init.resolution.width  = (uint32_t)st-&gt;width;
-    init.resolution.height = (uint32_t)st-&gt;height;
-    init.resolution.reset  = BGFX_RESET_VSYNC;
-    if (!bgfx::init(init)) return fail("bgfx::init");
+    if (!initBgfx(st-&gt;window)) return fail("bgfx::init");
+    st-&gt;ready = true;
 
     bgfx::setViewClear(0, BGFX_CLEAR_COLOR | BGFX_CLEAR_DEPTH, 0x101020ff, 1.0f, 0);
 
@@ -296,7 +371,9 @@ SDL_AppResult SDL_AppEvent(void *appstate, SDL_Event *e)
     }
     if (e-&gt;type == SDL_EVENT_WINDOW_PIXEL_SIZE_CHANGED) {
         st-&gt;width = e-&gt;window.data1; st-&gt;height = e-&gt;window.data2;
-        bgfx::reset((uint32_t)st-&gt;width, (uint32_t)st-&gt;height, BGFX_RESET_VSYNC);
+        bgfx::SwapChain sc;                          // fields we don't set keep their value
+        describeWindow(st-&gt;window, sc);
+        bgfx::reset(BGFX_RESET_VSYNC, &amp;sc);
     }
     return SDL_APP_CONTINUE;
 }
@@ -342,7 +419,7 @@ void SDL_AppQuit(void *appstate, SDL_AppResult)
     if (bgfx::isValid(st-&gt;ibh))      bgfx::destroy(st-&gt;ibh);
     if (bgfx::isValid(st-&gt;vbh))      bgfx::destroy(st-&gt;vbh);
     if (bgfx::isValid(st-&gt;program))  bgfx::destroy(st-&gt;program);
-    bgfx::shutdown();
+    if (st-&gt;ready) bgfx::shutdown();
     SDL_DestroyWindow(st-&gt;window);
     delete st;
 }
@@ -357,7 +434,20 @@ void SDL_AppQuit(void *appstate, SDL_AppResult)
 </section>
 
 <section>
-    <h2>Try it yourself</h2>
+    <h2 id="shader-files">Shader files</h2>
+    <p>
+        This recipe's shaders go in <code>shaders/bgfx/17/</code>. Save each shader
+        shown above under the name in its header, or unzip
+        <a href="shaders.zip" download>shaders.zip</a> in the project root to get every
+        recipe's at once. Then compile them (<a href="04-shaders-with-shaderc.html">recipe
+        04</a> explains how):
+    </p>
+<pre><code class="language-bash">bash shaders/bgfx/build.sh 17
+</code></pre>
+</section>
+
+<section>
+    <h2 id="try-it-yourself">Try it yourself</h2>
     <ol>
         <li>Put a reflective object in the centre: draw a sphere or cube with normals, compute <code>vec3 r = reflect(normalize(v_worldPos - u_eye.xyz), normalize(v_normal));</code> in its fragment shader and sample the same cubemap with <code>r</code> — instant chrome.</li>
         <li>Animate a day/night tint: pass a time-driven colour in a <code>u_skyTint</code> uniform and multiply it into <code>gl_FragColor</code>, dimming toward the <code>-Y</code> (down) face.</li>
@@ -366,7 +456,7 @@ void SDL_AppQuit(void *appstate, SDL_AppResult)
     </ol>
 </section>
 
-<nav class="footnav">
+<nav class="footnav" aria-label="Recipes">
     <a href="16-compute-shaders.html">← Prev: Compute Shaders</a>
     <a href="index.html">Index</a>
     <a href="18-normal-mapping.html">Next: Normal Mapping →</a>
@@ -378,8 +468,5 @@ void SDL_AppQuit(void *appstate, SDL_AppResult)
     <a href="../index.html">SDL3 Recipes</a> · <a href="index.html">bgfx Track</a> · Recipe 17
 </footer>
 
-<script src="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/prism.min.js"></script>
-<script src="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/components/prism-c.min.js"></script>
-<script src="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/components/prism-cpp.min.js"></script>
 </body>
 </html>

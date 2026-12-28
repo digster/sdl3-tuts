@@ -4,18 +4,36 @@
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <title>18 · Normal Mapping — bgfx Track — SDL3 Recipes</title>
+    <meta name="description" content="Fake the bumps. A flat quad gains brick-like relief by perturbing its per-pixel normal from a texture — tangent space, a TBN matrix, and Blinn-Phong doing the rest.">
+    <link rel="canonical" href="https://digster.github.io/sdl3-tuts/bgfx/18-normal-mapping.html">
+    <link rel="icon" href="../favicon.svg" type="image/svg+xml">
+    <meta property="og:type" content="article">
+    <meta property="og:site_name" content="SDL3 Recipes">
+    <meta property="og:title" content="18 · Normal Mapping — bgfx Track — SDL3 Recipes">
+    <meta property="og:description" content="Fake the bumps. A flat quad gains brick-like relief by perturbing its per-pixel normal from a texture — tangent space, a TBN matrix, and Blinn-Phong doing the rest.">
+    <meta property="og:url" content="https://digster.github.io/sdl3-tuts/bgfx/18-normal-mapping.html">
+    <meta property="og:image" content="https://digster.github.io/sdl3-tuts/bgfx/img/18.webp">
+    <meta name="twitter:card" content="summary_large_image">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/prism/1.30.0/themes/prism-tomorrow.min.css" integrity="sha384-wFjoQjtV1y5jVHbt0p35Ui8aV8GVpEZkyF99OXWqP/eNJDU93D3Ugxkoyh6Y2I4A" crossorigin="anonymous">
     <link rel="stylesheet" href="../style.css">
-    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/themes/prism-tomorrow.min.css">
+    <script defer src="https://cdnjs.cloudflare.com/ajax/libs/prism/1.30.0/prism.min.js" integrity="sha384-xAgN7OCsK5s0d3G18tqRYrxy8hWsPA14E26TMh7Mi9ZM09vaz4EA0DBTl+80F5yC" crossorigin="anonymous"></script>
+    <script defer src="https://cdnjs.cloudflare.com/ajax/libs/prism/1.30.0/components/prism-c.min.js" integrity="sha384-gaD4ncierlmWk42Z3BmTp37/z+Dqt8V4Wf74UjTvFeo+M+SgnEI6Ysd98pWhksQv" crossorigin="anonymous"></script>
+    <script defer src="https://cdnjs.cloudflare.com/ajax/libs/prism/1.30.0/components/prism-cpp.min.js" integrity="sha384-NiOrAquf32LSG3Vuig99LKS03EZPUuM8a51NOp+XXsqx08hUVo3wbNWALY7K/2J8" crossorigin="anonymous"></script>
+    <script defer src="https://cdnjs.cloudflare.com/ajax/libs/prism/1.30.0/components/prism-glsl.min.js" integrity="sha384-pVTxhwiBtNI5Ft7QtXG/tusDcSM4EdV8GKzHytqK5M+rMWbpPRCvDGqjoF70fa21" crossorigin="anonymous"></script>
+    <script defer src="https://cdnjs.cloudflare.com/ajax/libs/prism/1.30.0/components/prism-bash.min.js" integrity="sha384-9WmlN8ABpoFSSHvBGGjhvB3E/D8UkNB9HpLJjBQFC2VSQsM1odiQDv4NbEo+7l15" crossorigin="anonymous"></script>
+    <script defer src="../site.js"></script>
 </head>
 <body>
 
-<nav class="topnav">
+<a class="skip-link" href="#main">Skip to content</a>
+
+<nav class="topnav" aria-label="Breadcrumb">
     <a href="../index.html">SDL3 Recipes</a> ›
     <a href="index.html">bgfx Track</a> ›
     <span>18. Normal Mapping</span>
 </nav>
 
-<main>
+<main id="main">
 
 <header class="recipe-header">
     <span class="badge badge-advanced">Advanced</span>
@@ -25,10 +43,14 @@
         per-pixel normal from a texture — tangent space, a TBN matrix, and
         Blinn-Phong doing the rest.
     </p>
+    <p class="jump"><a href="#complete-listing">Jump to the complete listing</a></p>
+    <figure class="shot">
+        <img src="img/18.webp" width="960" height="540" alt="A flat panel that looks like a real brick wall, with light catching the mortar lines.">
+    </figure>
 </header>
 
 <section>
-    <h2>What you'll learn</h2>
+    <h2 id="what-youll-learn">What you'll learn</h2>
     <ul>
         <li>Why surface detail lives in <strong>tangent space</strong>, and what the per-vertex tangent buys you.</li>
         <li>Adding <code>bgfx::Attrib::Normal</code> and <code>bgfx::Attrib::Tangent</code> to the layout and to <code>varying.def.sc</code>.</li>
@@ -39,7 +61,7 @@
 </section>
 
 <section>
-    <h2>Prerequisites</h2>
+    <h2 id="prerequisites">Prerequisites</h2>
     <p>
         Textures and sampler uniforms from <a href="09-textures-and-samplers.html">recipe
         09</a>, and the diffuse lighting introduced in the
@@ -50,9 +72,9 @@
 </section>
 
 <section>
-    <h2>Walkthrough</h2>
+    <h2 id="walkthrough">Walkthrough</h2>
 
-    <h3>Why tangent space</h3>
+    <h3 id="why-tangent-space">Why tangent space</h3>
     <p>
         A normal map stores a perturbed surface normal per texel. But stored in
         <em>what</em> frame? If we baked world-space normals into the texture, the
@@ -64,7 +86,7 @@
         oriented — we just need the per-fragment transform back into world space.
     </p>
 
-    <h3>The extra attributes</h3>
+    <h3 id="the-extra-attributes">The extra attributes</h3>
     <p>
         Lighting already needed a normal (recipe 12). Tangent-space lighting adds
         one more per-vertex vector: the <strong>tangent</strong>, pointing along
@@ -86,8 +108,7 @@ st-&gt;layout.begin()
     .end();
 </code></pre>
     <p>The matching <code>varying.def.sc</code>:</p>
-<pre><code># varying.def.sc (normal mapping)
-vec3 v_wpos      : TEXCOORD0;
+<pre data-file="shaders/bgfx/18/varying.def.sc"><code class="language-glsl">vec3 v_wpos      : TEXCOORD0;
 vec2 v_texcoord0 : TEXCOORD1;
 vec3 v_tangent   : TEXCOORD2;
 vec3 v_bitangent : TEXCOORD3;
@@ -99,7 +120,7 @@ vec3 a_tangent   : TANGENT;
 vec2 a_texcoord0 : TEXCOORD0;
 </code></pre>
 
-    <h3>A normal map, built procedurally</h3>
+    <h3 id="a-normal-map-built-procedurally">A normal map, built procedurally</h3>
     <p>
         A normal map is an ordinary <code>RGBA8</code> texture whose RGB encodes a
         unit normal: each channel maps <code>[-1,1]</code> onto <code>[0,255]</code>
@@ -142,15 +163,14 @@ static bgfx::TextureHandle makeBrickNormalMap() {
 }
 </code></pre>
 
-    <h3>TBN in the vertex shader, lighting in the fragment</h3>
+    <h3 id="tbn-in-the-vertex-shader-lighting-in-the-fragment">TBN in the vertex shader, lighting in the fragment</h3>
     <p>
         The vertex shader rotates normal, tangent and bitangent into world space —
         those three vectors <em>are</em> the columns of the TBN basis. The
         fragment shader samples the map, decodes the texel to a tangent-space
         normal, transforms it into world space with TBN, and runs Blinn-Phong.
     </p>
-<pre><code># vs_normalmap.sc
-$input  a_position, a_normal, a_tangent, a_texcoord0
+<pre data-file="shaders/bgfx/18/vs_normalmap.sc"><code class="language-glsl">$input  a_position, a_normal, a_tangent, a_texcoord0
 $output v_wpos, v_texcoord0, v_tangent, v_bitangent, v_normal
 #include "bgfx_shader.sh"
 void main() {
@@ -165,8 +185,7 @@ void main() {
     v_texcoord0  = a_texcoord0;
 }
 </code></pre>
-<pre><code># fs_normalmap.sc
-$input v_wpos, v_texcoord0, v_tangent, v_bitangent, v_normal
+<pre data-file="shaders/bgfx/18/fs_normalmap.sc"><code class="language-glsl">$input v_wpos, v_texcoord0, v_tangent, v_bitangent, v_normal
 #include "bgfx_shader.sh"
 SAMPLER2D(s_normal, 0);
 uniform vec4 u_lightPos;        // .xyz = world-space light position
@@ -206,37 +225,101 @@ void main() {
 </section>
 
 <section>
-    <h2>Complete listing</h2>
+    <h2 id="complete-listing">Complete listing</h2>
     <p>
-        The native-handle / <code>loadProgram</code> helpers are unchanged from
-        recipe 03 (elided). We draw a single tilted quad so the relief is easy to
+        We draw a single tilted quad so the relief is easy to
         read; the same shaders work on any mesh that carries tangents.
     </p>
 <pre><code class="language-cpp">/*
  * bgfx/18-normal-mapping.cpp — tangent-space normal mapping on a lit quad.
- * Native-handle + loadProgram helpers identical to recipe 03 (elided).
  * Shaders: vs_normalmap / fs_normalmap.
  */
 #define SDL_MAIN_USE_CALLBACKS 1
 #include &lt;SDL3/SDL.h&gt;
 #include &lt;SDL3/SDL_main.h&gt;
 #include &lt;bgfx/bgfx.h&gt;
-#include &lt;bgfx/platform.h&gt;
 #include &lt;bx/math.h&gt;
 #include &lt;cstdint&gt;
 
-static void *nativeWindowHandle(SDL_Window *);
-static void *nativeDisplayHandle(SDL_Window *);
-static bgfx::ProgramHandle loadProgram(const char *vs, const char *fs);
+// ---- SDL3 &lt;-&gt; bgfx glue: the same in every recipe, explained in recipe 01 ----
+
+// Fill in the SDL window in bgfx's terms: native handles plus the size in pixels.
+// Everything else in sc is left alone.
+static void describeWindow(SDL_Window *window, bgfx::SwapChain &amp;sc)
+{
+    SDL_PropertiesID props = SDL_GetWindowProperties(window);
+#if defined(SDL_PLATFORM_MACOS)
+    sc.nwh = SDL_GetPointerProperty(props, SDL_PROP_WINDOW_COCOA_WINDOW_POINTER, nullptr);
+#elif defined(SDL_PLATFORM_WIN32)
+    sc.nwh = SDL_GetPointerProperty(props, SDL_PROP_WINDOW_WIN32_HWND_POINTER, nullptr);
+#elif defined(SDL_PLATFORM_LINUX)
+    if (SDL_strcmp(SDL_GetCurrentVideoDriver(), "wayland") == 0) {
+        sc.nwh = SDL_GetPointerProperty(props, SDL_PROP_WINDOW_WAYLAND_SURFACE_POINTER, nullptr);
+        sc.ndt = SDL_GetPointerProperty(props, SDL_PROP_WINDOW_WAYLAND_DISPLAY_POINTER, nullptr);
+    } else {                                         // an X11 window is an integer id
+        sc.nwh = (void *)(uintptr_t)SDL_GetNumberProperty(props, SDL_PROP_WINDOW_X11_WINDOW_NUMBER, 0);
+        sc.ndt = SDL_GetPointerProperty(props, SDL_PROP_WINDOW_X11_DISPLAY_POINTER, nullptr);
+    }
+#endif
+    int w = 0, h = 0;
+    SDL_GetWindowSizeInPixels(window, &amp;w, &amp;h);
+    sc.width = (uint32_t)w; sc.height = (uint32_t)h;
+}
+
+static bool initBgfx(SDL_Window *window)
+{
+    bgfx::renderFrame();                             // before init(): stay on this thread
+
+    bgfx::Init init;
+    init.type  = bgfx::RendererType::Count;          // let bgfx pick the backend
+    init.reset = BGFX_RESET_VSYNC;
+    describeWindow(window, init.swapChain);          // keeps Init's defaults, e.g. a depth buffer
+    if (SDL_strcmp(SDL_GetCurrentVideoDriver(), "wayland") == 0)
+        init.platformData.type = bgfx::NativeWindowHandleType::Wayland;
+    return bgfx::init(init);
+}
+
+// ---- shader loading: the same in every recipe, explained in recipe 03 ----
+
+static bgfx::ShaderHandle loadShader(const char *name)
+{
+    const char *api = "spirv";                       // Vulkan
+    switch (bgfx::getRendererType()) {
+        case bgfx::RendererType::Metal:      api = "metal"; break;
+        case bgfx::RendererType::Direct3D11: api = "dxbc";  break;
+        case bgfx::RendererType::Direct3D12: api = "dxil";  break;
+        case bgfx::RendererType::OpenGL:     api = "glsl";  break;
+        default: break;
+    }
+    char path[96];
+    SDL_snprintf(path, sizeof(path), "shaders/bgfx/18/%s/%s.bin", api, name);
+    size_t size = 0;
+    void *data = SDL_LoadFile(path, &amp;size);
+    if (!data) {
+        SDL_Log("missing %s - run: bash shaders/bgfx/build.sh 18", path);
+        return BGFX_INVALID_HANDLE;
+    }
+    const bgfx::Memory *mem = bgfx::copy(data, (uint32_t)size);
+    SDL_free(data);
+    return bgfx::createShader(mem);
+}
+
+static bgfx::ProgramHandle loadProgram(const char *vs, const char *fs)
+{
+    bgfx::ShaderHandle vsh = loadShader(vs), fsh = loadShader(fs);
+    if (!bgfx::isValid(vsh) || !bgfx::isValid(fsh)) return BGFX_INVALID_HANDLE;
+    return bgfx::createProgram(vsh, fsh, true);      // true: the program owns its shaders
+}
 
 struct PNTUVertex { float px,py,pz; float nx,ny,nz; float tx,ty,tz; float u,v; };
 
-// A quad in the XY plane: normal +Z, tangent +X, bitangent +Y.
+// A quad in the XY plane facing the camera at -Z: normal -Z, tangent +X (the u
+// direction). The shader derives the bitangent, cross(N, T) = -Y, which is +v.
 static const PNTUVertex kQuad[4] = {
-    { -2.0f, -2.0f, 0.0f,  0,0,1,  1,0,0,  0.0f, 1.0f },
-    {  2.0f, -2.0f, 0.0f,  0,0,1,  1,0,0,  1.0f, 1.0f },
-    {  2.0f,  2.0f, 0.0f,  0,0,1,  1,0,0,  1.0f, 0.0f },
-    { -2.0f,  2.0f, 0.0f,  0,0,1,  1,0,0,  0.0f, 0.0f },
+    { -2.0f, -2.0f, 0.0f,  0,0,-1,  1,0,0,  0.0f, 1.0f },
+    {  2.0f, -2.0f, 0.0f,  0,0,-1,  1,0,0,  1.0f, 1.0f },
+    {  2.0f,  2.0f, 0.0f,  0,0,-1,  1,0,0,  1.0f, 0.0f },
+    { -2.0f,  2.0f, 0.0f,  0,0,-1,  1,0,0,  0.0f, 0.0f },
 };
 static const uint16_t kIdx[6] = { 0, 1, 2,  0, 2, 3 };
 
@@ -282,6 +365,7 @@ struct AppState {
     bgfx::UniformHandle      u_lightPos = BGFX_INVALID_HANDLE;
     bgfx::UniformHandle      u_eyePos   = BGFX_INVALID_HANDLE;
     Uint64                   startNs = 0;
+    bool ready = false;                              // set once bgfx::init succeeds
 };
 
 static SDL_AppResult fail(const char *what) { SDL_Log("%s: %s", what, SDL_GetError()); return SDL_APP_FAILURE; }
@@ -297,15 +381,8 @@ SDL_AppResult SDL_AppInit(void **appstate, int, char *[])
     if (!st-&gt;window) return fail("SDL_CreateWindow");
     SDL_GetWindowSizeInPixels(st-&gt;window, &amp;st-&gt;width, &amp;st-&gt;height);
 
-    bgfx::renderFrame();
-    bgfx::Init init;
-    init.type              = bgfx::RendererType::Count;
-    init.platformData.nwh  = nativeWindowHandle(st-&gt;window);
-    init.platformData.ndt  = nativeDisplayHandle(st-&gt;window);
-    init.resolution.width  = (uint32_t)st-&gt;width;
-    init.resolution.height = (uint32_t)st-&gt;height;
-    init.resolution.reset  = BGFX_RESET_VSYNC;
-    if (!bgfx::init(init)) return fail("bgfx::init");
+    if (!initBgfx(st-&gt;window)) return fail("bgfx::init");
+    st-&gt;ready = true;
 
     bgfx::setViewClear(0, BGFX_CLEAR_COLOR | BGFX_CLEAR_DEPTH, 0x0d1226ff, 1.0f, 0);
 
@@ -334,7 +411,9 @@ SDL_AppResult SDL_AppEvent(void *appstate, SDL_Event *e)
     if (e-&gt;type == SDL_EVENT_KEY_DOWN &amp;&amp; e-&gt;key.scancode == SDL_SCANCODE_ESCAPE) return SDL_APP_SUCCESS;
     if (e-&gt;type == SDL_EVENT_WINDOW_PIXEL_SIZE_CHANGED) {
         st-&gt;width = e-&gt;window.data1; st-&gt;height = e-&gt;window.data2;
-        bgfx::reset((uint32_t)st-&gt;width, (uint32_t)st-&gt;height, BGFX_RESET_VSYNC);
+        bgfx::SwapChain sc;                          // fields we don't set keep their value
+        describeWindow(st-&gt;window, sc);
+        bgfx::reset(BGFX_RESET_VSYNC, &amp;sc);
     }
     return SDL_APP_CONTINUE;
 }
@@ -385,7 +464,7 @@ void SDL_AppQuit(void *appstate, SDL_AppResult)
     if (bgfx::isValid(st-&gt;ibh))        bgfx::destroy(st-&gt;ibh);
     if (bgfx::isValid(st-&gt;vbh))        bgfx::destroy(st-&gt;vbh);
     if (bgfx::isValid(st-&gt;program))    bgfx::destroy(st-&gt;program);
-    bgfx::shutdown();
+    if (st-&gt;ready) bgfx::shutdown();
     SDL_DestroyWindow(st-&gt;window);
     delete st;
 }
@@ -393,7 +472,20 @@ void SDL_AppQuit(void *appstate, SDL_AppResult)
 </section>
 
 <section>
-    <h2>Try it yourself</h2>
+    <h2 id="shader-files">Shader files</h2>
+    <p>
+        This recipe's shaders go in <code>shaders/bgfx/18/</code>. Save each shader
+        shown above under the name in its header, or unzip
+        <a href="shaders.zip" download>shaders.zip</a> in the project root to get every
+        recipe's at once. Then compile them (<a href="04-shaders-with-shaderc.html">recipe
+        04</a> explains how):
+    </p>
+<pre><code class="language-bash">bash shaders/bgfx/build.sh 18
+</code></pre>
+</section>
+
+<section>
+    <h2 id="try-it-yourself">Try it yourself</h2>
     <ol>
         <li>Toggle the map off to compare: branch the fragment shader on a <code>u_params.x</code> flag between the decoded <code>N</code> and the raw geometric <code>v_normal</code>. With the map off the quad is dead flat — proof the relief is entirely in the texture.</li>
         <li>Scale the bump strength: after decoding, do <code>nTS.xy *= u_params.y; nTS = normalize(nTS);</code>. Values above 1 exaggerate the grooves; below 1 flattens them.</li>
@@ -402,7 +494,7 @@ void SDL_AppQuit(void *appstate, SDL_AppResult)
     </ol>
 </section>
 
-<nav class="footnav">
+<nav class="footnav" aria-label="Recipes">
     <a href="17-skybox-and-cubemaps.html">← Prev: Skybox &amp; Cubemaps</a>
     <a href="index.html">Index</a>
     <a href="19-shadow-mapping.html">Next: Shadow Mapping →</a>
@@ -414,8 +506,5 @@ void SDL_AppQuit(void *appstate, SDL_AppResult)
     <a href="../index.html">SDL3 Recipes</a> · <a href="index.html">bgfx Track</a> · Recipe 18
 </footer>
 
-<script src="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/prism.min.js"></script>
-<script src="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/components/prism-c.min.js"></script>
-<script src="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/components/prism-cpp.min.js"></script>
 </body>
 </html>

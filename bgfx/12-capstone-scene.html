@@ -4,18 +4,36 @@
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <title>12 · Capstone Scene — bgfx Track — SDL3 Recipes</title>
+    <meta name="description" content="Everything in one file: an instanced grid of textured cubes with diffuse lighting, a mouse-orbit camera built from SDL3 input, and the live stats overlay. The track&#x27;s send-off.">
+    <link rel="canonical" href="https://digster.github.io/sdl3-tuts/bgfx/12-capstone-scene.html">
+    <link rel="icon" href="../favicon.svg" type="image/svg+xml">
+    <meta property="og:type" content="article">
+    <meta property="og:site_name" content="SDL3 Recipes">
+    <meta property="og:title" content="12 · Capstone Scene — bgfx Track — SDL3 Recipes">
+    <meta property="og:description" content="Everything in one file: an instanced grid of textured cubes with diffuse lighting, a mouse-orbit camera built from SDL3 input, and the live stats overlay. The track&#x27;s send-off.">
+    <meta property="og:url" content="https://digster.github.io/sdl3-tuts/bgfx/12-capstone-scene.html">
+    <meta property="og:image" content="https://digster.github.io/sdl3-tuts/bgfx/img/12.webp">
+    <meta name="twitter:card" content="summary_large_image">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/prism/1.30.0/themes/prism-tomorrow.min.css" integrity="sha384-wFjoQjtV1y5jVHbt0p35Ui8aV8GVpEZkyF99OXWqP/eNJDU93D3Ugxkoyh6Y2I4A" crossorigin="anonymous">
     <link rel="stylesheet" href="../style.css">
-    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/themes/prism-tomorrow.min.css">
+    <script defer src="https://cdnjs.cloudflare.com/ajax/libs/prism/1.30.0/prism.min.js" integrity="sha384-xAgN7OCsK5s0d3G18tqRYrxy8hWsPA14E26TMh7Mi9ZM09vaz4EA0DBTl+80F5yC" crossorigin="anonymous"></script>
+    <script defer src="https://cdnjs.cloudflare.com/ajax/libs/prism/1.30.0/components/prism-c.min.js" integrity="sha384-gaD4ncierlmWk42Z3BmTp37/z+Dqt8V4Wf74UjTvFeo+M+SgnEI6Ysd98pWhksQv" crossorigin="anonymous"></script>
+    <script defer src="https://cdnjs.cloudflare.com/ajax/libs/prism/1.30.0/components/prism-cpp.min.js" integrity="sha384-NiOrAquf32LSG3Vuig99LKS03EZPUuM8a51NOp+XXsqx08hUVo3wbNWALY7K/2J8" crossorigin="anonymous"></script>
+    <script defer src="https://cdnjs.cloudflare.com/ajax/libs/prism/1.30.0/components/prism-glsl.min.js" integrity="sha384-pVTxhwiBtNI5Ft7QtXG/tusDcSM4EdV8GKzHytqK5M+rMWbpPRCvDGqjoF70fa21" crossorigin="anonymous"></script>
+    <script defer src="https://cdnjs.cloudflare.com/ajax/libs/prism/1.30.0/components/prism-bash.min.js" integrity="sha384-9WmlN8ABpoFSSHvBGGjhvB3E/D8UkNB9HpLJjBQFC2VSQsM1odiQDv4NbEo+7l15" crossorigin="anonymous"></script>
+    <script defer src="../site.js"></script>
 </head>
 <body>
 
-<nav class="topnav">
+<a class="skip-link" href="#main">Skip to content</a>
+
+<nav class="topnav" aria-label="Breadcrumb">
     <a href="../index.html">SDL3 Recipes</a> ›
     <a href="index.html">bgfx Track</a> ›
     <span>12. Capstone Scene</span>
 </nav>
 
-<main>
+<main id="main">
 
 <header class="recipe-header">
     <span class="badge badge-advanced">Advanced</span>
@@ -25,10 +43,14 @@
         lighting, a mouse-orbit camera built from SDL3 input, and the live stats
         overlay. The track's send-off.
     </p>
+    <p class="jump"><a href="#complete-listing">Jump to the complete listing</a></p>
+    <figure class="shot">
+        <img src="img/12.webp" width="960" height="540" alt="An angled wall of sixty-four small textured, lit cubes.">
+    </figure>
 </header>
 
 <section>
-    <h2>What you'll learn</h2>
+    <h2 id="what-youll-learn">What you'll learn</h2>
     <ul>
         <li>Combining instancing (11), textures (09) and depth (08) in a single draw.</li>
         <li>A 24-vertex cube carrying per-face <strong>normals</strong> and UVs — the data lighting needs.</li>
@@ -39,7 +61,7 @@
 </section>
 
 <section>
-    <h2>Prerequisites</h2>
+    <h2 id="prerequisites">Prerequisites</h2>
     <p>
         The whole track, really — but especially instancing
         (<a href="11-instancing.html">11</a>), textures
@@ -50,9 +72,9 @@
 </section>
 
 <section>
-    <h2>Walkthrough</h2>
+    <h2 id="walkthrough">Walkthrough</h2>
 
-    <h3>A cube that can be lit</h3>
+    <h3 id="a-cube-that-can-be-lit">A cube that can be lit</h3>
     <p>
         The 8-vertex cube from recipe 07 can't be lit: a corner shared by three
         faces can't have three different normals. Lighting needs
@@ -60,15 +82,14 @@
         own flat normal and its own UVs. We generate them once at startup.
     </p>
 
-    <h3>Lighting in the shader</h3>
+    <h3 id="lighting-in-the-shader">Lighting in the shader</h3>
     <p>
         Classic Lambert diffuse: brightness is <code>max(dot(N, L), 0)</code>,
         plus a constant ambient term so faces away from the light aren't pure
         black. The normal must be rotated into world space by the
         <em>per-instance</em> model matrix — the same one we use for position.
     </p>
-<pre><code># vs_capstone.sc
-$input  a_position, a_normal, a_texcoord0, i_data0, i_data1, i_data2, i_data3
+<pre data-file="shaders/bgfx/12/vs_capstone.sc"><code class="language-glsl">$input  a_position, a_normal, a_texcoord0, i_data0, i_data1, i_data2, i_data3
 $output v_normal, v_texcoord0
 #include "bgfx_shader.sh"
 void main() {
@@ -79,8 +100,7 @@ void main() {
     v_texcoord0  = a_texcoord0;
 }
 </code></pre>
-<pre><code># fs_capstone.sc
-$input v_normal, v_texcoord0
+<pre data-file="shaders/bgfx/12/fs_capstone.sc"><code class="language-glsl">$input v_normal, v_texcoord0
 #include "bgfx_shader.sh"
 SAMPLER2D(s_texColor, 0);
 uniform vec4 u_lightDir;        // .xyz = direction to the light
@@ -93,7 +113,7 @@ void main() {
 }
 </code></pre>
 
-    <h3>The orbit camera, from SDL3 events</h3>
+    <h3 id="the-orbit-camera-from-sdl3-events">The orbit camera, from SDL3 events</h3>
     <p>
         No camera helper — just yaw/pitch/distance updated from raw SDL3 events,
         exactly the input model of <a href="../2d/03-handling-input.html">2D
@@ -119,12 +139,10 @@ const bx::Vec3 eye = {
 </section>
 
 <section>
-    <h2>Complete listing</h2>
+    <h2 id="complete-listing">Complete listing</h2>
     <p>
-        Native-handle + <code>loadProgram</code> helpers and
-        <code>makeCheckerboard</code> are from recipes 03 and 09 (elided). This
-        is the longest file in the track — and it's still the same four
-        callbacks you started with in recipe 01.
+        A long file, but look at its shape: the glue from recipes 01 and 03, the
+        checkerboard from recipe 09, and the same four callbacks you started with.
     </p>
 <pre><code class="language-cpp">/*
  * bgfx/12-capstone-scene.cpp — instanced, textured, lit cubes + orbit camera.
@@ -134,14 +152,93 @@ const bx::Vec3 eye = {
 #include &lt;SDL3/SDL.h&gt;
 #include &lt;SDL3/SDL_main.h&gt;
 #include &lt;bgfx/bgfx.h&gt;
-#include &lt;bgfx/platform.h&gt;
 #include &lt;bx/math.h&gt;
 #include &lt;cstdint&gt;
 
-static void *nativeWindowHandle(SDL_Window *);
-static void *nativeDisplayHandle(SDL_Window *);
-static bgfx::ProgramHandle loadProgram(const char *vs, const char *fs);
-static bgfx::TextureHandle makeCheckerboard();   // recipe 09
+// ---- SDL3 &lt;-&gt; bgfx glue: the same in every recipe, explained in recipe 01 ----
+
+// Fill in the SDL window in bgfx's terms: native handles plus the size in pixels.
+// Everything else in sc is left alone.
+static void describeWindow(SDL_Window *window, bgfx::SwapChain &amp;sc)
+{
+    SDL_PropertiesID props = SDL_GetWindowProperties(window);
+#if defined(SDL_PLATFORM_MACOS)
+    sc.nwh = SDL_GetPointerProperty(props, SDL_PROP_WINDOW_COCOA_WINDOW_POINTER, nullptr);
+#elif defined(SDL_PLATFORM_WIN32)
+    sc.nwh = SDL_GetPointerProperty(props, SDL_PROP_WINDOW_WIN32_HWND_POINTER, nullptr);
+#elif defined(SDL_PLATFORM_LINUX)
+    if (SDL_strcmp(SDL_GetCurrentVideoDriver(), "wayland") == 0) {
+        sc.nwh = SDL_GetPointerProperty(props, SDL_PROP_WINDOW_WAYLAND_SURFACE_POINTER, nullptr);
+        sc.ndt = SDL_GetPointerProperty(props, SDL_PROP_WINDOW_WAYLAND_DISPLAY_POINTER, nullptr);
+    } else {                                         // an X11 window is an integer id
+        sc.nwh = (void *)(uintptr_t)SDL_GetNumberProperty(props, SDL_PROP_WINDOW_X11_WINDOW_NUMBER, 0);
+        sc.ndt = SDL_GetPointerProperty(props, SDL_PROP_WINDOW_X11_DISPLAY_POINTER, nullptr);
+    }
+#endif
+    int w = 0, h = 0;
+    SDL_GetWindowSizeInPixels(window, &amp;w, &amp;h);
+    sc.width = (uint32_t)w; sc.height = (uint32_t)h;
+}
+
+static bool initBgfx(SDL_Window *window)
+{
+    bgfx::renderFrame();                             // before init(): stay on this thread
+
+    bgfx::Init init;
+    init.type  = bgfx::RendererType::Count;          // let bgfx pick the backend
+    init.reset = BGFX_RESET_VSYNC;
+    describeWindow(window, init.swapChain);          // keeps Init's defaults, e.g. a depth buffer
+    if (SDL_strcmp(SDL_GetCurrentVideoDriver(), "wayland") == 0)
+        init.platformData.type = bgfx::NativeWindowHandleType::Wayland;
+    return bgfx::init(init);
+}
+
+// ---- shader loading: the same in every recipe, explained in recipe 03 ----
+
+static bgfx::ShaderHandle loadShader(const char *name)
+{
+    const char *api = "spirv";                       // Vulkan
+    switch (bgfx::getRendererType()) {
+        case bgfx::RendererType::Metal:      api = "metal"; break;
+        case bgfx::RendererType::Direct3D11: api = "dxbc";  break;
+        case bgfx::RendererType::Direct3D12: api = "dxil";  break;
+        case bgfx::RendererType::OpenGL:     api = "glsl";  break;
+        default: break;
+    }
+    char path[96];
+    SDL_snprintf(path, sizeof(path), "shaders/bgfx/12/%s/%s.bin", api, name);
+    size_t size = 0;
+    void *data = SDL_LoadFile(path, &amp;size);
+    if (!data) {
+        SDL_Log("missing %s - run: bash shaders/bgfx/build.sh 12", path);
+        return BGFX_INVALID_HANDLE;
+    }
+    const bgfx::Memory *mem = bgfx::copy(data, (uint32_t)size);
+    SDL_free(data);
+    return bgfx::createShader(mem);
+}
+
+static bgfx::ProgramHandle loadProgram(const char *vs, const char *fs)
+{
+    bgfx::ShaderHandle vsh = loadShader(vs), fsh = loadShader(fs);
+    if (!bgfx::isValid(vsh) || !bgfx::isValid(fsh)) return BGFX_INVALID_HANDLE;
+    return bgfx::createProgram(vsh, fsh, true);      // true: the program owns its shaders
+}
+
+static bgfx::TextureHandle makeCheckerboard()
+{
+    const uint32_t kSize = 256, kCell = 32;
+    uint32_t *pixels = (uint32_t *)SDL_malloc(kSize * kSize * 4);
+    for (uint32_t y = 0; y &lt; kSize; ++y)
+        for (uint32_t x = 0; x &lt; kSize; ++x) {
+            bool dark = ((x / kCell) ^ (y / kCell)) &amp; 1;
+            pixels[y * kSize + x] = dark ? 0xffe5464f : 0xfff7f2f0;
+        }
+    const bgfx::Memory *mem = bgfx::copy(pixels, kSize * kSize * 4);
+    SDL_free(pixels);
+    return bgfx::createTexture2D((uint16_t)kSize, (uint16_t)kSize, false, 1,
+                                 bgfx::TextureFormat::RGBA8, 0, mem);
+}
 
 // 24-vertex unit cube: position, normal, uv. Four verts per face.
 struct PNUVertex { float px, py, pz; float nx, ny, nz; float u, v; };
@@ -160,11 +257,11 @@ static const PNUVertex kCube[24] = {
     {-1,-1,-1,  0,-1, 0, 0,1}, { 1,-1,-1,  0,-1, 0, 1,1}, { 1,-1, 1,  0,-1, 0, 1,0}, {-1,-1, 1,  0,-1, 0, 0,0},
 };
 static uint16_t kCubeIdx[36];
-static void buildIndices() {                 // 6 indices per face: 0,1,2, 0,2,3
+static void buildIndices() {                 // 0,2,1, 0,3,2: counter-clockwise from outside
     for (uint16_t f = 0; f &lt; 6; ++f) {
         uint16_t b = f * 4, *o = &amp;kCubeIdx[f * 6];
-        o[0]=b; o[1]=(uint16_t)(b+1); o[2]=(uint16_t)(b+2);
-        o[3]=b; o[4]=(uint16_t)(b+2); o[5]=(uint16_t)(b+3);
+        o[0]=b; o[1]=(uint16_t)(b+2); o[2]=(uint16_t)(b+1);
+        o[3]=b; o[4]=(uint16_t)(b+3); o[5]=(uint16_t)(b+2);
     }
 }
 
@@ -182,6 +279,7 @@ struct AppState {
     bool                     stats = false;
     Uint64                   startNs = 0, lastNs = 0;
     double                   dtMs = 0.0;
+    bool ready = false;                              // set once bgfx::init succeeds
 };
 
 static SDL_AppResult fail(const char *what) { SDL_Log("%s: %s", what, SDL_GetError()); return SDL_APP_FAILURE; }
@@ -197,15 +295,8 @@ SDL_AppResult SDL_AppInit(void **appstate, int, char *[])
     if (!st-&gt;window) return fail("SDL_CreateWindow");
     SDL_GetWindowSizeInPixels(st-&gt;window, &amp;st-&gt;width, &amp;st-&gt;height);
 
-    bgfx::renderFrame();
-    bgfx::Init init;
-    init.type              = bgfx::RendererType::Count;
-    init.platformData.nwh  = nativeWindowHandle(st-&gt;window);
-    init.platformData.ndt  = nativeDisplayHandle(st-&gt;window);
-    init.resolution.width  = (uint32_t)st-&gt;width;
-    init.resolution.height = (uint32_t)st-&gt;height;
-    init.resolution.reset  = BGFX_RESET_VSYNC;
-    if (!bgfx::init(init)) return fail("bgfx::init");
+    if (!initBgfx(st-&gt;window)) return fail("bgfx::init");
+    st-&gt;ready = true;
 
     bgfx::setDebug(BGFX_DEBUG_TEXT);
     bgfx::setViewClear(0, BGFX_CLEAR_COLOR | BGFX_CLEAR_DEPTH, 0x0d1226ff, 1.0f, 0);
@@ -247,7 +338,9 @@ SDL_AppResult SDL_AppEvent(void *appstate, SDL_Event *e)
         st-&gt;dist = bx::clamp(st-&gt;dist - e-&gt;wheel.y * 2.0f, 8.0f, 80.0f);
     if (e-&gt;type == SDL_EVENT_WINDOW_PIXEL_SIZE_CHANGED) {
         st-&gt;width = e-&gt;window.data1; st-&gt;height = e-&gt;window.data2;
-        bgfx::reset((uint32_t)st-&gt;width, (uint32_t)st-&gt;height, BGFX_RESET_VSYNC);
+        bgfx::SwapChain sc;                          // fields we don't set keep their value
+        describeWindow(st-&gt;window, sc);
+        bgfx::reset(BGFX_RESET_VSYNC, &amp;sc);
     }
     return SDL_APP_CONTINUE;
 }
@@ -318,7 +411,7 @@ void SDL_AppQuit(void *appstate, SDL_AppResult)
     if (bgfx::isValid(st-&gt;ibh))        bgfx::destroy(st-&gt;ibh);
     if (bgfx::isValid(st-&gt;vbh))        bgfx::destroy(st-&gt;vbh);
     if (bgfx::isValid(st-&gt;program))    bgfx::destroy(st-&gt;program);
-    bgfx::shutdown();
+    if (st-&gt;ready) bgfx::shutdown();
     SDL_DestroyWindow(st-&gt;window);
     delete st;
 }
@@ -326,7 +419,31 @@ void SDL_AppQuit(void *appstate, SDL_AppResult)
 </section>
 
 <section>
-    <h2>Try it yourself</h2>
+    <h2 id="shader-files">Shader files</h2>
+    <p>
+        This recipe's shaders go in <code>shaders/bgfx/12/</code>. Save each block
+        under the name in its header (including the ones shown above), or unzip
+        <a href="shaders.zip" download>shaders.zip</a> in the project root to get every
+        recipe's at once. Then compile them (<a href="04-shaders-with-shaderc.html">recipe
+        04</a> explains how):
+    </p>
+<pre><code class="language-bash">bash shaders/bgfx/build.sh 12
+</code></pre>
+<pre data-file="shaders/bgfx/12/varying.def.sc"><code class="language-glsl">vec3 v_normal    : NORMAL;
+vec2 v_texcoord0 : TEXCOORD0;
+
+vec3 a_position  : POSITION;
+vec3 a_normal    : NORMAL;
+vec2 a_texcoord0 : TEXCOORD0;
+vec4 i_data0 : TEXCOORD7;     // model matrix, column 0
+vec4 i_data1 : TEXCOORD6;     // column 1
+vec4 i_data2 : TEXCOORD5;     // column 2
+vec4 i_data3 : TEXCOORD4;     // column 3
+</code></pre>
+</section>
+
+<section>
+    <h2 id="try-it-yourself">Try it yourself</h2>
     <ol>
         <li>Press <strong>F1</strong> and confirm the draw-call count is 1 while 64 lit, textured cubes orbit — instancing, lighting and texturing all on one submit.</li>
         <li>Strengthen the ambient term to <code>0.5 + 0.5 * diff</code>, then drop it to <code>0.05 + 0.95 * diff</code>. The scene goes from flat to dramatic — that constant is your shadow floor.</li>
@@ -337,7 +454,7 @@ void SDL_AppQuit(void *appstate, SDL_AppResult)
 </section>
 
 <section>
-    <h2>Where to go next</h2>
+    <h2 id="where-to-go-next">Where to go next</h2>
     <p>
         You've driven bgfx from an empty window to a lit, instanced scene, all on
         SDL3's callback skeleton — and learned the one thing the
@@ -349,7 +466,7 @@ void SDL_AppQuit(void *appstate, SDL_AppResult)
     </p>
 </section>
 
-<nav class="footnav">
+<nav class="footnav" aria-label="Recipes">
     <a href="11-instancing.html">← Prev: Instancing</a>
     <a href="index.html">Index</a>
     <a href="13-loading-a-mesh.html">Next: Loading a Mesh →</a>
@@ -361,8 +478,5 @@ void SDL_AppQuit(void *appstate, SDL_AppResult)
     <a href="../index.html">SDL3 Recipes</a> · <a href="index.html">bgfx Track</a> · Recipe 12
 </footer>
 
-<script src="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/prism.min.js"></script>
-<script src="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/components/prism-c.min.js"></script>
-<script src="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/components/prism-cpp.min.js"></script>
 </body>
 </html>
